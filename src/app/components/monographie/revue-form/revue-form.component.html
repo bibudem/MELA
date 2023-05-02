@@ -1,0 +1,318 @@
+<!-- Integrer le top de chaque page -->
+<app-header></app-header>
+<!-- Integrer le carcase de chaque page -->
+<div class="container-fluid page-body-wrapper">
+  <app-menu></app-menu>
+  <div class="main-panel">
+    <div class="content-wrapper">
+      <!-- Contenu de la page liste des periodiques -->
+      <div class="page-header mt-4">
+        <div  class="d-sm-flex align-items-baseline report-summary-header w-100">
+          <h3 *ngIf="conditionIdRevue" class="font-weight-semibold titre-initial">{{ 'form-values' | translate}}
+            <span  > | {{ 'id' | translate}} = {{revue.idRevue}}</span>
+          </h3>
+          <h3 *ngIf="!conditionIdRevue" class="font-weight-semibold titre-initial">{{ 'text-nouvelle-revue' | translate}}
+          </h3>
+          <span  class="ml-auto">
+              <!--<button type="button" class="btn btn-outline-info btn-sm mb-1 mr-1" (click)="ajouterConsultation()" >
+                <i class="icon-layers  btn-icon-prepend"></i> {{ 'ajout-consultation' | translate}} </button>-->
+              <button type="button" class="btn btn-secondary btn-sm mb-1 ml-1" (click)="backClicked()" >
+                <i class="icon-action-undo btn-icon-prepend"></i> {{ 'btn-return' | translate}} </button>
+            </span>
+        </div>
+      </div>
+      <div class="b-white p-3">
+        <!-- Alert notification div -->
+        <div class="alert alert-success alert-dismissible fade show cacherVisible" role="alert" id="alert-periodique">
+          {{ 'message.action-text' | translate}}
+          <button type="button"  class="close" (click)="methodesGlobal.nonAfficher('alert-periodique')" >
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <!-- Alert notification consultation2022 -->
+        <div class="alert alert-success alert-dismissible fade show cacherVisible" role="alert" id="alert-consultation2022">
+          {{ 'message.action-text-consultation2022' | translate}}
+          <button type="button"  class="close" (click)="methodesGlobal.nonAfficher('alert-consultation2022')" >
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="tab-content">
+          <div>
+            <!-- fin alert notification div -->
+            <form   #revueForm="ngForm" name="revueForm" id="revueForm"  (ngSubmit)="onSubmit(revueForm)">
+              <div class="row pt-2 pb-2">
+                <div class="col-md-4">
+                  <div class="form-group">
+                    <label>{{ 'titre' | translate}} <span class="text-danger">*</span></label>
+                    <input  [ngClass]="{ 'form-control':true,'error-class': !methodesGlobal.obligatoireChamp(revue.titre),'valid-class': methodesGlobal.obligatoireChamp(revue.titre)}" #titre="ngModel" name="titre" id="titre" placeholder="{{ 'titre' | translate}}" [(ngModel)]="revue.titre" >
+                    <input  class="form-control" #idRevue="ngModel" name="idRevue" id="idRevue" type="hidden" [(ngModel)]="revue.idRevue">
+                    <input  class="form-control"  name="action" id="action" type="hidden" *ngIf="idRevue" value="{{action}}"  >
+                  </div>
+                </div>
+                <div class="col-md-2">
+                  <div class="form-group">
+                    <label>{{'ISBN' | translate}}</label>
+                    <input  class="form-control" #ISBN="ngModel" name="ISBN" id="ISBN"  [(ngModel)]="revue.ISBN">
+                  </div>
+                </div>
+                <div class="col-md-2">
+                  <div class="form-group">
+                    <label for="EISBN">{{'EISBN' | translate}} </label>
+                    <input type="text" class="form-control" id="EISBN" name="EISBN"   #EISBN="ngModel" [(ngModel)]="revue.EISBN">
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="form-group">
+                    <label for="fournisseur">{{ 'fournisseur' | translate}} </label>
+                    <select name="fournisseur" id="fournisseur"  [ngClass]="{ 'form-control':true,'error-class': !methodesGlobal.obligatoireChamp(revue.fournisseur),'valid-class': methodesGlobal.obligatoireChamp(revue.fournisseur)}" #fournisseur ="ngModel" [(ngModel)]="revue.fournisseur">
+                      <option  value="" selected>{{'choisissez' | translate}}</option>
+                      <option *ngFor="let rep of listeFournissuers" [value]="rep.id" >{{rep.nom}}</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label>{{ 'fond' | translate}}</label>
+                    <br>
+                    <mat-form-field class="w-100">
+                      <mat-select
+                        [(ngModel)]="revue.fond"
+                        id="fond"
+                        name="fond"
+                        #fond
+                        multiple>
+                        <mat-option
+                          *ngFor="let fond of listeFonds "
+                          [value]="fond.nom">
+                          {{fond.nom}}
+                        </mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label>{{ 'noteFond' | translate}}</label>
+                    <input  class="form-control" #noteFond="ngModel" name="noteFond" id="noteFond"  [(ngModel)]="revue.noteFond">
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label for="programme">{{ 'programme' | translate}}</label>
+                    <select name="programme" id="programme" class="form-control" #programme [(ngModel)]="revue.programme">
+                      <option *ngFor="let rep of this.listeChoixOptions.listProgramme" [value]="rep.name">{{rep.name}}</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label for="secteur">{{ 'secteur' | translate}} </label>
+                    <select name="secteur" id="secteur" class="form-control" #secteur [(ngModel)]="revue.secteur">
+                      <option *ngFor="let rep of this.listeChoixOptions.listSecteurs" [value]="rep.name">{{rep.name}}</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label >{{ 'publicationEnPapier' | translate}} </label>
+                    <div class="input-group">
+                      <input class="form-control ngbfield"  [placeholder]="placeholderPubPapier"
+                             id="publicationEnPapier"
+                             name="publicationEnPapier" [readonly]="true"  [(ngModel)]="revue.publicationEnPapier"
+                             ngbDatepicker  #d1="ngbDatepicker" required>
+                      <div class="input-group-append">
+                        <button
+                          class="btn btn-dark" (click)="d1.toggle()"
+                          type="button"><i class="fa fa-calendar"></i></button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label >{{ 'publicationEnLigne' | translate}} </label>
+                    <div class="input-group">
+                      <input class="form-control ngbfield"  [placeholder]="placeholderPubLigne"
+                             id="publicationEnLigne"
+                             name="publicationEnLigne" [readonly]="true"  [(ngModel)]="revue.publicationEnLigne"
+                             ngbDatepicker  #d2="ngbDatepicker" required>
+                      <div class="input-group-append">
+                        <button
+                          class="btn btn-dark" (click)="d2.toggle()"
+                          type="button"><i class="fa fa-calendar"></i></button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label for="periodeBudgetaire">{{ 'periodeBudgetaire' | translate}}</label>
+                    <select name="periodeBudgetaire" id="periodeBudgetaire"  class="form-control" #periodeBudgetaire [(ngModel)]="revue.periodeBudgetaire" >
+                      <option *ngFor="let rep of this.periodeAnnees" >{{rep}}</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label for="selectionDate">{{ 'selectionDate' | translate}}</label>
+                    <div class="input-group">
+                      <input class="form-control ngbfield"  [placeholder]="placeholderSelDate"
+                             id="selectionDate"
+                             name="selectionDate" [readonly]="true"  [(ngModel)]="revue.selectionDate"
+                             ngbDatepicker  #d3="ngbDatepicker" required>
+                      <div class="input-group-append">
+                        <button
+                          class="btn btn-dark" (click)="d3.toggle()"
+                          type="button"><i class="fa fa-calendar"></i></button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label>{{ 'edition' | translate}}</label>
+                    <input  class="form-control" #edition="ngModel" name="edition" id="edition"  [(ngModel)]="revue.edition">
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label>{{ 'sujet' | translate}}</label>
+                    <input  class="form-control" #sujet="ngModel" name="sujet " id="sujet"  [(ngModel)]="revue.sujet">
+                  </div>
+                </div>
+                <div class="col-md-2">
+                  <div class="form-group">
+                    <label>{{ 'DOI' | translate}}</label>
+                    <input  class="form-control" #DOI="ngModel" name="DOI" id="DOI"  [(ngModel)]="revue.DOI">
+                  </div>
+                </div>
+                <div class="col-md-2">
+                  <div class="form-group">
+                    <label>{{ 'nbrUsagers' | translate}}</label>
+                    <select name="nbrUsagers" id="nbrUsagers" class="form-control" #nbrUsagers [(ngModel)]="revue.nbrUsagers">
+                      <option *ngFor="let rep of this.listeChoixOptions.listeNbrUsager" [value]="rep.name">{{rep.name}}</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-2">
+                  <div class="form-group">
+                    <label>{{ 'nbrExemplaire' | translate}}</label>
+                    <input type="number" class="form-control" #nbrExemplaire="ngModel" name="nbrExemplaire" id="nbrExemplaire"  [(ngModel)]="revue.nbrExemplaire">
+                  </div>
+                </div>
+              </div>
+              <div class="row pt-2 pb-2">
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label for="type">{{ 'type' | translate}} </label>
+                    <select name="type" id="type"  class="form-control" #type  [(ngModel)]="revue.type">
+                      <option *ngFor="let rep of this.listeChoixOptions.listType" [value]="rep.name">{{rep.name}}</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label for="categorie">{{ 'categorie' | translate}}</label>
+                    <select name="categorie" id="categorie" class="form-control" #categorie [(ngModel)]="revue.categorie">
+                      <option *ngFor="let rep of this.listeChoixOptions.listCategorie" [value]="rep.name" >{{rep.name}}</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label>{{ 'prix' | translate}}</label>
+                    <input  class="form-control" #prix="ngModel" name="prix" id="prix" placeholder="prix" [(ngModel)]="revue.prix">
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label for="bibliotheque">{{ 'bibliotheque' | translate}}</label>
+                    <select name="bibliotheque" id="bibliotheque" class="form-control" #bibliotheque [(ngModel)]="revue.bibliotheque">
+                      <option *ngFor="let rep of this.listeChoixOptions.listBibliotheques" [value]="rep.name">{{rep.name}}</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label>{{ 'auteur' | translate}}</label>
+                    <input  class="form-control" #auteur="ngModel" name="auteur" id="auteur"  [(ngModel)]="revue.auteur">
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label>{{ 'editeur' | translate}}</label>
+                    <input  class="form-control" #editeur="ngModel" name="editeur" id="editeur"  [(ngModel)]="revue.editeur">
+                  </div>
+                </div>
+              </div>
+              <div *ngIf="ifAdmin" class="row mt-5 mb-5">
+                <div class="col-md-6">
+                  <button type="button" class="btn btn-success mr-2" data-toggle="modal" data-target="#modal-enregistrer"><i class="fa fa-save btn-icon-prepend"></i> {{bouttonAction}}</button>
+                  <button type="button" class="btn btn-danger mr-2" data-toggle="modal" data-target="#modal-supprimer"><i class="fa fa-trash btn-icon-prepend"></i> {{'btn-supprimer'| translate}}</button>
+                </div>
+                <div class="col-md-6"></div>
+
+              </div>
+              <!-- Modal pour modifier-->
+              <div class="modal fade" id="modal-enregistrer" tabindex="-1" role="dialog" aria-labelledby="modal-enregistrer" aria-hidden="true">
+                <div class="modal-dialog" role="document">
+                  <div class="modal-content">
+                    <div class="modal-header">
+                      <h2 class="modal-title" id="exampleModalLabel">{{'message.confirmer-titre'| translate}}</h2>
+                      <button type="button" class="close" #closebutton data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                      </button>
+                    </div>
+                    <div class="modal-body">
+                      {{'message.confirmer-text'| translate}}
+                    </div>
+                    <div class="modal-footer">
+                      <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal"> <i class="icon-close btn-icon-prepend"></i> Annuler</button>
+                      <input *ngIf="ifAdmin" type="submit" class="btn btn-primary btn-sm"  value="{{bouttonAction}}" (click)="onFermeModal()">
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- Modal pour supprimer-->
+              <div class="modal fade" id="modal-supprimer" tabindex="-1" role="dialog" aria-labelledby="modal-enregistrer" aria-hidden="true">
+                <div class="modal-dialog" role="document">
+                  <div class="modal-content">
+                    <div class="modal-header">
+                      <h2 class="modal-title" id="modal-supprimer-Label">{{'message.supprimer-titre'| translate}}</h2>
+                      <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                      </button>
+                    </div>
+                    <div class="modal-body">
+                      {{'message.supprimer-text'| translate}}
+                    </div>
+                    <div class="modal-footer">
+                      <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal"> <i class="icon-close btn-icon-prepend"></i> {{'btn-annuler'| translate}}</button>
+                      <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal" (click)="delete(revue.idRevue)"><i class="fa fa-trash btn-icon-prepend"></i> {{'btn-supprimer'| translate}}</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <!-- fin contenu page -->
+    <!-- Contenu footer -->
+    <app-footer></app-footer>
+  </div>
+  <!-- garder pour le post et essayer de changer -->
+
+  <!-- fin note -->
+  <div class="noVisible" *ngFor="let revue of revues$ | async"></div></div>

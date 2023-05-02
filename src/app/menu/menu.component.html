@@ -1,0 +1,49 @@
+<!-- section menu -->
+<nav class="sidebar sidebar-offcanvas pt-4 " id="sidebar">
+  <ul class="nav mt-5">
+    <li #menuAccueil="routerLinkActive" routerLinkActive="active"  class="nav-item menuAccueil.isActive ? active:  " >
+      <a class="nav-link" routerLink="/accueil">
+        <span class="nav-link menu-udem">{{ 'menu.accueil' | translate}}</span>
+        <i class="icon-home menu-icon"></i>
+      </a>
+    </li>
+    <li #menuPeriodique="routerLinkActive" routerLinkActive="active"  class="nav-item menuPeriodique.isActive ? active:" >
+      <a class="nav-link" routerLink="/monographies/liste">
+        <span class="nav-link menu-udem">{{ 'menu.rechercher' | translate}}</span>
+        <i class="icon-layers menu-icon"></i>
+      </a>
+    </li>
+    <li #menuAjouter="routerLinkActive" routerLinkActive="active"  class="nav-item menuAjouter.isActive ? active:">
+      <a class="nav-link" data-toggle="collapse" href="#ui-ajouter" aria-expanded="false" aria-controls="ui-ajouter">
+        <span class="nav-link menu-udem">{{ 'menu.ajouter' | translate}}</span>
+        <i class="icon-arrow-down menu-icon"></i>
+      </a>
+      <div class="collapse" id="ui-ajouter">
+        <ul class="nav flex-column sub-menu">
+          <li class="nav-item"> <a class="nav-link" href="/monographie/edit/add">{{ 'menu.ajouter-revue' | translate}}</a></li>
+          <li class="nav-item"> <a class="nav-link" href="/film/edit/add">{{ 'menu.ajouter-film' | translate}}</a></li>
+          <li class="nav-item"> <a class="nav-link" href="/pret/edit/add">{{ 'menu.ajouter-pret' | translate}}</a></li>
+        </ul>
+      </div>
+    </li>
+    <li *ngIf="this.ifAdmin" #menuProcessus="routerLinkActive" routerLinkActive="active"  class="nav-item menuProcessus.isActive ? active:  ">
+      <a class="nav-link" routerLink="/processus">
+        <span class="nav-link menu-udem">{{ 'menu.processus' | translate}}</span>
+        <i class="icon-settings menu-icon"></i>
+      </a>
+    </li>
+    <li *ngIf="this.ifAdmin" #menuOutils="routerLinkActive" routerLinkActive="active"  class="nav-item menuOutils.isActive ? active:  ">
+      <a class="nav-link" data-toggle="collapse" href="#ui-basic" aria-expanded="false" aria-controls="ui-basic">
+        <span class="nav-link menu-udem">{{ 'menu.outils' | translate}}</span>
+        <i class="icon-arrow-down menu-icon"></i>
+      </a>
+      <div class="collapse" id="ui-basic">
+        <ul class="nav flex-column sub-menu">
+          <li class="nav-item"> <a class="nav-link" routerLink="/list-fonds">{{ 'menu.list-fonds' | translate}}</a></li>
+          <li class="nav-item"><a class="nav-link" routerLink="/list-fournisseurs">{{ 'menu.list-fournisseur' | translate}}</a></li>
+        </ul>
+      </div>
+    </li>
+  </ul>
+</nav>
+<!-- fin section menu -->

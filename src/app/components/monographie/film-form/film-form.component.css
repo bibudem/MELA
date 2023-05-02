@@ -1,0 +1,8 @@
+/*champ a valider*/
+.error-class{
+  border: 1px solid #d5084c;
+}
+
+.valid-class{
+  border: 1px solid #aab2bd;
+}

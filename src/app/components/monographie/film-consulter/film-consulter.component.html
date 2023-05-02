@@ -1,0 +1,46 @@
+<!-- Integrer le top de chaque page -->
+<app-header></app-header>
+<!-- Integrer le carcase de chaque page -->
+<div class="container-fluid page-body-wrapper">
+  <app-menu></app-menu>
+  <div class="main-panel">
+    <div class="content-wrapper" *ngIf="idFilm">
+      <!-- Contenu de la page liste des periodiques -->
+      <div class="page-header mt-4">
+        <div  class="d-sm-flex align-items-baseline report-summary-header w-100 mt-2">
+          <h4> {{ 'form-values' | translate}}
+            <span  > | {{ 'idFilm' | translate}} = {{film.idFilm}}</span>
+          </h4>
+          <span  class="ml-auto">
+              <button type="button" class="btn btn-secondary btn-sm mb-1 ml-1" (click)="backClicked()" >
+                <i class="icon-action-undo btn-icon-prepend"></i> {{ 'btn-return' | translate}} </button>
+              <button *ngIf="ifAdmin" type="button" class="btn btn-success btn-sm mb-1 ml-1" (click)="reload('/film/edit/'+idFilm)" >
+                <i class="icon-pencil btn-icon-prepend"></i> {{ 'btn-edit' | translate}} </button>
+          </span>
+        </div>
+      </div>
+      <div class="b-white p-3 mt-m-10">
+        <div class="ListWrapper">
+          <div class="ListHeader">
+            <h3 class="titre-list"> <i class="material-icons icon-titre">movie</i>{{film.titre}}</h3>
+          </div>
+          <div class="ListArea">
+            <div *ngIf="film.kanopyID"><i class="material-icons">double_arrow</i>{{ 'kanopyID' | translate}} : {{film.kanopyID}}</div>
+            <div *ngIf="film.fournisseur"><i class="material-icons">double_arrow</i>{{ 'fournisseur' | translate}} : {{nomFournisseur}}</div>
+            <div *ngIf="film.programme"><i class="material-icons">double_arrow</i>{{ 'programme' | translate}} : {{film.programme}}</div>
+            <div *ngIf="film.debutLicence"><i class="material-icons">double_arrow</i>{{ 'debutLicence' | translate}} : {{film.debutLicence}}</div>
+            <div *ngIf="film.finLicence" [ngClass]="expirer ? 'red' : ''"><i class="material-icons">double_arrow</i>{{ 'finLicence' | translate}} : {{film.finLicence}}</div>
+            <div *ngIf="film.annee"><i class="material-icons">double_arrow</i>{{ 'annee' | translate}} : {{film.annee}}</div>
+            <div *ngIf="film.realisateur"><i class="material-icons">double_arrow</i>{{ 'realisateur' | translate}} : {{film.realisateur}} </div>
+            <div *ngIf="film.production"><i class="material-icons">double_arrow</i>{{ 'production' | translate}} : {{film.production}}</div>
+            <div *ngIf="film.sujet"><i class="material-icons">double_arrow</i>{{ 'sujet' | translate}} : {{film.sujet}}</div>
+            <div *ngIf="film.langue"><i class="material-icons">double_arrow</i>{{ 'langue' | translate}} : {{film.langue}}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- fin contenu page -->
+    <!-- Contenu footer -->
+    <app-footer></app-footer>
+  </div>
+</div>

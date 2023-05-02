@@ -1,0 +1,186 @@
+<!-- Integrer le top de chaque page -->
+<app-header></app-header>
+<!-- Integrer le carcase de chaque page -->
+<div class="container-fluid page-body-wrapper">
+  <app-menu></app-menu>
+  <div class="main-panel">
+    <!-- div animation -->
+    <div class="content-wrapper bg-white" >
+      <!-- Contenu de la page liste des monographies -->
+      <!-- Quick Action Toolbar Ends-->
+      <div class="page-header pt-3 mt-2">
+        <div  class="d-sm-flex align-items-baseline report-summary-header w-100 mt-2">
+          <h4 class="font-weight-semibold text-uppercase ">{{ 'processus.mise-a-jour-monografies' | translate}}</h4>
+          <span  class="ml-auto "><button type="button" class="btn btn-secondary btn-sm mb-1" routerLink="/processus">
+                <i class="icon-action-undo btn-icon-prepend"></i> {{ 'btn-return' | translate}} </button>
+              </span>
+        </div>
+      </div>
+      <!-- div animation -->
+      <div id="load-import" class="cacherVisible">
+        <div class="loader">...</div>
+        <div id="load">{{ 'importation.attendre' | translate}}</div>
+      </div>
+      <div id="contenu-form" >
+        <!-- Alert notification div -->
+        <div class="row">
+          <div class="col-md-12 mt-2">
+            <blockquote class="blockquote blockquote-success">
+              <p>{{ 'importation.form-description-csv-films' | translate}}</p>
+            </blockquote>
+          </div>
+        </div>
+        <form  #importationForm="ngForm" >
+          <div class="row mt-2">
+            <div class="col-md-3">
+              <div class="form-group">
+                <label for="fournisseur">{{ 'fournisseur' | translate}} </label>
+                <select name="fournisseur" id="fournisseur"  [ngClass]="{ 'form-control':true}" #fournisseur >
+                  <option value="9">Kanopy</option>
+                  <option *ngFor="let rep of listeFournissuers" [value]="rep.id" >{{rep.nom}}</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="form-group">
+                <input type="file" class="form-control mt-4" id="csvFile" #csvFile (change)="uploadListener($event)" accept=".csv">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group cacherVisible"  id="addCsv">
+                <a class="btn btn-primary mt-4 mr-2" data-toggle="collapse" href="#collapseExample" role="button" aria-expanded="false" aria-controls="collapseExample">
+                  <i class="fa fa-pencil"></i> {{ 'ajouter-note' | translate}}
+                </a>
+                <button type="button" class="btn btn-outline-dark mt-4 mr-2 " (click)="methodesGlobal.viderInput('csvFile');methodesGlobal.nonAfficher('contenu-resultat')">
+                  {{ 'btn-annuler' | translate}}</button>
+                <button type="button" class="btn btn-success mt-4 " data-toggle="modal" data-target="#modal-enregistrer">
+                  <i class="fa fa-send btn-icon-prepend mr-2 "></i> {{ 'importation.csv-send' | translate}}</button>
+                <div class="col-md-12 p-2">
+                  <div class="collapse" id="collapseExample">
+                    <textarea id="note" class="form-control" spellcheck="false" placeholder="{{ 'label-ajouter-note' | translate}}"></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Modal pour modifier-->
+          <div class="modal fade" id="modal-enregistrer" tabindex="-1" role="dialog" aria-labelledby="modal-enregistrer" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h3 class="modal-title" >{{ 'processus.btn-csv-monographie' | translate}}</h3>
+                  <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                  </button>
+                </div>
+                <div class="modal-body">
+                  {{ 'importation.confirmer-text' | translate}}
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-warning btn-sm" data-dismiss="modal"> <i class="icon-close btn-icon-prepend mr-2"></i>{{'btn-annuler'| translate}}</button>
+                  <button type="button" class="btn btn-primary btn-sm "  data-dismiss="modal" id="add-boutton" (click)="postArray(records)" ><i class="fa fa-save btn-icon-prepend mr-2"></i> {{'processus.btn-confirme'| translate }}</button></div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+      <!-- progresse bar -->
+      <div id="contenu-resultat" class="cacherVisible bg-white">
+        <div class="table-responsive p-3">
+          <h4 class=" text-danger"> <i class="icon-bell"></i> {{ 'importation.csv-import-provisoire' | translate}}</h4>
+          <table  mat-table
+                  [dataSource]="dataSource"
+                  class="mat-table mt-3 table-mat-100"
+                  matSort >
+
+            <!-- Nr Column -->
+            <ng-container matColumnDef="Nr" >
+              <th *matHeaderCellDef mat-sort-header  class="mat-w-5"> {{ 'Nr' | translate}} </th>
+              <td *matCellDef="let row" class="mat-w-5" > {{row.nr}} </td>
+            </ng-container>
+
+            <!-- kanopyID Column -->
+            <ng-container matColumnDef="kanopyID" >
+              <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'kanopyID' | translate}} </th>
+              <td *matCellDef="let row" class="mat-w-10" > {{row.kanopyID}} </td>
+            </ng-container>
+
+            <!-- titre Column -->
+            <ng-container matColumnDef="titre">
+              <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'titre' | translate}} </th>
+              <td  *matCellDef="let row" class="mat-w-10"> {{row.titre }} </td>
+            </ng-container>
+
+            <!-- fournisseur Column -->
+            <ng-container matColumnDef="fournisseur">
+              <th *matHeaderCellDef mat-sort-header class="mat-w-10"> {{ 'fournisseur' | translate}} </th>
+              <td  *matCellDef="let row" class="mat-w-10" > {{this.titreFournisseur}} </td>
+            </ng-container>
+
+            <!-- programme Column -->
+            <ng-container matColumnDef="programme">
+              <th *matHeaderCellDef mat-sort-header class="mat-w-10"> {{ 'programme' | translate}} </th>
+              <td  *matCellDef="let row" class="mat-w-10" > {{row.programme}} </td>
+            </ng-container>
+
+
+            <!-- debutLicence Column -->
+            <ng-container matColumnDef="debutLicence">
+              <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'debutLicence' | translate}} </th>
+              <td  *matCellDef="let row" class="mat-w-10"> {{row.debutLicence }} </td>
+            </ng-container>
+
+            <!-- finLicence Column -->
+            <ng-container matColumnDef="finLicence">
+              <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'finLicence' | translate}} </th>
+              <td  *matCellDef="let row" class="mat-w-10"> {{row.finLicence }} </td>
+            </ng-container>
+
+            <!-- annee Column -->
+            <ng-container matColumnDef="annee">
+              <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'annee' | translate}} </th>
+              <td  *matCellDef="let row" class="mat-w-10"> {{row.annee }} </td>
+            </ng-container>
+
+            <!-- realisateur Column -->
+            <ng-container matColumnDef="realisateur">
+              <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'realisateur' | translate}} </th>
+              <td  *matCellDef="let row" class="mat-w-10"> {{row.realisateur }} </td>
+            </ng-container>
+
+            <!-- production Column -->
+            <ng-container matColumnDef="production">
+              <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'production' | translate}} </th>
+              <td  *matCellDef="let row" class="mat-w-10"> {{row.production }} </td>
+            </ng-container>
+
+            <!-- sujet Column -->
+            <ng-container matColumnDef="sujet">
+              <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'sujet' | translate}} </th>
+              <td  *matCellDef="let row" class="mat-w-10"> {{row.sujet }} </td>
+            </ng-container>
+
+            <!-- langue Column -->
+            <ng-container matColumnDef="langue">
+              <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'langue' | translate}} </th>
+              <td  *matCellDef="let row" class="mat-w-10"> {{row.langue }} </td>
+            </ng-container>
+
+            <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+            <mat-row *matRowDef="let row; columns: displayedColumns;">
+            </mat-row>
+          </table>
+
+          <mat-paginator [pageSizeOptions]="[25, 50, 75, 100]"></mat-paginator>
+          <ul class="cacherVisible">
+            <li *ngFor="let record of inUpdateFilms$ |async">{{record}}</li>
+          </ul>
+          <ul class="cacherVisible">
+            <li *ngFor="let proc of addProcessus$ |async">{{processus}}</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <app-footer></app-footer>
+  </div>
+</div>

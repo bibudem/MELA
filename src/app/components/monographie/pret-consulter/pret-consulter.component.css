@@ -1,0 +1,16 @@
+/*champ a valider*/
+.error-class{
+  border: 1px solid #d5084c;
+}
+
+.valid-class{
+  border: 1px solid #aab2bd;
+}
+.img-titre{
+  height: 40px;
+  margin-right: 10px;
+  display: inline;
+}
+.f-32{
+  font-size: 32px;
+}

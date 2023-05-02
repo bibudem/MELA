@@ -1,0 +1,195 @@
+<!-- Integrer le top de chaque page -->
+<app-header></app-header>
+<!-- Integrer le carcase de chaque page -->
+<div class="container-fluid page-body-wrapper">
+  <app-menu></app-menu>
+  <div class="main-panel">
+    <div class="content-wrapper">
+      <!-- Contenu de la page liste des periodiques -->
+      <div class="page-header mt-4">
+        <div  class="d-sm-flex align-items-baseline report-summary-header w-100 mt-2">
+          <h3 *ngIf="conditionIdFilm" class="font-weight-semibold titre-initial">{{ 'form-values' | translate}}
+            <span  > | {{ 'id' | translate}} = {{film.idFilm}}</span>
+          </h3>
+          <h3 *ngIf="!conditionIdFilm" class="font-weight-semibold titre-initial">{{ 'text-nouveau-film' | translate}}
+          </h3>
+          <span  class="ml-auto">
+              <button type="button" class="btn btn-secondary btn-sm mb-1 ml-1" (click)="backClicked()" >
+                <i class="icon-action-undo btn-icon-prepend"></i> {{ 'btn-return' | translate}} </button>
+            </span>
+        </div>
+      </div>
+      <div class="b-white p-3">
+        <!-- Alert notification div -->
+        <div class="alert alert-success alert-dismissible fade show cacherVisible" role="alert" id="alert-periodique">
+          {{ 'message.action-text' | translate}}
+          <button type="button"  class="close" (click)="methodesGlobal.nonAfficher('alert-periodique')" >
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class=" pb-5 pt-2 pl-2" >
+          <div>
+            <!-- fin alert notification div -->
+            <form   #filmForm="ngForm" name="filmForm" id="filmForm"  (ngSubmit)="onSubmit(filmForm)">
+              <div class="row p-2">
+                <div class="col-md-4">
+                  <div class="form-group">
+                    <label>{{ 'titre' | translate}} <span class="text-danger">*</span></label>
+                    <input  [ngClass]="{ 'form-control':true,'error-class': !methodesGlobal.obligatoireChamp(film.titre),'valid-class': methodesGlobal.obligatoireChamp(film.titre)}" #titre="ngModel" name="titre" id="titre" placeholder="{{ 'titre' | translate}}" [(ngModel)]="film.titre" >
+                    <input  class="form-control" #idFilm="ngModel" name="idFilm" id="idFilm" type="hidden" [(ngModel)]="film.idFilm">
+                    <input  class="form-control"  name="action" id="action" type="hidden" *ngIf="idFilm" value="{{action}}"  >
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="form-group">
+                    <label for="fournisseur">{{ 'fournisseur' | translate}} </label>
+                    <select name="fournisseur" id="fournisseur"  [ngClass]="{ 'form-control':true,'error-class': !methodesGlobal.obligatoireChamp(film.fournisseur),'valid-class': methodesGlobal.obligatoireChamp(film.fournisseur)}" #fournisseur  [(ngModel)]="film.fournisseur">
+                      <option *ngIf="!film.fournisseur" value="">{{'choisissez' | translate}}</option>
+                      <option *ngFor="let rep of listeFournissuers" [value]="rep.id" >{{rep.nom}}</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-2">
+                  <div class="form-group">
+                    <label>kanopyID </label>
+                    <input  class="form-control" #kanopyID="ngModel" name="kanopyID" id="kanopyID"  [(ngModel)]="film.kanopyID">
+                  </div>
+                </div>
+                <div class="col-md-2">
+                  <div class="form-group">
+                    <label for="annee">{{ 'annee' | translate}}</label>
+                    <select name="annee" id="annee"  class="form-control" #annee [(ngModel)]="film.annee" >
+                      <option *ngFor="let rep of this.arrayAnnee" >{{rep}}</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="row p-2">
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label >{{ 'debutLicence' | translate}} </label>
+                    <div class="input-group">
+                      <input class="form-control"  [placeholder]="placeholderDebut" id="d1"
+                             name="debutLicence"  [(ngModel)]="film.debutLicence" ngbDatepicker
+                             #d1="ngbDatepicker"  [readonly]="true" >
+                      <div class="input-group-append">
+                        <button class="btn btn-dark" (click)="d1.toggle()" type="button">
+                          <i class="fa fa-calendar"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-3">
+
+                  <div class="form-group">
+                    <label >{{ 'finLicence' | translate}} </label>
+                    <div class="input-group">
+                      <input class="form-control"  [placeholder]="placeholderFin"
+                             name="finLicence"  [(ngModel)]="film.finLicence" ngbDatepicker   #d2="ngbDatepicker"  [readonly]="true" >
+                      <div class="input-group-append">
+                        <button class="btn btn-dark" (click)="d2.toggle()" type="button">
+                          <i class="fa fa-calendar"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label for="realisateur">{{ 'realisateur' | translate}} </label>
+                    <input  class="form-control" #realisateur="ngModel" name="realisateur" id="realisateur"  [(ngModel)]="film.realisateur">
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label for="programme">{{ 'programme' | translate}}</label>
+                    <select name="programme" id="programme" class="form-control" #programme [(ngModel)]="film.programme">
+                      <option *ngFor="let rep of this.listeChoixOptions.listProgramme" [value]="rep.name">{{rep.name}}</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="row p-2">
+                <div class="col-md-4">
+                  <div class="form-group">
+                    <label for="production">{{ 'production' | translate}}</label>
+                    <input  class="form-control" #production="ngModel" name="production" id="production"  [(ngModel)]="film.production">
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label for="sujet">{{ 'sujet' | translate}}</label>
+                    <input  class="form-control" #sujet="ngModel" name="sujet" id="sujet"  [(ngModel)]="film.sujet">
+                  </div>
+                </div>
+
+                <div class="col-md-2">
+                  <div class="form-group">
+                    <label>{{ 'langue' | translate}}</label>
+                    <select name="langue" id="langue" class="form-control" #langue [(ngModel)]="film.langue">
+                      <option *ngFor="let rep of this.listeChoixOptions.listeLangue" [value]="rep.name">{{rep.name}}</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div *ngIf="ifAdmin" class="row p-2 mt-2">
+                <div class="col-md-6">
+                  <button type="button" class="btn btn-success mr-2" data-toggle="modal" data-target="#modal-enregistrer"><i class="fa fa-save btn-icon-prepend"></i> {{bouttonAction}}</button>
+                  <button type="button" class="btn btn-danger mr-2" data-toggle="modal" data-target="#modal-supprimer"><i class="fa fa-trash btn-icon-prepend"></i> {{'btn-supprimer'| translate}}</button>
+                </div>
+                <div class="col-md-6"></div>
+              </div>
+              <!-- Modal pour modifier-->
+              <div class="modal fade" id="modal-enregistrer" tabindex="-1" role="dialog" aria-labelledby="modal-enregistrer" aria-hidden="true">
+                <div class="modal-dialog" role="document">
+                  <div class="modal-content">
+                    <div class="modal-header">
+                      <h2 class="modal-title" id="exampleModalLabel">{{'message.confirmer-titre'| translate}}</h2>
+                      <button type="button" class="close" #closebutton data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                      </button>
+                    </div>
+                    <div class="modal-body">
+                      {{'message.confirmer-text'| translate}}
+                    </div>
+                    <div class="modal-footer">
+                      <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal"> <i class="icon-close btn-icon-prepend"></i> Annuler</button>
+                      <input *ngIf="ifAdmin" type="submit" class="btn btn-primary btn-sm"  value="{{bouttonAction}}" (click)="onFermeModal()">
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- Modal pour supprimer-->
+              <div class="modal fade" id="modal-supprimer" tabindex="-1" role="dialog" aria-labelledby="modal-enregistrer" aria-hidden="true">
+                <div class="modal-dialog" role="document">
+                  <div class="modal-content">
+                    <div class="modal-header">
+                      <h2 class="modal-title" id="modal-supprimer-Label">{{'message.supprimer-titre'| translate}}</h2>
+                      <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                      </button>
+                    </div>
+                    <div class="modal-body">
+                      {{'message.supprimer-text'| translate}}
+                    </div>
+                    <div class="modal-footer">
+                      <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal"> <i class="icon-close btn-icon-prepend"></i> {{'btn-annuler'| translate}}</button>
+                      <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal" (click)="delete(film.idFilm)"><i class="fa fa-trash btn-icon-prepend"></i> {{'btn-supprimer'| translate}}</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- fin contenu page -->
+    <!-- Contenu footer -->
+    <app-footer></app-footer>
+  </div>
+  <!-- garder pour le post et essayer de changer -->
+
+  <!-- fin note -->
+  <div class="noVisible" *ngFor="let film of films$ | async"></div></div>

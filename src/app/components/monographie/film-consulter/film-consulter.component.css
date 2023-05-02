@@ -1,0 +1,18 @@
+/*champ a valider*/
+.error-class{
+  border: 1px solid #d5084c;
+}
+
+.valid-class{
+  border: 1px solid #aab2bd;
+}
+.f-32{
+  font-size: 32px;
+}
+.red{
+  border: 1px solid #d5084c!important;
+  color: #d5084c!important;
+}
+
+
+

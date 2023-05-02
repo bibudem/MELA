@@ -1,0 +1,107 @@
+<!-- Integrer le top de chaque page -->
+<app-header></app-header>
+<!-- Integrer le carcase de chaque page -->
+<div class="container-fluid page-body-wrapper">
+  <app-menu></app-menu>
+  <div class="main-panel">
+    <div class="content-wrapper b-white">
+      <div class="page-header pt-3 mt-2">
+        <div  class="d-sm-flex align-items-baseline report-summary-header w-100">
+          <h1 class="font-weight-semibold mt-2">{{'list-values'| translate}}  </h1>
+          <span  class="ml-auto "><button type="button" class="btn btn-secondary btn-sm mb-1" routerLink="/accueil">
+                <i class="icon-action-undo btn-icon-prepend"></i> {{ 'btn-return' | translate}} </button>
+              </span>
+        </div>
+      </div>
+        <mat-form-field class=" w-50 mt-2">
+          <input (keyup)="applyFilter(getValue(texteFiltre.value))" class="mat-input-placeholder"
+                 matInput  id="textFiltre" name="textFiltre" #texteFiltre value="{{textRechercher}}" placeholder="{{ 'filtre-text' | translate}}">
+        </mat-form-field>
+        <a href="javascript:;" *ngIf="texteFiltre.value"><span aria-hidden="true" (click)="viderFiltre()">&times;</span></a>
+
+      <div class="example-container">
+        <div class="table-responsive">
+        <mat-table
+
+          [dataSource]="dataSource"
+          class="mat-elevation-z8 w-100"
+          matSort
+          matSortActive="titre"
+          matSortDirection="asc">
+
+          <!-- ID Column -->
+          <ng-container matColumnDef="numero">
+            <mat-header-cell  *matHeaderCellDef #numero mat-sort-header  class=" mat-w-5 pl-2 "> {{ 'nr' | translate}} </mat-header-cell>
+            <mat-cell *matCellDef="let row" class=" mat-w-5 pl-2" > {{row.numero}} </mat-cell>
+          </ng-container>
+
+          <!-- titre Column -->
+          <ng-container matColumnDef="titre">
+            <mat-header-cell  *matHeaderCellDef #titre mat-sort-header class="mat-w-25 "> {{ 'titre' | translate}} </mat-header-cell>
+            <mat-cell  *matCellDef="let row" class="mat-w-25" > {{row.titre}} </mat-cell>
+          </ng-container>
+
+          <!-- ISBN Column -->
+          <ng-container matColumnDef="ISBN">
+            <mat-header-cell  *matHeaderCellDef #ISBN mat-sort-header class="mat-w-10 "> {{ 'ISBN' | translate}} </mat-header-cell>
+            <mat-cell  *matCellDef="let row" class="mat-w-10" > {{row.ISBN}} </mat-cell>
+          </ng-container>
+
+          <!-- EISBN Column -->
+          <ng-container matColumnDef="kanopyID">
+            <mat-header-cell  *matHeaderCellDef #kanopyID mat-sort-header class="mat-w-10 "> {{ 'kanopyID' | translate}} </mat-header-cell>
+            <mat-cell  *matCellDef="let row" class="mat-w-10" > {{row.kanopyID}} </mat-cell>
+          </ng-container>
+
+          <!-- ISBN Column -->
+          <ng-container matColumnDef="EISBN">
+            <mat-header-cell  *matHeaderCellDef #EISBN mat-sort-header class="mat-w-10 "> {{ 'EISBN' | translate}} </mat-header-cell>
+            <mat-cell  *matCellDef="let row" class="mat-w-10" > {{row.EISBN}} </mat-cell>
+          </ng-container>
+
+          <!-- fournisseur Column -->
+          <ng-container matColumnDef="fournisseur">
+            <mat-header-cell *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'fournisseur' | translate}} </mat-header-cell>
+            <mat-cell  *matCellDef="let row" class="mat-w-10"> {{row.fournisseur}} </mat-cell>
+          </ng-container>
+
+          <!-- programme Column -->
+          <ng-container matColumnDef="programme">
+            <mat-header-cell *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'programme' | translate}} </mat-header-cell>
+            <mat-cell  *matCellDef="let row" class="mat-w-10"> {{row.programme}} </mat-cell>
+          </ng-container>
+
+          <!-- dateM Column -->
+          <ng-container matColumnDef="dateA">
+            <mat-header-cell *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'dateA' | translate}} </mat-header-cell>
+            <mat-cell *matCellDef="let row" class="mat-w-10"> {{row.dateA | date:'short': 'fr'}} </mat-cell>
+          </ng-container>
+
+          <!-- dateM Column -->
+          <ng-container matColumnDef="dateM">
+            <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'dateM' | translate}} </th>
+            <mat-cell  *matCellDef="let row" class="mat-w-10"> {{row.dateM | date:'short': 'fr'}} </mat-cell>
+          </ng-container>
+              <!-- Consulter Column -->
+              <ng-container matColumnDef="consulter" >
+                <mat-header-cell *matHeaderCellDef   class="mat-w-10 text-center"> {{ 'details' | translate}} </mat-header-cell>
+                <mat-cell  *matCellDef="let row" class="mat-w-10 text-center">
+                  <button type="button" class="btn btn-success btn-rounded btn-icon btn-sm" title="Consulter la fiche"  routerLink="/{{ row.forme+'/'+row.idRevue }}">
+                    <i class="icon-layers"></i>
+                  </button>
+                </mat-cell>
+              </ng-container>
+              <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+              <mat-row *matRowDef="let row; columns: displayedColumns;">
+              </mat-row>
+            </mat-table>
+
+        <mat-paginator [pageSizeOptions]="[30, 60, 90, 120]"></mat-paginator>
+        </div>
+      </div>
+    </div>
+    <!-- Contenu footer -->
+    <app-footer></app-footer>
+  </div>
+</div>
+
