@@ -25,16 +25,15 @@
             <h3 class="titre-list"> <i class="material-icons icon-titre">movie</i>{{film.titre}}</h3>
           </div>
           <div class="ListArea">
+            <div *ngIf="film.modeAchat"><i class="material-icons">double_arrow</i>{{ 'modeAchat' | translate}} : {{nomMode}}</div>
             <div *ngIf="film.kanopyID"><i class="material-icons">double_arrow</i>{{ 'kanopyID' | translate}} : {{film.kanopyID}}</div>
-            <div *ngIf="film.fournisseur"><i class="material-icons">double_arrow</i>{{ 'fournisseur' | translate}} : {{nomFournisseur}}</div>
-            <div *ngIf="film.programme"><i class="material-icons">double_arrow</i>{{ 'programme' | translate}} : {{film.programme}}</div>
-            <div *ngIf="film.debutLicence"><i class="material-icons">double_arrow</i>{{ 'debutLicence' | translate}} : {{film.debutLicence}}</div>
-            <div *ngIf="film.finLicence" [ngClass]="expirer ? 'red' : ''"><i class="material-icons">double_arrow</i>{{ 'finLicence' | translate}} : {{film.finLicence}}</div>
-            <div *ngIf="film.annee"><i class="material-icons">double_arrow</i>{{ 'annee' | translate}} : {{film.annee}}</div>
             <div *ngIf="film.realisateur"><i class="material-icons">double_arrow</i>{{ 'realisateur' | translate}} : {{film.realisateur}} </div>
             <div *ngIf="film.production"><i class="material-icons">double_arrow</i>{{ 'production' | translate}} : {{film.production}}</div>
-            <div *ngIf="film.sujet"><i class="material-icons">double_arrow</i>{{ 'sujet' | translate}} : {{film.sujet}}</div>
-            <div *ngIf="film.langue"><i class="material-icons">double_arrow</i>{{ 'langue' | translate}} : {{film.langue}}</div>
+            <div *ngIf="film.annee"><i class="material-icons">double_arrow</i>{{ 'annee' | translate}} : {{film.annee}}</div>
+            <div *ngIf="film.debutLicence"><i class="material-icons">double_arrow</i>{{ 'debutLicence' | translate}} : {{film.debutLicence}}</div>
+            <div *ngIf="film.finLicence" [ngClass]="expirer ? 'red' : ''"><i class="material-icons">double_arrow</i>{{ 'finLicence' | translate}} : {{film.finLicence}}</div>
+            <div *ngIf="film.statut"><i class="material-icons">double_arrow</i>{{ 'statut' | translate}} : {{film.statut}}</div>
+            <div *ngIf="film.note"><i class="material-icons">double_arrow</i>{{ 'note' | translate}} : {{film.note}}</div>
           </div>
         </div>
       </div>

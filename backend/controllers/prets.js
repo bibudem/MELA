@@ -1,7 +1,12 @@
 const Pret = require('../models/prets');
+const auth = require("../auth/auth");
+const Lib = require("../util/lib");
 
 exports.postPrets = async (req, res, next) => {
   try {
+    if(Lib.userConnect(req).length==0){
+      res.redirect('/login');
+    }
     let values=Object.values(req.body);
     //console.log(Object.values(values));
     const postResponse = await Pret.post(values);
@@ -16,6 +21,9 @@ exports.postPrets = async (req, res, next) => {
 
 exports.putPrets = async (req, res, next) => {
   try {
+    if(Lib.userConnect(req).length==0){
+      res.redirect('/login');
+    }
     let values=Object.values(req.body);
     //console.log(values);
     const putResponse = await Pret.update(values);
@@ -30,6 +38,9 @@ exports.putPrets = async (req, res, next) => {
 
 exports.deletePrets = async (req, res, next) => {
   try {
+    if(Lib.userConnect(req).length==0){
+      res.redirect('/login');
+    }
     //console.log(req.params.id);
     const deleteResponse = await Pret.delete(req.params.id);
     res.status(200).json(deleteResponse);

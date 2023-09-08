@@ -8,16 +8,10 @@ module.exports = class Revues {
     //creation de la date
     let dt = datetime.create();
     let date = dt.format('Y-m-d H:M:S');
-    //console.log(value);
-    //ajouter le fournisseur Prêt Numérique id = 13
-    value.push('13');
     //ajouter la forme
     value.push('pret');
     value.push(date);
-    //console.log(value);
-    let sql = "INSERT INTO  tbl_prets  SET idPret=?,titre= ?,dateAcquisition= ?,auteur =?,editeur=?,format = ?,prix = ?,exemplairesActifs = ?,reservation = ?,prets =?,nombrePretAutorises= ?,nombrePretSimulAutorises=?,dateExpiration  = ?,dateEpuisement = ?,fournisseur=?,forme =?,dateA =? "
-    console.log('sql: ', SqlString.format(sql,value));
-    return db.execute('INSERT INTO  tbl_prets  SET idPret=?,titre= ?,dateAcquisition= ?,auteur =?,editeur=?,format = ?,prix = ?,exemplairesActifs = ?,reservation = ?,prets =?,nombrePretAutorises= ?,nombrePretSimulAutorises=?,dateExpiration  = ?,dateEpuisement = ?,fournisseur=?,forme =?, dateA =?', value );
+    return db.execute('INSERT INTO  tbl_prets  SET idPret=?,modeAchat=?,titre= ?,auteur =?,editeur=?,ISBN = ?,format = ?,prix = ?,nombrePretAutorises= ?,nombrePretSimulAutorises=?,dateAcquisition= ?,dateExpiration  = ?,dateEpuisement = ?,exemplairesActifs = ?,statut = ?,note =?,forme =?,dateA =?', value );
   }
 
   static update(value) {
@@ -25,11 +19,9 @@ module.exports = class Revues {
     let dt = datetime.create();
     let date = dt.format('Y-m-d H:M:S');
     //afficher la requette
-    /*let sql = "UPDATE tbl_prets SET titre =?,dateAcquisition =?,auteur  = ?,editeur = ?,fournisseur=?,format =?,prix = ?,exemplairesActifs =?,reservation = ?,prets = ?,nombrePretAutorises =?,nombrePretSimulAutorises = ?,dateExpiration = ?,dateEpuisement  = ?,dateM =? WHERE idPret  = ?"
-    console.log('sql: ', SqlString.format(sql,[value[1],value[2],value[3],value[4],value[6],value[7],value[8],value[9],value[10],value[11],value[12],value[13],value[14],value[15],date,value[0]]));*/
 
-    return db.execute('UPDATE tbl_prets SET titre =?,dateAcquisition =?,auteur  = ?,editeur = ?,fournisseur=?,format =?,prix = ?,exemplairesActifs =?,reservation = ?,prets = ?,nombrePretAutorises =?,nombrePretSimulAutorises = ?,dateExpiration = ?,dateEpuisement  = ?,dateM =? WHERE idPret  = ?',
-      [value[1],value[2],value[3],value[4],value[6],value[7],value[8],value[9],value[10],value[11],value[12],value[13],value[14],value[15],date,value[0]]);
+    return db.execute('UPDATE tbl_prets SET modeAchat=?,titre= ?,auteur =?,editeur=?,ISBN = ?,format = ?,prix = ?,nombrePretAutorises= ?,nombrePretSimulAutorises=?,dateAcquisition= ?,dateExpiration  = ?,dateEpuisement = ?,exemplairesActifs = ?,statut = ?,note =?,dateM =? WHERE idPret  = ?',
+      [value[1],value[2],value[3],value[4],value[5],value[6],value[7],value[8],value[9],value[10],value[11],value[12],value[13],value[14],value[15],date,value[0]]);
 
   }
 

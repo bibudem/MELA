@@ -7,13 +7,8 @@ module.exports = class Monographies {
 
 
   static fetchAll() {
-    return db.execute('Select * from view_monographies_list  LEFT JOIN tbl_fournisseurs on view_monographies_list.fournisseur=tbl_fournisseurs.idFournisseur order by titre');
+    return db.execute('SELECT idRevue as id,titre,forme,modeAchat,fournisseur,editeur,typeAcquisition,dateA AS dateAj,dateM AS dateMod, ISBN,EISBN,NULL AS kanopyID FROM tbl_monographies UNION SELECT idFilm AS id,titre,forme,modeAchat,NULL AS fournisseur,NULL AS editeur,NULL AS typeAcquisition, dateA AS dateAj,dateM AS dateMod,Null AS ISBN,Null AS EISBN,kanopyID FROM tbl_films UNION SELECT  idPret AS id,titre,forme, modeAchat,NULL AS fournisseur,editeur,NULL AS typeAcquisition, dateA AS dateAj,dateM AS dateMod,Null AS ISBN,Null AS EISBN,null AS kanopyID FROM tbl_prets AS communes LEFT JOIN (SELECT id,nom,programmes FROM lst_modes) AS F on communes.modeAchat=F.id order by titre');
   }
-
-  static fetchAllFournisseurs() {
-    return db.execute('SELECT * FROM  tbl_fournisseurs  order by nom');
-  }
-
 
 };
 

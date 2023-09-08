@@ -14,15 +14,15 @@ router.put('/save-fond', outilsController.putFond);
 
 router.post('/add-fond', outilsController.addFond);
 
-router.get('/all-fournisseurs', outilsController.allFournisseurs);
+router.get('/all-mode', outilsController.allMode);
 
-router.get('/fiche-fournisseur/:id', outilsController.ficheFournisseur);
+router.get('/fiche-mode/:id', outilsController.ficheMode);
 
-router.delete('/delete-fournisseur/:id', outilsController.deleteFournisseur);
+router.delete('/delete-mode/:id', outilsController.deleteMode);
 
-router.put('/save-fournisseur', outilsController.putFournisseur);
+router.put('/save-mode', outilsController.putMode);
 
-router.post('/add-fournisseur', outilsController.addFournisseur);
+router.post('/add-mode', outilsController.addMode);
 
 
 module.exports = router;

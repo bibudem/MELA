@@ -32,28 +32,29 @@
             <h3 class="titre-list"> <i class="material-icons icon-titre">library_books</i>{{revue.titre}}</h3>
           </div>
           <div class="ListArea">
+            <div *ngIf="revue.modeAchat"><i class="material-icons">double_arrow</i>{{ 'modeAchat' | translate}} : {{nomMode}}</div>
             <div *ngIf="revue.ISBN"><i class="material-icons">double_arrow</i>{{ 'ISBN' | translate}} : {{revue.ISBN}}</div>
             <div *ngIf="revue.EISBN"><i class="material-icons">double_arrow</i>{{ 'EISBN' | translate}} : {{revue.EISBN}}</div>
-            <div *ngIf="revue.fournisseur"><i class="material-icons">double_arrow</i>{{ 'fournisseur' | translate}} : {{nomFournisseur}}</div>
-            <div *ngIf="revue.publicationEnPapier"><i class="material-icons">double_arrow</i>{{ 'publicationEnPapier' | translate}} : {{revue.publicationEnPapier}}</div>
-            <div *ngIf="revue.publicationEnLigne"><i class="material-icons">double_arrow</i>{{ 'publicationEnLigne' | translate}} : {{revue.publicationEnLigne}}</div>
-            <div *ngIf="revue.type"><i class="material-icons">double_arrow</i>{{ 'type' | translate}} : {{revue.type}}</div>
-            <div *ngIf="revue.categorie"><i class="material-icons">double_arrow</i>{{ 'categorie' | translate}} : {{revue.categorie}} </div>
-            <div *ngIf="revue.programme"><i class="material-icons">double_arrow</i>{{ 'programme' | translate}} : {{revue.programme}}</div>
-            <div *ngIf="revue.secteur"><i class="material-icons">double_arrow</i>{{ 'secteur' | translate}} : {{revue.secteur}}</div>
-            <div *ngIf="revue.fond"><i class="material-icons">double_arrow</i>{{ 'fond' | translate}} : {{revue.fond}}</div>
-            <div *ngIf="revue.noteFond"><i class="material-icons">double_arrow</i>{{ 'noteFond' | translate}} : {{revue.noteFond}}</div>
-            <div *ngIf="revue.prix"><i class="material-icons">double_arrow</i>{{ 'prix' | translate}} : {{revue.prix}}</div>
-            <div *ngIf="revue.bibliotheque"><i class="material-icons">double_arrow</i>{{ 'bibliotheque' | translate}} : {{revue.bibliotheque}}</div>
-            <div *ngIf="revue.periodeBudgetaire"><i class="material-icons">double_arrow</i>{{ 'periodeBudgetaire' | translate}} : {{revue.periodeBudgetaire}}</div>
-            <div *ngIf="revue.selectionDate"><i class="material-icons">double_arrow</i>{{ 'selectionDate' | translate}} : {{revue.selectionDate}}</div>
             <div *ngIf="revue.auteur"><i class="material-icons">double_arrow</i>{{ 'auteur' | translate}} : {{revue.auteur}}</div>
             <div *ngIf="revue.editeur"><i class="material-icons">double_arrow</i>{{ 'editeur' | translate}} : {{revue.editeur}}</div>
             <div *ngIf="revue.edition"><i class="material-icons">double_arrow</i>{{ 'edition' | translate}} : {{revue.edition}}</div>
-            <div *ngIf="revue.sujet"><i class="material-icons">double_arrow</i>{{ 'sujet' | translate}} : {{revue.sujet}}</div>
-            <div *ngIf="revue.DOI"><i class="material-icons">double_arrow</i>{{ 'DOI' | translate}} : {{revue.DOI}}</div>
-            <div *ngIf="revue.nbrUsagers"><i class="material-icons">double_arrow</i>{{ 'nbrUsagers' | translate}} : {{revue.nbrUsagers}}</div>
+            <div *ngIf="revue.fournisseur"><i class="material-icons">double_arrow</i>{{ 'fournisseur' | translate}} : {{revue.fournisseur}}</div>
+            <div *ngIf="revue.sujet"><i class="material-icons">double_arrow</i>{{ 'sujet' | translate}} : {{revue.sujet}} </div>
+            <div *ngIf="revue.plateforme"><i class="material-icons">double_arrow</i>{{ 'plateforme' | translate}} : {{revue.plateforme}}</div>
+            <div *ngIf="revue.publicationEnLigne"><i class="material-icons">double_arrow</i>{{ 'publicationEnLigne' | translate}} : {{revue.publicationEnLigne}}</div>
             <div *ngIf="revue.nbrExemplaire"><i class="material-icons">double_arrow</i>{{ 'nbrExemplaire' | translate}} : {{revue.nbrExemplaire}}</div>
+            <div *ngIf="revue.nbrUsagers"><i class="material-icons">double_arrow</i>{{ 'nbrUsagers' | translate}} : {{revue.nbrUsagers}}</div>
+            <div *ngIf="revue.DOI"><i class="material-icons">double_arrow</i>{{ 'DOI' | translate}} : {{revue.DOI}}</div>
+            <div *ngIf="revue.type"><i class="material-icons">double_arrow</i>{{ 'type' | translate}} : {{revue.type}}</div>
+            <div *ngIf="revue.responsabilite"><i class="material-icons">double_arrow</i>{{ 'responsabilite' | translate}} : {{revue.responsabilite}}</div>
+            <div *ngIf="revue.typeAcquisition"><i class="material-icons">double_arrow</i>{{ 'typeAcquisition' | translate}} : {{revue.typeAcquisition}}</div>
+            <div *ngIf="revue.prix"><i class="material-icons">double_arrow</i>{{ 'prix' | translate}} : {{revue.prix}} $</div>
+            <div *ngIf="revue.periodeBudgetaire"><i class="material-icons">double_arrow</i>{{ 'periodeBudgetaire' | translate}} : {{revue.periodeBudgetaire}}</div>
+            <div *ngIf="revue.dateAcquisition"><i class="material-icons">double_arrow</i>{{ 'dateAcquisition' | translate}} : {{revue.dateAcquisition}}</div>
+            <div *ngIf="revue.bibliotheque"><i class="material-icons">double_arrow</i>{{ 'bibliotheque' | translate}} : {{revue.bibliotheque}}</div>
+            <div *ngIf="revue.fond"><i class="material-icons">double_arrow</i>{{ 'fond' | translate}} : {{revue.fond}}</div>
+            <div *ngIf="revue.PO"><i class="material-icons">double_arrow</i>{{ 'PO' | translate}} : {{revue.PO}}</div>
+            <div *ngIf="revue.note"><i class="material-icons">double_arrow</i>{{ 'note' | translate}} : {{revue.note}}</div>
           </div>
         </div>
       </div>

@@ -1,7 +1,12 @@
 const Outils = require('../models/outils');
+const auth = require("../auth/auth");
+const Lib = require("../util/lib");
 
 exports.addFond = async (req, res, next) => {
   try {
+    if(Lib.userConnect(req).length==0){
+      res.redirect('/api/logout');
+    }
     let values=Object.values(req.body);
     //console.log(Object.values(values));
     const postResponse = await Outils.addFond(values);
@@ -16,6 +21,9 @@ exports.addFond = async (req, res, next) => {
 
 exports.putFond = async (req, res, next) => {
   try {
+    if(Lib.userConnect(req).length==0){
+      res.redirect('/api/logout');
+    }
     let values=Object.values(req.body);
     //console.log(Object.values(values));
     const putResponse = await Outils.putFond(values);
@@ -30,6 +38,9 @@ exports.putFond = async (req, res, next) => {
 
 exports.deleteFond = async (req, res, next) => {
   try {
+    if(Lib.userConnect(req).length==0){
+      res.redirect('/api/logout');
+    }
     //console.log(req.params.id);
     const deleteResponse = await Outils.deleteFond(req.params.id);
     res.status(200).json(deleteResponse);
@@ -42,6 +53,7 @@ exports.deleteFond = async (req, res, next) => {
 };
 exports.ficheFond = async (req, res, next) => {
   try {
+
     const [fiche] = await Outils.ficheFond(req.params.id);
     res.status(200).json(fiche);
   } catch (err) {
@@ -54,6 +66,7 @@ exports.ficheFond = async (req, res, next) => {
 
 exports.allFonds = async (req, res, next) => {
   try {
+
     const [all] = await Outils.allFonds();
     res.status(200).json(all);
   } catch (err) {
@@ -63,11 +76,14 @@ exports.allFonds = async (req, res, next) => {
     next(err);
   }
 };
-exports.addFournisseur = async (req, res, next) => {
+exports.addMode = async (req, res, next) => {
   try {
+    if(Lib.userConnect(req).length==0){
+      res.redirect('/api/logout');
+    }
     let values=Object.values(req.body);
     //console.log(Object.values(values));
-    const postResponse = await Outils.addFournisseur(values);
+    const postResponse = await Outils.addMode(values);
     res.status(201).json(postResponse);
   } catch (err) {
     if (!err.statusCode) {
@@ -77,11 +93,11 @@ exports.addFournisseur = async (req, res, next) => {
   }
 };
 
-exports.putFournisseur = async (req, res, next) => {
+exports.putMode = async (req, res, next) => {
   try {
     let values=Object.values(req.body);
     //console.log(Object.values(values));
-    const putResponse = await Outils.putFournisseur(values);
+    const putResponse = await Outils.putMode(values);
     res.status(200).json(putResponse);
   } catch (err) {
     if (!err.statusCode) {
@@ -91,10 +107,10 @@ exports.putFournisseur = async (req, res, next) => {
   }
 };
 
-exports.deleteFournisseur = async (req, res, next) => {
+exports.deleteMode = async (req, res, next) => {
   try {
     //console.log(req.params.id);
-    const deleteResponse = await Outils.deleteFournisseur(req.params.id);
+    const deleteResponse = await Outils.deleteMode(req.params.id);
     res.status(200).json(deleteResponse);
   } catch (err) {
     if (!err.statusCode) {
@@ -103,9 +119,9 @@ exports.deleteFournisseur = async (req, res, next) => {
     next(err);
   }
 };
-exports.ficheFournisseur = async (req, res, next) => {
+exports.ficheMode = async (req, res, next) => {
   try {
-    const [fiche] = await Outils.ficheFournisseur(req.params.id);
+    const [fiche] = await Outils.ficheMode(req.params.id);
     res.status(200).json(fiche);
   } catch (err) {
     if (!err.statusCode) {
@@ -115,9 +131,9 @@ exports.ficheFournisseur = async (req, res, next) => {
   }
 };
 
-exports.allFournisseurs = async (req, res, next) => {
+exports.allMode = async (req, res, next) => {
   try {
-    const [all] = await Outils.allFournisseurs();
+    const [all] = await Outils.allModes();
     res.status(200).json(all);
   } catch (err) {
     if (!err.statusCode) {

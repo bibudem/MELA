@@ -67,46 +67,47 @@ export class OutilsService {
       .get<any>(url, { responseType: "json" })
       .pipe(catchError(this.errorHandlerService.handleError<any>("consulter fond")));
   }
-  /******************Section pour la gestion des fournisseurs*******************/
 
-  postFournisseur(fond: any): Observable<any> {
-    const url = this.url+`outils/add-fournisseur`;
+  /******************Section pour la gestion des mode d'achat*******************/
+
+  postMode(fond: any): Observable<any> {
+    const url = this.url+`outils/add-mode`;
     //console.log(fond)
     return this.http
       .post<Partial<any>>(url, fond, this.httpOptions)
       .pipe(catchError(this.errorHandlerService.handleError<any>("post")));
   }
 
-  updateFournisseur(fond: any): Observable<any> {
-    const url = this.url+`outils/save-fournisseur`;
+  updateMode(fond: any): Observable<any> {
+    const url = this.url+`outils/save-mode`;
     //console.log(fond)
     return this.http
       .put<any>(url, fond, this.httpOptions)
       .pipe(catchError(this.errorHandlerService.handleError<any>("update")));
   }
 
-  deleteFournisseur(id: number): Observable<any> {
-    const url = this.url+`outils/delete-fournisseur/${id}`;
+  deleteMode(id: number): Observable<any> {
+    const url = this.url+`outils/delete-mode/${id}`;
     return this.http
       .delete<any>(url, this.httpOptions)
       .pipe(catchError(this.errorHandlerService.handleError<any>("delete")));
   }
-  //chercher toute la liste des archives
-  allFournisseurs(): Observable<any[]> {
-    const url = this.url+`outils/all-fournisseurs`;
+  //chercher toute les modes d'achat
+  allMode(): Observable<any[]> {
+    const url = this.url+`outils/all-mode`;
     //console.log(url)
     return this.http
       .get<any[]>(url, { responseType: "json" })
       .pipe(
-        tap((_) => console.log("liste fonds")),
+        tap((_) => console.log("liste modes")),
         catchError(
-          this.errorHandlerService.handleError<any[]>("all fonds", [])
+          this.errorHandlerService.handleError<any[]>("all modes", [])
         )
       );
   }
   //consulter les données d'une archive
-  consulterFournisseur(id: number): Observable<any> {
-    const url = this.url+`outils/fiche-fournisseur/${id}`;
+  consulterMode(id: number): Observable<any> {
+    const url = this.url+`outils/fiche-mode/${id}`;
     return this.http
       .get<any>(url, { responseType: "json" })
       .pipe(catchError(this.errorHandlerService.handleError<any>("consulter fond")));

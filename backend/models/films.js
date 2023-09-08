@@ -12,23 +12,22 @@ module.exports = class Films {
     //ajouter la date dans le tableau des données
     film.push('film');
     film.push(date);
-    /*let sql = "INSERT INTO tbl_films SET idFilm = ?,titre = ?,fournisseur  = ?,kanopyID =?,annee= ?,debutLicence = ?,finLicence  =?,realisateur = ?,production =?,sujet = ?,programme  = ?,langue = ?,forme  = ?,dateA =?"
+    /*let sql = "INSERT INTO tbl_films SET idFilm = ?,modeAchat  = ?,titre = ?,kanopyID =?,realisateur = ?,production =?,annee= ?,debutLicence = ?,finLicence  =?,statut = ?,note  = ?,forme  = ?,dateA =?"
     console.log('sql: ', SqlString.format(sql,film));*/
 
-    return db.execute('INSERT INTO tbl_films SET idFilm = ?,titre = ?,fournisseur  = ?,kanopyID =?,annee= ?,debutLicence = ?,finLicence  =?,realisateur = ?,production =?,sujet = ?,programme  = ?,langue = ?,forme  = ?,dateA =? ', film );
+    return db.execute('INSERT INTO tbl_films SET idFilm = ?,modeAchat  = ?,titre = ?,kanopyID =?,realisateur = ?,production =?,annee= ?,debutLicence = ?,finLicence  =?,statut = ?,note  = ?,forme  = ?,dateA =? ', film );
   }
 
   static update(values) {
     //creation de la date
     let dt = datetime.create();
     let date = dt.format('Y-m-d H:M:S');
-    console.log(values);
     //afficher la requette
-    /*let sql = "UPDATE tbl_films SET kanopyID = ?,titre =?,fournisseur  = ?,programme  = ?,debutLicence = ?,finLicence  =?,annee= ?,realisateur = ?,production =?,sujet = ?,langue = ?,dateM =? WHERE idFilm  = ?"
-    console.log('sql: ', SqlString.format(sql,[values[1],values[2],values[3],values[4],values[6],values[7],values[8],values[9],values[10],values[11],date,values[0]]));*/
+    /*let sql = "UPDATE tbl_films SET modeAchat  = ?,titre = ?,kanopyID =?,realisateur = ?,production =?,annee= ?,debutLicence = ?,finLicence  =?,statut = ?,note  = ?,dateM =? WHERE idFilm  = ?"
+    console.log('sql: ', SqlString.format(sql,[values[1],values[2],values[3],values[4],values[5],values[6],values[7],values[8],values[9],values[10],date,values[0]]));*/
 
-    return db.execute('UPDATE tbl_films SET kanopyID = ?,titre =?,fournisseur  = ?,programme  = ?,debutLicence = ?,finLicence  =?,annee= ?,realisateur = ?,production =?,sujet = ?,langue = ?,dateM =? WHERE idFilm  = ?',
-      [values[1],values[2],values[3],values[4],values[6],values[7],values[8],values[9],values[10],values[11],values[12],date,values[0]]);
+    return db.execute('UPDATE tbl_films SET modeAchat  = ?,titre = ?,kanopyID =?,realisateur = ?,production =?,annee= ?,debutLicence = ?,finLicence  =?,statut = ?,note  = ?,dateM =? WHERE idFilm  = ?',
+      [values[1],values[2],values[3],values[4],values[5],values[6],values[7],values[8],values[9],values[10],date,values[0]]);
 
   }
 

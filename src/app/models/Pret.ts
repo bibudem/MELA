@@ -1,16 +1,18 @@
 export interface Pret {
   idPret:number;
+  modeAchat:string;
   titre:string;
-  dateAcquisition:string;
   auteur:string;
   editeur:string;
+  ISBN:string;
   format:string;
   prix:string;
-  exemplairesActifs:string;
-  reservation:string;
-  prets:string;
   nombrePretAutorises:string;
   nombrePretSimulAutorises:string;
+  dateAcquisition:string;
   dateExpiration:string;
   dateEpuisement:string;
+  exemplairesActifs:string;
+  statut:string;
+  note:string;
 }

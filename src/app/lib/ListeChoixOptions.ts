@@ -10,6 +10,39 @@ export class ListeChoixOptions  {
     { id: 2, name: "E Major Reference Work" }
   ];
 
+  // options Responsabilité
+  lstResponsabilites = [
+    { id: 1, name: "ACQ" },
+    { id: 2, name: "DirColl" }
+  ];
+  // options Responsabilité
+  lstTypeAcquisition = [
+    { id: 1, name: "Abonnement" },
+    { id: 2, name: "Achat unique" },
+    { id: 3, name: "Add-On (achat supplémentaire EBA)" },
+    { id: 4, name: "Location" }
+  ];
+  // options Bibliothèque
+  lstBibliotheque = [
+    { id: 1, name: "Parc" },
+    { id: 2, name: "Aménagement" },
+    { id: 3, name: "Campus de Laval" },
+    { id: 4, name: "Direction des bibliothèques" },
+    { id: 5, name: "Kinésiologie" },
+    { id: 6, name: "Lettres et sciences humaines" },
+    { id: 7, name: "Livres rares et collections spéciales" },
+    { id: 8, name: "Marguerite-d'Youville" },
+    { id: 9, name: "Mathématiques et informatique" },
+    { id: 10, name: "Musique" },
+    { id: 11, name: "Médecine vétérinaire" },
+    { id: 12, name: "Prêt entre bibliothèques" },
+    { id: 13, name: "Santé" },
+    { id: 14, name: "Sciences" },
+    { id: 15, name: "Traitement et métadonnées" },
+    { id: 16, name: "Thérèse-Gouin-Décarie" },
+    { id: 17, name: "WWW Fonds communs" }
+  ];
+
   //options Statut
   listCategorie = [
     { id: 1, name: "Abonnement" },
@@ -42,11 +75,9 @@ export class ListeChoixOptions  {
     { id: 4, name: "Donnée non disponible" }
   ];
   //objet pour les sujets
-  sujetsListe = [
-    {id: 1, name: 'sujet 1'},
-    {id: 2, name: 'sujet 2'},
-    {id: 3, name: 'sujet 3'},
-    {id: 8, name: 'sujet 4'},
+  listeSatut = [
+    {id: 1, name: 'Actif'},
+    {id: 2, name: 'Inactif'}
   ];
   //objet pour les sujets
   listeAcces = [
@@ -95,8 +126,9 @@ export class ListeChoixOptions  {
   ];
   //options Format
   listFormat = [
-    { id: 1, name: "Électronique" },
-    { id: 2, name: "Papier" },
-    { id: 3, name: "Élect. + Papier" }
+    { id: 1, name: "pdf" },
+    { id: 2, name: "epub" },
+    { id: 3, name: "audio" },
+    { id: 4, name: "autre" }
   ];
 }

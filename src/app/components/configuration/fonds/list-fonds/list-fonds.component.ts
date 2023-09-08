@@ -17,7 +17,7 @@ import {MatSort} from "@angular/material/sort";
 export class ListFondsComponent implements OnInit {
   fonds$: Observable<any[]> | undefined;
 
-  fond:any=[]
+  fond:any=[];
 
   //creation d'objet avec la liste des periodiques
   id: string | null | undefined ;
@@ -51,6 +51,11 @@ export class ListFondsComponent implements OnInit {
     this.methodesGlobal.nonAfficher('save-boutton');
     //cacher div notification
     this.methodesGlobal.nonAfficher('alert-add');
+
+    //ajout de niveau de securité
+    if(!this.methodesGlobal.ifAdminFunction()){
+      this.router.navigate(['/not-acces']);
+    }
 
 
   }

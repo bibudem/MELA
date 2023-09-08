@@ -13,21 +13,21 @@
         <i class="icon-layers menu-icon"></i>
       </a>
     </li>
-    <li #menuAjouter="routerLinkActive" routerLinkActive="active"  class="nav-item menuAjouter.isActive ? active:">
-      <a class="nav-link" data-toggle="collapse" href="#ui-ajouter" aria-expanded="false" aria-controls="ui-ajouter">
+    <li  *ngIf="this.ifAdmin" #menuAjouter="routerLinkActive" routerLinkActive="active"  class="nav-item menuAjouter.isActive ? active:">
+      <a  class="nav-link" data-toggle="collapse" href="#ui-ajouter" aria-expanded="false" aria-controls="ui-ajouter">
         <span class="nav-link menu-udem">{{ 'menu.ajouter' | translate}}</span>
         <i class="icon-arrow-down menu-icon"></i>
       </a>
-      <div class="collapse" id="ui-ajouter">
-        <ul class="nav flex-column sub-menu">
+      <div class="collapse" id="ui-ajouter" *ngIf="this.ifAdmin">
+        <ul class="nav flex-column sub-menu"  >
           <li class="nav-item"> <a class="nav-link" href="/monographie/edit/add">{{ 'menu.ajouter-revue' | translate}}</a></li>
           <li class="nav-item"> <a class="nav-link" href="/film/edit/add">{{ 'menu.ajouter-film' | translate}}</a></li>
           <li class="nav-item"> <a class="nav-link" href="/pret/edit/add">{{ 'menu.ajouter-pret' | translate}}</a></li>
         </ul>
       </div>
     </li>
-    <li *ngIf="this.ifAdmin" #menuProcessus="routerLinkActive" routerLinkActive="active"  class="nav-item menuProcessus.isActive ? active:  ">
-      <a class="nav-link" routerLink="/processus">
+    <li #menuProcessus="routerLinkActive" routerLinkActive="active"  class="nav-item menuProcessus.isActive ? active:  ">
+      <a  *ngIf="this.ifAdmin" class="nav-link" routerLink="/processus">
         <span class="nav-link menu-udem">{{ 'menu.processus' | translate}}</span>
         <i class="icon-settings menu-icon"></i>
       </a>
@@ -40,7 +40,7 @@
       <div class="collapse" id="ui-basic">
         <ul class="nav flex-column sub-menu">
           <li class="nav-item"> <a class="nav-link" routerLink="/list-fonds">{{ 'menu.list-fonds' | translate}}</a></li>
-          <li class="nav-item"><a class="nav-link" routerLink="/list-fournisseurs">{{ 'menu.list-fournisseur' | translate}}</a></li>
+          <li class="nav-item"><a class="nav-link" routerLink="/list-modes">{{ 'menu.list-modes' | translate}}</a></li>
         </ul>
       </div>
     </li>

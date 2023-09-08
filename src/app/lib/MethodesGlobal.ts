@@ -242,17 +242,20 @@ export class MethodesGlobal  {
   }
 
   //chercher la liste des fournisseurs
-  async creerTableauFournisseurs(listeFournissuers:any,service:any){
+  async creerTbModes(liste:any,service:any){
     try {
       //creer la liste des plateforme
-      let fournissuers$: Observable<any>;
-        fournissuers$ = await service.fetchAllFournissuers();
+      let modes$: Observable<any>;
+      modes$ = await service.allMode();
 
-        fournissuers$.toPromise().then(res => {
+      modes$.toPromise().then(res => {
           for (let i in res) {
-            listeFournissuers[i]={
-              "id":res[i].idFournisseur,
-              "nom":res[i].nom
+            liste[i]={
+              "id":res[i].id,
+              "nom":res[i].nom,
+              "programmes":res[i].programmes,
+              "dateA":res[i].dateA,
+              "dateM":res[i].dateM
             }
           }
         });

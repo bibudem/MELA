@@ -1,20 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ListFournisseursComponent } from './list-fournisseurs.component';
+import { ListModesComponent } from './list-modes.component';
 
-describe('ListFournisseursComponent', () => {
-  let component: ListFournisseursComponent;
-  let fixture: ComponentFixture<ListFournisseursComponent>;
+describe('ListModesComponent', () => {
+  let component: ListModesComponent;
+  let fixture: ComponentFixture<ListModesComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ListFournisseursComponent ]
+      declarations: [ ListModesComponent ]
     })
     .compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ListFournisseursComponent);
+    fixture = TestBed.createComponent(ListModesComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

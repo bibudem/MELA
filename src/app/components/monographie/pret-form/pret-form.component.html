@@ -23,7 +23,7 @@
             <!-- fin alert notification div -->
             <form   #pretForm="ngForm" name="pretForm" id="pretForm"  (ngSubmit)="onSubmit(pretForm)">
               <div class="row pt-2 pb-2">
-                <div class="col-md-4">
+                <div class="col-md-3">
                   <div class="form-group">
                     <label>{{ 'titre' | translate}} <span class="text-danger">*</span></label>
                     <input  [ngClass]="{ 'form-control':true,'error-class': !methodesGlobal.obligatoireChamp(pret.titre),'valid-class': methodesGlobal.obligatoireChamp(pret.titre)}" #titre="ngModel" name="titre" id="titre" placeholder="{{ 'titre' | translate}}" [(ngModel)]="pret.titre">
@@ -31,21 +31,64 @@
                     <input  class="form-control"  name="action" id="action" type="hidden" *ngIf="idPret" value="{{action}}"  >
                   </div>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                   <div class="form-group">
                     <label>{{'auteur' | translate}}</label>
                     <input  class="form-control" #auteur="ngModel" name="auteur" id="auteur"  [(ngModel)]="pret.auteur">
                   </div>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                   <div class="form-group">
                     <label for="editeur">{{'editeur' | translate}} </label>
                     <input type="text" class="form-control" id="editeur" name="editeur"   #editeur="ngModel" [(ngModel)]="pret.editeur">
                   </div>
                 </div>
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label for="ISBN">{{'ISBN' | translate}} </label>
+                    <input type="text" class="form-control" id="ISBN" name="ISBN"   #ISBN="ngModel" [(ngModel)]="pret.ISBN">
+                  </div>
+                </div>
               </div>
               <div class="row">
-                <div class="col-md-4">
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label for="modeAchat">{{ 'modeAchat' | translate}} <span class="text-danger">*</span></label>
+                    <select name="modeAchat" id="modeAchat"  [ngClass]="{ 'form-control':true,'error-class': !methodesGlobal.obligatoireChamp(pret.modeAchat),'valid-class': methodesGlobal.obligatoireChamp(pret.modeAchat)}" #modeAchat ="ngModel" [(ngModel)]="pret.modeAchat">
+                      <option  value="" selected>{{'choisissez' | translate}}</option>
+                      <option *ngFor="let rep of listeModeAchat" [value]="rep.id" >{{rep.nom}}</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label for="format">{{ 'format' | translate}}</label>
+                    <select name="format" id="format" class="form-control" #format="ngModel" [(ngModel)]="pret.format">
+                      <option *ngFor="let rep of this.listeChoixOptions.listFormat" [value]="rep.name">{{rep.name}}</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-2">
+                  <div class="form-group">
+                    <label>{{ 'prix' | translate}}</label>
+                    <input  class="form-control" #prix="ngModel" name="prix" id="prix"  [(ngModel)]="pret.prix">
+                  </div>
+                </div>
+                <div class="col-md-2">
+                  <div class="form-group">
+                    <label>{{ 'nombrePretAutorises' | translate}}</label>
+                    <input  class="form-control" #nombrePretAutorises="ngModel" name="nombrePretAutorises" id="nombrePretAutorises"  [(ngModel)]="pret.nombrePretAutorises">
+                  </div>
+                </div>
+                <div class="col-md-2">
+                  <div class="form-group">
+                    <label>{{ 'nombrePretSimulAutorises' | translate}}</label>
+                    <input  class="form-control" #nombrePretSimulAutorises="ngModel" name="nombrePretSimulAutorises" id="nombrePretSimulAutorises"  [(ngModel)]="pret.nombrePretSimulAutorises">
+                  </div>
+                </div>
+              </div>
+              <div class="row pt-2 pb-2">
+                <div class="col-md-3">
                   <div class="form-group">
                     <label >{{ 'dateAcquisition' | translate}} </label>
                     <div class="input-group">
@@ -61,7 +104,7 @@
                     </div>
                   </div>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                   <div class="form-group">
                     <label >{{ 'dateExpiration' | translate}} </label>
                     <div class="input-group">
@@ -77,7 +120,7 @@
                     </div>
                   </div>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                   <div class="form-group">
                     <label >{{ 'dateEpuisement' | translate}} </label>
                     <div class="input-group">
@@ -93,54 +136,29 @@
                     </div>
                   </div>
                 </div>
-              </div>
-              <div class="row pt-2 pb-2">
-                <div class="col-md-3">
-                  <div class="form-group">
-                    <label for="format">{{ 'format' | translate}}</label>
-                    <select name="format" id="format" class="form-control" #format="ngModel" [(ngModel)]="pret.format">
-                      <option *ngFor="let rep of this.listeChoixOptions.listFormat" [value]="rep.name">{{rep.name}}</option>
-                    </select>
-                  </div>
-                </div>
-                <div class="col-md-3">
-                  <div class="form-group">
-                    <label>{{ 'prix' | translate}}</label>
-                    <input  class="form-control" #prix="ngModel" name="prix" id="prix"  [(ngModel)]="pret.prix">
-                  </div>
-                </div>
                 <div class="col-md-3">
                   <div class="form-group">
                     <label>{{ 'exemplairesActifs' | translate}}</label>
                     <input  class="form-control" #exemplairesActifs="ngModel" name="exemplairesActifs" id="exemplairesActifs"  [(ngModel)]="pret.exemplairesActifs">
                   </div>
                 </div>
-                <div class="col-md-3">
-                  <div class="form-group">
-                    <label>{{ 'reservation' | translate}}</label>
-                    <input  class="form-control" #reservation="ngModel" name="reservation" id="reservation"  [(ngModel)]="pret.reservation">
-                  </div>
-                </div>
               </div>
               <div class="row">
-                <div class="col-md-3">
+                <div class="col-md-2">
                   <div class="form-group">
-                    <label>{{ 'prets' | translate}}</label>
-                    <input  class="form-control" #prets="ngModel" name="prets" id="prets"  [(ngModel)]="pret.prets">
+                    <label>{{ 'statut' | translate}}</label>
+                    <select name="statut" id="statut" class="form-control" #statut [(ngModel)]="pret.statut">
+                      <option *ngFor="let rep of this.listeChoixOptions.listeSatut" [value]="rep.name">{{rep.name}}</option>
+                    </select>
                   </div>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-10">
                   <div class="form-group">
-                    <label>{{ 'nombrePretAutorises' | translate}}</label>
-                    <input  class="form-control" #nombrePretAutorises="ngModel" name="nombrePretAutorises" id="nombrePretAutorises"  [(ngModel)]="pret.nombrePretAutorises">
+                    <label>{{ 'note' | translate}}</label>
+                    <input  class="form-control" #note="ngModel" name="note" id="note"  [(ngModel)]="pret.note">
                   </div>
                 </div>
-                <div class="col-md-3">
-                  <div class="form-group">
-                    <label>{{ 'nombrePretSimulAutorises' | translate}}</label>
-                    <input  class="form-control" #nombrePretSimulAutorises="ngModel" name="nombrePretSimulAutorises" id="nombrePretSimulAutorises"  [(ngModel)]="pret.nombrePretSimulAutorises">
-                  </div>
-                </div>
+
 
               </div>
               <div *ngIf="ifAdmin" class="row mt-5 mb-5">

@@ -55,7 +55,7 @@ import {MonographieListeComponent} from "./components/monographie/monographie-li
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import {MiseAjourMonographieComponent} from "./components/processus/mise-a-jour-monografies/mise-a-jour-monografies.component";
 import {ListFondsComponent} from "./components/configuration/fonds/list-fonds/list-fonds.component";
-import {ListFournisseursComponent} from "./components/configuration/fournisseurs/list-fournisseurs/list-fournisseurs.component";
+import {ListModesComponent} from "./components/configuration/modes/list-modes/list-modes.component";
 import {PretConsulterComponent} from "./components/monographie/pret-consulter/pret-consulter.component";
 import {FilmFormComponent} from "./components/monographie/film-form/film-form.component";
 import {RevueFormComponent} from "./components/monographie/revue-form/revue-form.component";
@@ -84,7 +84,7 @@ import { RouterModule } from '@angular/router';
     ListeProcessusDelailsComponent,
     MiseAjourMonographieComponent,
     MonographieListeComponent,
-    ListFournisseursComponent,
+    ListModesComponent,
     ListFondsComponent,
     PretConsulterComponent,
     FilmFormComponent,

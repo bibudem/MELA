@@ -30,8 +30,10 @@ export class PretConsulterComponent implements OnInit {
   methodesGlobal: MethodesGlobal = new MethodesGlobal();
 
   ifAdmin=false;
-
-  nomFournisseur='';
+  // Liste des modes d'achat (non typée ici)
+  listeModeAchat: any = {};
+  // Nom du mode
+  nomMode = "";
 
   constructor(private pretService: PretFormulaireService,
               private monographieFormulaireService: MonographieFormulaireService,
@@ -62,12 +64,23 @@ export class PretConsulterComponent implements OnInit {
   }
   //remplire la fiche de periodique
   async remplireFiche(id:number){
+    // Créer la liste des modes d'achat
+    await this.methodesGlobal.creerTbModes(this.listeModeAchat, this.outilsService);
     //action update
     this.prets$ = this.consulter(id);
     // @ts-ignore
     await this.prets$.subscribe(res => {
       //creation d'objet periodique
       this.pret =res[0];
+      // Chercher le nom du mode d'achat correspondant dans la liste
+      for (const key in this.listeModeAchat) {
+        if (this.listeModeAchat.hasOwnProperty(key)) {
+          const rep = this.listeModeAchat[key];
+          if (this.pret.modeAchat == rep.id) {
+            this.nomMode = rep.nom;
+          }
+        }
+      }
     });
 
   }

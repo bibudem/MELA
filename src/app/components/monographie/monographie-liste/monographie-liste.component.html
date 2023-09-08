@@ -43,19 +43,13 @@
 
           <!-- ISBN Column -->
           <ng-container matColumnDef="ISBN">
-            <mat-header-cell  *matHeaderCellDef #ISBN mat-sort-header class="mat-w-10 "> {{ 'ISBN' | translate}} </mat-header-cell>
+            <mat-header-cell  *matHeaderCellDef #ISBN mat-sort-header class="mat-w-10 "> ISBN </mat-header-cell>
             <mat-cell  *matCellDef="let row" class="mat-w-10" > {{row.ISBN}} </mat-cell>
           </ng-container>
 
           <!-- EISBN Column -->
-          <ng-container matColumnDef="kanopyID">
-            <mat-header-cell  *matHeaderCellDef #kanopyID mat-sort-header class="mat-w-10 "> {{ 'kanopyID' | translate}} </mat-header-cell>
-            <mat-cell  *matCellDef="let row" class="mat-w-10" > {{row.kanopyID}} </mat-cell>
-          </ng-container>
-
-          <!-- ISBN Column -->
           <ng-container matColumnDef="EISBN">
-            <mat-header-cell  *matHeaderCellDef #EISBN mat-sort-header class="mat-w-10 "> {{ 'EISBN' | translate}} </mat-header-cell>
+            <mat-header-cell  *matHeaderCellDef #EISBN mat-sort-header class="mat-w-10 "> EISBN </mat-header-cell>
             <mat-cell  *matCellDef="let row" class="mat-w-10" > {{row.EISBN}} </mat-cell>
           </ng-container>
 
@@ -65,10 +59,22 @@
             <mat-cell  *matCellDef="let row" class="mat-w-10"> {{row.fournisseur}} </mat-cell>
           </ng-container>
 
-          <!-- programme Column -->
-          <ng-container matColumnDef="programme">
-            <mat-header-cell *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'programme' | translate}} </mat-header-cell>
-            <mat-cell  *matCellDef="let row" class="mat-w-10"> {{row.programme}} </mat-cell>
+          <!-- editeur Column -->
+          <ng-container matColumnDef="editeur">
+            <mat-header-cell *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'editeur' | translate}} </mat-header-cell>
+            <mat-cell  *matCellDef="let row" class="mat-w-10"> {{row.editeur}} </mat-cell>
+          </ng-container>
+
+          <!-- kanopyID Column -->
+          <ng-container matColumnDef="kanopyID">
+            <mat-header-cell  *matHeaderCellDef #kanopyID mat-sort-header class="mat-w-10 "> {{ 'kanopyID' | translate}} </mat-header-cell>
+            <mat-cell  *matCellDef="let row" class="mat-w-10" > {{row.kanopyID}} </mat-cell>
+          </ng-container>
+
+          <!-- typeAcquisition Column -->
+          <ng-container matColumnDef="typeAcquisition">
+            <mat-header-cell *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'typeAcquisition' | translate}} </mat-header-cell>
+            <mat-cell  *matCellDef="let row" class="mat-w-10"> {{row.typeAcquisition}} </mat-cell>
           </ng-container>
 
           <!-- dateM Column -->

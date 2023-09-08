@@ -58,7 +58,7 @@ export class PretFormComponent implements OnInit {
 
   placeholderDateAcquisition='yyyy-mm-jj';
 
-  nomFournisseur='';
+  listeModeAchat: any = [];
 
   @ViewChild('closebutton') closebutton:any
 
@@ -72,7 +72,11 @@ export class PretFormComponent implements OnInit {
 
   ngOnInit(): void {
     //ajout de niveau de securité
-    this.ifAdmin=this.methodesGlobal.ifAdminFunction()
+    this.ifAdmin=this.methodesGlobal.ifAdminFunction();
+    //ajout de niveau de securité
+    if(!this.methodesGlobal.ifAdminFunction()){
+      this.router.navigate(['/not-acces']);
+    }
 
     //recouperer le bon titre du bouton
     this.translate.get('btn-ajouter').subscribe((res: string) => {
@@ -92,6 +96,7 @@ export class PretFormComponent implements OnInit {
         this.reload('/404');
       }
     }
+    this.methodesGlobal.creerTbModes(this.listeModeAchat, this.outilsService);
 
     if(this.route.snapshot.paramMap.get("id")=='add'){
       this.conditionIdPret=false;
@@ -178,112 +183,53 @@ export class PretFormComponent implements OnInit {
 //fonction pour valider
   onSubmit(f: NgForm) {
     // @ts-ignore
-    let action=document.getElementById('action').value
+    const action = document.getElementById('action').value;
+    const champs: any = {
+      idPret: this.idPret,
+      modeAchat: '',
+      titre: '',
+      auteur: '',
+      editeur: '',
+      ISBN: '',
+      format: '',
+      prix: '',
+      nombrePretAutorises: '',
+      nombrePretSimulAutorises: '',
+      dateAcquisition:'',
+      dateExpiration: '',
+      dateEpuisement: '',
+      exemplairesActifs: '',
+      statut: '',
+      note: ''
+    };
 
-        if(f.value.idPret)
-        this.pret.idPret=f.value.idPret
+    for (let key in champs) {
+      if (f.value[key]) {
+        if(key=='dateExpiration' || key=='dateAcquisition' || key=='dateEpuisement'){
+          champs[key] = this.methodesGlobal.convertDateObjectToString(f.value[key])
+        } else
+          champs[key] = f.value[key];
+      }
+    }
+    this.pret=champs;
 
-        if(f.value.titre)
-          this.pret.titre=f.value.titre
-        else this.pret.titre=''
-
-        if(f.value.dateAcquisition)
-          this.pret.dateAcquisition=this.methodesGlobal.convertDateObjectToString(f.value.dateAcquisition)
-        else this.pret.dateAcquisition=''
-
-        if(f.value.auteur)
-          this.pret.auteur=f.value.auteur
-        else this.pret.auteur=''
-
-        if(f.value.editeur)
-          this.pret.editeur=f.value.editeur
-        else this.pret.editeur=''
-
-        if(f.value.format)
-          this.pret.format=f.value.format
-        else this.pret.format=''
-
-        if(f.value.prix)
-          this.pret.prix=f.value.prix
-        else this.pret.prix=''
-
-        if(f.value.exemplairesActifs)
-          this.pret.exemplairesActifs=f.value.exemplairesActifs
-        else this.pret.exemplairesActifs=''
-
-        if(f.value.reservation)
-          this.pret.reservation=f.value.reservation
-        else this.pret.reservation=''
-
-        if(f.value.prets)
-          this.pret.prets=f.value.prets
-        else this.pret.prets=''
-
-        if(f.value.nombrePretAutorises)
-          this.pret.nombrePretAutorises=f.value.nombrePretAutorises
-        else this.pret.nombrePretAutorises=''
-
-        if(f.value.nombrePretSimulAutorises)
-          this.pret.nombrePretSimulAutorises=f.value.nombrePretSimulAutorises
-        else this.pret.nombrePretSimulAutorises=''
-
-        //objet date
-        if(f.value.dateExpiration){
-          this.pret.dateExpiration=this.methodesGlobal.convertDateObjectToString(f.value.dateExpiration);
-          this.placeholder=this.pret.dateExpiration;
+    const donneesValider: any = { 'titre': this.pret.titre, 'modeAchat': this.pret.modeAchat };
+    switch (action) {
+      case 'save':
+        if (this.methodesGlobal.validationDonneesForm(donneesValider)) {
+          this.onFermeModal();
+          this.update(this.pret);
+          setTimeout(() => this.reload('/pret/' + this.idPret), 1500);
         }
-        else this.pret.dateExpiration=''
-
-        if(f.value.dateEpuisement){
-          this.pret.dateEpuisement=this.methodesGlobal.convertDateObjectToString(f.value.dateEpuisement);
-          this.placeholder=this.pret.dateEpuisement;
+        break;
+      case 'add':
+        if (this.methodesGlobal.validationDonneesForm(donneesValider)) {
+          this.onFermeModal();
+          this.post(this.pret);
         }
-        else this.pret.dateEpuisement=''
-
-
-
-    //definir les champs obligatoire
-    let donnesValider:any={'titre':this.pret.titre}
-
-        switch (action){
-          case 'save':
-            if(this.methodesGlobal.validationDonneesForm(donnesValider)){
-               this.onFermeModal();
-               this.update(this.pret);
-                let that=this;
-                setTimeout(function(){
-                  that.reload('/pret/'+that.idPret);
-                }, 1500);
-              }
-            break;
-          case 'add':
-            if(this.methodesGlobal.validationDonneesForm(donnesValider)){
-               this.onFermeModal()
-               this.post(
-              {
-                'idPret':0,
-                'titre':this.pret.titre,
-                'dateAcquisition':this.pret.dateAcquisition,
-                'auteur':this.pret.auteur,
-                'editeur':this.pret.editeur,
-                'format':this.pret.format,
-                'prix':this.pret.prix,
-                'exemplairesActifs':this.pret.exemplairesActifs,
-                'reservation':this.pret.reservation,
-                'prets':this.pret.prets,
-                'nombrePretAutorises':this.pret.nombrePretAutorises,
-                'nombrePretSimulAutorises':this.pret.nombrePretSimulAutorises,
-                'dateExpiration':this.pret.dateExpiration,
-                'dateEpuisement':this.pret.dateEpuisement
-              })
-            }
-            break;
-
-        }
-
+        break;
+    }
   }
-
-
   //fermer le modal une fois envoyer les données
   onFermeModal() {
     this.closebutton.nativeElement.click();

@@ -1,14 +1,13 @@
 export interface Film {
   idFilm:number;
-  kanopyID:string;
+  modeAchat:string;
   titre:string;
-  fournisseur:string;
-  debutLicence:string;
-  finLicence:string;
-  annee :string;
+  kanopyID:string;
   realisateur:string;
   production:string;
-  sujet:string;
-  programme:string;
-  langue:string;
+  annee :string;
+  debutLicence:string;
+  finLicence:string;
+  statut:string;
+  note:string;
 }

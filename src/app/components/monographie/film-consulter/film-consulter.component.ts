@@ -12,6 +12,7 @@ import {ListeChoixOptions} from "../../../lib/ListeChoixOptions";
 import {TranslateService} from "@ngx-translate/core";
 import {Location} from '@angular/common';
 import {FilmFormulaireService} from "../../../services/film-formulaire.service";
+import { OutilsService } from "../../../services/outils.service";
 
 @Component({
   selector: "app-film-consulter",
@@ -34,14 +35,13 @@ export class FilmConsulterComponent implements OnInit {
 
   listeDonnes: any = [];
 
-  //creer la liste des plateforme
-  fournissuers$: Observable<any> | undefined;
-
-  listeFournissuers: any = [];
-
   ifAdmin=false;
 
-  nomFournisseur='';
+  // Liste des modes d'achat (non typée ici)
+  listeModeAchat: any = {};
+
+  // Nom du mode
+  nomMode = "";
 
   expirer=false;
 
@@ -51,7 +51,8 @@ export class FilmConsulterComponent implements OnInit {
               private route: ActivatedRoute,
               private router: Router,
               private translate: TranslateService,
-              private _location: Location) {}
+              private _location: Location,
+              private outilsService: OutilsService) {}
 
   ngOnInit(): void {
     //ajout de niveau de securité
@@ -61,14 +62,12 @@ export class FilmConsulterComponent implements OnInit {
       this.idFilm = Number(this.route.snapshot.paramMap.get("id"));
       //prendre la fiche
       if(this.idFilm){
+        // remplire la fiche
         this.remplireFiche(this.idFilm);
       }
     }else {
       this.reload('/404');
     }
-
-    //liste fournisseurs
-    this.creerTableauFournisseurs();
 
   }
 
@@ -76,6 +75,9 @@ export class FilmConsulterComponent implements OnInit {
   async remplireFiche(id:number){
 
     this.films$ = this.consulter(id);
+    // Créer la liste des modes d'achat
+    await this.methodesGlobal.creerTbModes(this.listeModeAchat, this.outilsService);
+
     await this.films$.subscribe(res => {
       //creation d'objet periodique
       this.film =res[0];
@@ -85,6 +87,15 @@ export class FilmConsulterComponent implements OnInit {
         const now = new Date()
         if(dateLicence <  now){
           this.expirer=true;
+        }
+      }
+      // Chercher le nom du mode d'achat correspondant dans la liste
+      for (const key in this.listeModeAchat) {
+        if (this.listeModeAchat.hasOwnProperty(key)) {
+          const rep = this.listeModeAchat[key];
+          if (this.film.modeAchat == rep.id) {
+            this.nomMode = rep.nom;
+          }
         }
       }
     });
@@ -100,26 +111,6 @@ export class FilmConsulterComponent implements OnInit {
     return this.router.navigateByUrl(url);
   }
 
-//chercher la liste des fournisseurs
-  async creerTableauFournisseurs() {
-    try {
-      this.fournissuers$ = this.monographieFormulaireService.fetchAllFournissuers();
-      // @ts-ignore
-      await this.fournissuers$.toPromise().then(res => {
-        for (let i = 0; i < res.length; i++) {
-          if(res[i].idFournisseur==this.film.fournisseur){
-             this.nomFournisseur=res[i].nom;
-          }
-          this.listeFournissuers[i]={
-            "id":res[i].idFournisseur,
-            "nom":res[i].nom
-          }
-        }
-      });
-    } catch(err) {
-      console.error(`Error : ${err.Message}`);
-    }
-  }
   //return historique page
   backClicked() {
     this._location.back();

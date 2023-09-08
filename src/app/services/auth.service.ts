@@ -32,62 +32,43 @@ export class AuthService {
     caches.keys().then((keyList) =>  Promise.all(keyList.map((key) => caches.delete(key))))
     // Appel au service d'authentification en mode asyncrone
     try {
-      isLoggedIn=true;
-      //Souvegarder les infos du user// @ts-ignore
-      isLoggedIn=true;
-      //supprimer une fois authentification est instalé
-
-      //sessionStorage.setItem('nomAdmin', this.user.nom);
-      sessionStorage.setItem('nomAdmin', 'Natalia');
-      //sessionStorage.setItem('prenomAdmin', this.user.prenom);
-      sessionStorage.setItem('prenomAdmin', 'Jabinschi');
-      //sessionStorage.setItem('courrielAdmin', this.user.courriel);
-      sessionStorage.setItem('courrielAdmin', 'nataliapanfilii@yahoo.com');
-      sessionStorage.setItem('groupeAdmin', 'Gestionnaire');
-      sessionStorage.setItem('role', 'Admin');
-
       //reconnect le bon user
-      /* await this.http
+      await this.http
         .get<User>(`/api/user-udem`, {responseType: "json"})
         .toPromise()
         .then((res: any) => {
             // Success
-          if(res.length==0){
-            isLoggedIn=false;
-            this.logout()
-          }
-          isLoggedIn=true;
-          this.user=res;
-          //Souvegarder les infos du user// @ts-ignore
-          isLoggedIn=true;
-          //supprimer une fois authentification est instalé
+            if(res.length==0){
+              isLoggedIn=false;
+              this.logout()
+            }
 
-          //sessionStorage.setItem('nomAdmin', this.user.nom);
-          sessionStorage.setItem('nomAdmin', 'Natalia');
-          //sessionStorage.setItem('prenomAdmin', this.user.prenom);
-          sessionStorage.setItem('prenomAdmin', 'Jabinschi');
-          //sessionStorage.setItem('courrielAdmin', this.user.courriel);
-          sessionStorage.setItem('courrielAdmin', 'nataliapanfilii@yahoo.com');
-          sessionStorage.setItem('groupeAdmin', 'Gestionnaire');
-          sessionStorage.setItem('role', 'Admin');
+            this.user=res;
+            //Souvegarder les infos du user// @ts-ignore
+            isLoggedIn=true;
+            //supprimer une fois authentification est instalé
+
+            sessionStorage.setItem('nomAdmin', this.user.nom);
+            sessionStorage.setItem('prenomAdmin', this.user.prenom);
+            sessionStorage.setItem('courrielAdmin', this.user.courriel);
 
 
-          switch (this.user.groupe){
-            case 'Admin':
-              sessionStorage.setItem('groupeAdmin', 'Gestionnaire');
-              sessionStorage.setItem('role', 'Admin');
-              break
-            case 'Viewer':
-              sessionStorage.setItem('groupeAdmin', 'Bibliothécaire');
-              sessionStorage.setItem('role', 'Viewer');
-              break
-            default:
-              window.location.href ='/not-user'
-          }
+            switch (this.user.groupe){
+              case 'Admin':
+                sessionStorage.setItem('groupeAdmin', 'Gestionnaire');
+                sessionStorage.setItem('role', 'Admin');
+                break
+              case 'Viewer':
+                sessionStorage.setItem('groupeAdmin', 'Bibliothécaire');
+                sessionStorage.setItem('role', 'Viewer');
+                break
+              default:
+                window.location.href ='/not-user'
+            }
 
           }
 
-        );*/
+        );
     } catch (e : any){
       isLoggedIn=false;
       await this.logout()

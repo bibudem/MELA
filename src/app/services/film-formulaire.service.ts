@@ -32,7 +32,6 @@ export class FilmFormulaireService {
   }
 
   update(film: Film): Observable<any> {
-    //console.log(revue);
     return this.http
       .put<Film>(this.url+'/save', film, this.httpOptions)
       .pipe(catchError(this.errorHandlerService.handleError<any>("update")));
@@ -46,9 +45,7 @@ export class FilmFormulaireService {
       .pipe(catchError(this.errorHandlerService.handleError<any>("delete")));
   }
   consulter(id: number): Observable<any> {
-    console.log(id);
     const url = this.url+`/fiche/${id}`;
-    console.log(url);
     return this.http
       .get<Film>(url, { responseType: "json" })
       .pipe(catchError(this.errorHandlerService.handleError<any>("consulter")));

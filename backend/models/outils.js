@@ -52,49 +52,35 @@ module.exports = class Outils {
     return db.execute('SELECT * FROM lst_fonds WHERE idFond  = ?', [idFond]);
   }
 
-  static allFournisseurs() {
-    //afficher la requette
-    /*let sql = "SELECT * FROM tbl_fournisseurs order by nom "
-    console.log('sql: ', SqlString.format(sql));*/
-    return db.execute('SELECT * FROM tbl_fournisseurs  order by nom');
+  static allModes() {
+    return db.execute('SELECT * FROM lst_modes  order by nom');
   }
 
-  static async addFournisseur(value) {
+  static async addMode(value) {
     //creation de la date
     let dt = datetime.create();
     let date = dt.format('Y-m-d H:M:S');
-    //console.log(date);
-    //ajouter la date dans le tableau des données
     value.push(date);
-    //afficher la requette
-    /*let sql = "INSERT INTO tbl_fournisseurs SET titre = ?,description =?,dateA =? "
-     console.log('sql: ', SqlString.format(sql,[value[0],value[1],value[2],value[3]]));*/
-    return db.execute('INSERT INTO tbl_fournisseurs SET nom = ?,programmes =?,note=?,dateA =?', [value[0],value[1],value[2],value[3]] );
+    return db.execute('INSERT INTO lst_modes SET nom = ?,programmes =?,note=?,dateA =?', [value[0],value[1],value[2],value[3]] );
 
   }
 
-  static async putFournisseur(value) {
+  static async putMode(value) {
     //creation de la date
     let dt = datetime.create();
     let date = dt.format('Y-m-d H:M:S');
-    //afficher la requette
-    /*let sql = "UPDATE tbl_fournisseurs SET nom = ?,programmes =?,note=?,dateMf =? WHERE idFournisseur  = ?"
-    console.log('sql: ', SqlString.format(sql,[value[1],value[2],value[3],date, value[0]]));*/
 
-    return db.execute('UPDATE tbl_fournisseurs SET nom = ?,programmes =?,note=?,dateMf =? WHERE idFournisseur  = ?',
+    return db.execute('UPDATE lst_modes SET nom = ?,programmes =?,note=?,dateMf =? WHERE id  = ?',
       [value[1],value[2],value[3],date, value[0]]);
-
   }
 
-  static async deleteFournisseur(id) {
-    /* let sql = "DELETE FROM tbl_fournisseurs WHERE idFournisseur  = ?"
-     console.log('sql: ', SqlString.format(sql,[idFond]));*/
-    return db.execute('DELETE FROM tbl_fournisseurs WHERE idFournisseur  = ?', [id]);
+  static async deleteMode(id) {
+    return db.execute('DELETE FROM lst_modes WHERE id  = ?', [id]);
   }
 
 //recouperer la fiche
-  static ficheFournisseur(id){
-    return db.execute('SELECT * FROM tbl_fournisseurs WHERE idFournisseur  = ?', [id]);
+  static ficheMode(id){
+    return db.execute('SELECT * FROM lst_modes WHERE id  = ?', [id]);
   }
 
 };

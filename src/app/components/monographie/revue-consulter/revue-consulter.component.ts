@@ -1,18 +1,13 @@
-import {Component,  OnInit, ViewChild} from "@angular/core";
-import {Router} from "@angular/router";
+import { Component, OnInit, ViewChild } from "@angular/core";
+import { Router, ActivatedRoute } from "@angular/router";
 import { Observable } from "rxjs";
 import { Revue } from "src/app/models/Revue";
-import { tap } from "rxjs/operators";
-import {MonographieFormulaireService} from "../../../services/monographie-formulaire.service";
-import { ActivatedRoute } from "@angular/router";
-//directives pour le consulter
-import { NgForm} from '@angular/forms';
-import {MethodesGlobal} from "../../../lib/MethodesGlobal";
-import {ListeChoixOptions} from "../../../lib/ListeChoixOptions";
-import {TranslateService} from "@ngx-translate/core";
-import {Location} from '@angular/common';
-import {RevueFormulaireService} from "../../../services/revue-formulaire.service";
-import {OutilsService} from "../../../services/outils.service";
+import { MonographieFormulaireService } from "../../../services/monographie-formulaire.service";
+import { MethodesGlobal } from "../../../lib/MethodesGlobal";
+import { TranslateService } from "@ngx-translate/core";
+import { Location } from "@angular/common";
+import { RevueFormulaireService } from "../../../services/revue-formulaire.service";
+import { OutilsService } from "../../../services/outils.service";
 
 @Component({
   selector: "app-revue-consulter",
@@ -20,112 +15,105 @@ import {OutilsService} from "../../../services/outils.service";
   styleUrls: ["./revue-consulter.component.css"],
 })
 export class RevueConsulterComponent implements OnInit {
+  // Titre du bouton
+  bouttonAction = "";
 
-  [x: string]: any;
-//*********Section variables*****************************************//
-
-  //titre boutton
-  bouttonAction='';
-
+  // Observable pour les revues
   revues$: Observable<any[]> | undefined;
+
+  // Objet revue
   // @ts-ignore
   revue: Revue = {};
+
+  // Identifiant de la revue
   idRevue: number = -1;
 
-  //importer les fonctions global
+  // Instance de MethodesGlobal
   methodesGlobal: MethodesGlobal = new MethodesGlobal();
 
+  // Liste de données (non typée ici)
   listeDonnes: any = [];
 
-  //creer la liste des plateforme
-  fournissuers$: Observable<any> | undefined;
+  // Indicateur d'administrateur
+  ifAdmin = false;
 
-  listeFournissuers: any = [];
+  // Liste des modes d'achat (non typée ici)
+  listeModeAchat: any = {};
 
-  ifAdmin=false;
+  // Nom du mode
+  nomMode = "";
 
-  nomFournisseur='';
-
-  constructor(private revueService: RevueFormulaireService,
-              private monographieFormulaireService: MonographieFormulaireService,
-              private route: ActivatedRoute,
-              private router: Router,
-              private translate: TranslateService,
-              private outilsService: OutilsService,
-              private _location: Location) {}
+  constructor(
+    private revueService: RevueFormulaireService,
+    private monographieFormulaireService: MonographieFormulaireService,
+    private route: ActivatedRoute,
+    private router: Router,
+    private translate: TranslateService,
+    private outilsService: OutilsService,
+    private _location: Location
+  ) {}
 
   ngOnInit(): void {
-    //ajout de niveau de securité
-    this.ifAdmin=this.methodesGlobal.ifAdminFunction()
+    // Vérifier si l'utilisateur est administrateur
+    this.ifAdmin = this.methodesGlobal.ifAdminFunction();
 
-    if(this.route.snapshot.paramMap.get("id")!='add'){
+    // Vérifier si l'identifiant de la revue est passé en paramètre
+    if (this.route.snapshot.paramMap.get("id") !== "add") {
+      // Récupérer l'identifiant de la revue depuis les paramètres de l'URL
       this.idRevue = Number(this.route.snapshot.paramMap.get("id"));
-      //prendre la fiche
-      if(this.idRevue){
+
+      // Si un identifiant de revue valide est présent, remplir la fiche
+      if (this.idRevue) {
         this.remplireFiche(this.idRevue);
-        this.conditionIdRevue=true;
       } else {
-        this.reload('/404');
+        // Rediriger vers une page d'erreur si l'identifiant n'est pas valide
+        this.reload("/404");
       }
     }
-
-    //liste des fournisseurs
-    this.creerTableauFournisseurs();
-
-
   }
-  //return historique page
+
+  // Retourner en arrière dans l'historique de navigation
   backClicked() {
     this._location.back();
   }
-  //remplire la fiche de periodique
-  async remplireFiche(id:number){
 
+  // Remplir la fiche de la revue
+  async remplireFiche(id: number) {
+    // Créer la liste des modes d'achat
+    await this.methodesGlobal.creerTbModes(this.listeModeAchat, this.outilsService);
+
+    // Consulter la revue par son identifiant
     this.revues$ = this.consulter(id);
-    // @ts-ignore
-    await this.revues$.subscribe(res => {
-      //creation d'objet periodique
-      this.revue =res[0];
-    });
 
-  }
-
-  //retour sur la liste des periodiques
-  goBack(): void {
-      this.router.navigate(['/monographies/liste']);
-  }
-
-  //consulter une fiche
-  consulter(id: number) {
-    //console.log(id);
-    return this.revueService.consulter(id)
-  }
-
-  async reload(url: string): Promise<boolean> {
-    await this.router.navigateByUrl('.', { skipLocationChange: true });
-    return this.router.navigateByUrl(url);
-  }
-
-//chercher la liste des fournisseurs
-  async creerTableauFournisseurs() {
-    try {
-      this.fournissuers$ = this.monographieFormulaireService.fetchAllFournissuers();
-      // @ts-ignore
-      await this.fournissuers$.toPromise().then(res => {
-        for (let i = 0; i < res.length; i++) {
-          if(res[i].idFournisseur==this.revue.fournisseur){
-            this.nomFournisseur=res[i].nom;
-          }
-          this.listeFournissuers[i]={
-            "id":res[i].idFournisseur,
-            "nom":res[i].nom
+    // Attendre la réponse de la requête
+    await this.revues$.subscribe((res) => {
+      // Récupérer la première revue du résultat
+      this.revue = res[0];
+      // Chercher le nom du mode d'achat correspondant dans la liste
+      for (const key in this.listeModeAchat) {
+        if (this.listeModeAchat.hasOwnProperty(key)) {
+          const rep = this.listeModeAchat[key];
+          if (this.revue.modeAchat == rep.id) {
+            this.nomMode = rep.nom;
           }
         }
-      });
-    } catch(err) {
-      console.error(`Error : ${err.Message}`);
-    }
+      }
+    });
   }
 
-}
+  // Retourner à la liste des monographies
+  goBack(): void {
+    this.router.navigate(["/monographies/liste"]);
+  }
 
+  // Consulter une fiche par identifiant
+  consulter(id: number) {
+    return this.revueService.consulter(id);
+  }
+
+  // Recharger la page avec une nouvelle URL
+  async reload(url: string): Promise<boolean> {
+    await this.router.navigateByUrl(".", { skipLocationChange: true });
+    return this.router.navigateByUrl(url);
+  }
+}
