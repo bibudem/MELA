@@ -11,21 +11,25 @@
         <div class="img"></div>
         <div class="container pt ">
           <div class="mt-2 text-color">
-            <h1 class="shadow-sm">{{'home.titre'| translate }} </h1>
+            <h1 class="shadow-sm f-42">{{'home.titre'| translate }} </h1>
             <span class="text-warning-2">{{'home.sous-titre-list'| translate}}</span>
-              <ul class="list-unstyled list-group-horizontal" >
+              <ul class="list-unstyled list-group-horizontal f-16 f-gray" >
                 <li>{{'home.sous-titre-list1'| translate}}</li>
                 <li>{{'home.sous-titre-list2'| translate}}</li>
                 <li>{{'home.sous-titre-list3'| translate}}</li>
                 <li>{{'home.sous-titre-list4'| translate}}</li>
               </ul>
           </div>
-          <div class="row">
-            <div class=" offset-md-2 col-xs-7 col-md-7 pr-0">
-              <input id="rechercher" type="text" class="form-control rounded-0" placeholder="{{'home.placeholder'| translate}}">
-            </div>
-            <button id = "getMessage" class = "btn btn-primary rounded-0" (click)="rechercherMotCle(methodesGlobal.returnValueInputId('rechercher'))">Rechercher</button>
-          </div>
+            <form >
+              <div class="row">
+                <div class="col-md-7 offset-2">
+                   <input id="rechercher" type="text" class="form-control rounded-0" placeholder="{{'home.placeholder'| translate}}">
+                </div>
+                <div class="col-md-2">
+                   <button id = "getMessage" class = "btn btn-primary rounded-0 w-100" (click)="rechercherMotCle(methodesGlobal.returnValueInputId('rechercher'))">Rechercher</button>
+                </div>
+              </div>
+            </form>
         </div>
       </div>
       <!-- Jumbotron -->
@@ -34,11 +38,11 @@
           <div class="row">
             <div class="col-md-12">
               <div class="d-flex justify-content-between align-items-center activity">
-                <div><h2 class="text-success">{{'home.cards-list'| translate}} ({{this.listeFournissuers.length}})</h2></div>
+                <div><h2 class="text-success">{{'home.cards-list'| translate}} ({{listeMode.length}})</h2></div>
               </div>
               <div>
-                <ul class="list list-inline" *ngFor="let rep of this.listeFournissuers">
-                  <li  class="d-flex justify-content-between bg-white p-2 mt-2 shadow-sm home-link" (click)="rechercherParFourniseur(rep.nom)">
+                <ul class="list list-inline" *ngFor="let rep of this.listeMode">
+                  <li  class="d-flex justify-content-between bg-white p-2 mt-2 shadow-sm home-link" (click)="rechercherParMode(rep.nom)">
                     <div class="d-flex flex-row align-items-center">
                       <div class="ml-2">
                         <h4 class="mb-0">{{rep.nom}}</h4>

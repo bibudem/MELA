@@ -5,6 +5,7 @@ import {TranslateService} from "@ngx-translate/core";
 import {MonographieFormulaireService} from "../../services/monographie-formulaire.service";
 import {MethodesGlobal} from "../../lib/MethodesGlobal";
 import {Router} from "@angular/router";
+import {OutilsService} from "../../services/outils.service";
 
 
 
@@ -27,7 +28,7 @@ export class AccueilComponent implements OnInit {
   //creer la liste des plateforme
   fournissuers$: Observable<any> | undefined;
 
-  listeFournissuers: any = [];
+  listeMode: any = [];
 
   //importer les fonctions global
   methodesGlobal: MethodesGlobal = new MethodesGlobal();
@@ -36,16 +37,15 @@ export class AccueilComponent implements OnInit {
   constructor(private homeService: HomeService,
               private translate:TranslateService,
               private monographieFormulaireService: MonographieFormulaireService,
-              private router: Router) {
+              private router: Router,
+              private outilsService: OutilsService,) {
 
   }
 
   ngOnInit(): void {
     this.getCount();
-
-    this.creerTableauFournisseurs();
-
-
+    //liste des mode d'achat
+    this.methodesGlobal.creerTbModes(this.listeMode,this.outilsService);
   }
 
   async getCount() {
@@ -62,32 +62,13 @@ export class AccueilComponent implements OnInit {
       console.error(`Error : ${err.Message}`);
     }
   }
-//chercher la liste des fournisseurs
-  async creerTableauFournisseurs() {
-    try {
-      this.fournissuers$ = this.monographieFormulaireService.fetchAllFournissuers();
-      // @ts-ignore
-      await this.fournissuers$.toPromise().then(res => {
-        for (let i = 0; i < res.length; i++) {
-          this.listeFournissuers[i]={
-            "id":res[i].idFournisseur,
-            "programmes":res[i].programmes,
-            "nom":res[i].nom,
-            "dateA":res[i].dateA,
-            "dateM":res[i].dateM,
-          }
-        }
-      });
-    } catch(err) {
-      console.error(`Error : ${err.Message}`);
-    }
-  }
+
 
   rechercherMotCle(value:string){
       localStorage.setItem('textFiltre',value.toString());
       this.reload('/monographies/liste');
   }
-  rechercherParFourniseur(value:string){
+  rechercherParMode(value:string){
     localStorage.setItem('textFiltre',value.toString());
     this.reload('/monographies/liste');
   }

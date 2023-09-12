@@ -29,7 +29,7 @@ export class MisePretsComponent implements OnInit {
   reponseUpdate = 0
 
   //les entêts du tableau
-  displayedColumns = ['Nr','titre','dateAcquisition','fournisseur','auteur','editeur','format','prix','exemplairesActifs','reservation','prets','nombrePretAutorises','nombrePretSimulAutorises','dateExpiration','dateEpuisement'];
+  displayedColumns = ['Nr','modeAchat','titre','auteur','editeur','ISBN','format','prix','nombrePretAutorises','nombrePretSimulAutorises','dateAcquisition','dateExpiration','dateEpuisement','exemplairesActifs','statut','note'];
 
 
   // @ts-ignore
@@ -51,14 +51,9 @@ export class MisePretsComponent implements OnInit {
   processus:any = {};
 
   dateStart:string='';
-
-  fournisseur='';
-  titreFournisseur='';
-
   @ViewChild('Processus') any: any;
   csvReader: any;
 
-  listeFournissuers: any = [];
 
   constructor(private router: Router,
               private translate: TranslateService,
@@ -66,21 +61,14 @@ export class MisePretsComponent implements OnInit {
               private monographieFormulaireService: MonographieFormulaireService) { }
 
   ngOnInit(): void {
-    //info fournisseurs
-    this.methodesGlobal.creerTableauFournisseurs(this.listeFournissuers,this.monographieFormulaireService);
+    //ajout de niveau de securité
+    if(!this.methodesGlobal.ifAdminFunction()){
+      this.router.navigate(['/not-acces']);
+    }
   }
 
   uploadListener($event: any): void {
     let text = [];
-    // @ts-ignore
-    this.fournisseur=document.getElementById('fournisseur').value;
-    // @ts-ignore
-    for(let i in this.listeFournissuers ){
-      if(this.listeFournissuers[i].id==this.fournisseur){
-        this.titreFournisseur=this.listeFournissuers[i].nom;
-      }
-    }
-
     let files = $event.srcElement.files;
     if (this.isValidCSVFile(files[0])) {
       let input = $event.target;
@@ -115,85 +103,36 @@ export class MisePretsComponent implements OnInit {
     }
   }
 
-  async getDataRecordsArrayFromCSVFile(csvRecordsArray: any, headersRow: any, separator:string) {
-    let csvArr: any[] = [];
-    // @ts-ignore
-    let csvRecord: any = []; let curruntRecord;
-    let coltitre=-1,colfournisseur=-1,coldateAcquisition=-1,colauteur=-1,
-        colediteur=-1,colformat=-1,colprix=-1,colexemplairesActifs=-1,
-        colreservation=-1,colprets=-1,colnombrePretAutorises=-1,colnombrePretSimulAutorises=-1,
-        coldateExpiration=-1,coldateEpuisement=-1;
-    //prendre le numero des colons selon le nom d'entete
-    for(let i=0;i<headersRow.length;i++){
-      switch (headersRow[i].trim()){
-        case 'titre':
-          coltitre=i
-          break;
-        case 'fournisseur':
-          colfournisseur=i
-          break;
-        case 'dateAcquisition':
-          coldateAcquisition=i
-          break;
-        case 'auteur':
-          colauteur=i
-          break;
-        case 'editeur':
-          colediteur=i
-          break;
-        case 'format':
-          colformat=i
-          break;
-        case 'prix':
-          colprix=i
-          break;
-        case 'exemplairesActifs':
-          colexemplairesActifs=i
-          break;
-        case 'reservation':
-          colreservation=i
-          break;
-        case 'prets':
-          colprets=i
-          break;
-        case 'nombrePretAutorises':
-          colnombrePretAutorises=i
-          break;
-        case 'nombrePretSimulAutorises':
-          colnombrePretSimulAutorises=i
-          break;
-        case 'dateExpiration':
-          coldateExpiration=i
-          break;
-        case 'dateEpuisement':
-          coldateEpuisement=i
-          break;
+  async getDataRecordsArrayFromCSVFile(csvRecordsArray: any, headersRow: any, separator: string) {
+    const csvArr: any[] = [];
+
+    const columnMapping: { [key: string]: number } = {};
+    const columnNames: string[] = [
+      'modeAchat', 'titre', 'auteur', 'editeur', 'ISBN', 'format', 'prix',
+      'nombrePretAutorises','nombrePretSimulAutorises','dateAcquisition','dateExpiration','dateEpuisement','exemplairesActifs', 'statut', 'note'
+    ];
+
+    // Mappe les colonnes aux indices
+    headersRow.forEach((header: string, index: number) => {
+      const normalizedHeader = header.trim();
+      if (columnNames.includes(normalizedHeader)) {
+        columnMapping[normalizedHeader] = index;
       }
+    });
+
+    for (let i = 1; i < csvRecordsArray.length - 1; i++) {
+      const currentRecord = (<string>csvRecordsArray[i]).split(separator);
+      const csvRecord: any = { nr: i };
+
+      // Remplit le CSV Record en utilisant la map de colonnes
+      for (const columnName of columnNames) {
+        const columnIndex = columnMapping[columnName];
+        csvRecord[columnName] = this.methodesGlobal.returnCharIfNull(currentRecord[columnIndex]);
+      }
+
+      csvArr.push(csvRecord);
     }
 
-    for (let i = 1; i < csvRecordsArray.length-1; i++) {
-        curruntRecord = (<string>csvRecordsArray[i]).split(separator);
-          csvRecord = {
-            nr:i,
-            titre: this.methodesGlobal.returnCharIfNull(curruntRecord[coltitre]),
-            fournisseur: this.fournisseur,
-            dateAcquisition: this.methodesGlobal.returnCharIfNull(curruntRecord[coldateAcquisition]),
-            auteur: this.methodesGlobal.returnCharIfNull(curruntRecord[colauteur]),
-            editeur: this.methodesGlobal.returnCharIfNull(curruntRecord[colediteur]),
-            format: this.methodesGlobal.returnCharIfNull(curruntRecord[colformat]),
-            prix: this.methodesGlobal.returnCharIfNull(curruntRecord[colprix]),
-            exemplairesActifs:this.methodesGlobal.returnCharIfNull(curruntRecord[colexemplairesActifs]),
-            reservation:this.methodesGlobal.returnCharIfNull(curruntRecord[colreservation]),
-            prets:this.methodesGlobal.returnCharIfNull(curruntRecord[colprets]),
-            nombrePretAutorises:this.methodesGlobal.returnCharIfNull(curruntRecord[colnombrePretAutorises]),
-            nombrePretSimulAutorises:this.methodesGlobal.returnCharIfNull(curruntRecord[colnombrePretSimulAutorises]),
-            dateExpiration:this.methodesGlobal.returnCharIfNull(curruntRecord[coldateExpiration]),
-            dateEpuisement:this.methodesGlobal.returnCharIfNull(curruntRecord[coldateEpuisement])
-        }
-          csvArr.push(csvRecord);
-
-    }
-     //console.log(csvArr)
     return csvArr;
   }
 
@@ -226,20 +165,23 @@ export class MisePretsComponent implements OnInit {
     let postLigne : any = {}
     for (let val of records) {
         i++;
+          postLigne.modeAchat=val.modeAchat;
           postLigne.titre=val.titre;
-          postLigne.fournisseur=val.fournisseur;
-          postLigne.dateAcquisition=val.dateAcquisition;
           postLigne.auteur=val.auteur;
           postLigne.editeur=val.editeur;
+          postLigne.ISBN=val.ISBN;
           postLigne.format=val.format;
           postLigne.prix=val.prix;
-          postLigne.exemplairesActifs=val.exemplairesActifs;
-          postLigne.reservation=val.reservation;
-          postLigne.prets=val.prets;
           postLigne.nombrePretAutorises=val.nombrePretAutorises;
           postLigne.nombrePretSimulAutorises=val.nombrePretSimulAutorises;
+          postLigne.dateAcquisition=val.dateAcquisition;
           postLigne.dateExpiration=val.dateExpiration;
           postLigne.dateEpuisement=val.dateEpuisement;
+          postLigne.exemplairesActifs=val.exemplairesActifs;
+          postLigne.statut=val.statut;
+          postLigne.note=val.note;
+
+
           this.post(postLigne);
 
           await this.methodesGlobal.delay(100);

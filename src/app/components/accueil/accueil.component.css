@@ -83,7 +83,18 @@ a.action_link {
 }
 .text-warning-2{
   color:#e7c14f;
+  font-size: 18px!important;
+  padding-bottom: 10px;
 }
 .home-link{
   cursor: grab;
+  border: 1px solid rgba(196, 194, 194, 0.5);
+  background: linear-gradient(to right, rgba(196, 194, 194, 0.10) 50%, white 50%);
+  background-size: 200% 100%;
+  background-position: right bottom;
+  transition: all .75s ease-out;
+}
+
+.home-link:hover{
+  background-position: left bottom;
 }

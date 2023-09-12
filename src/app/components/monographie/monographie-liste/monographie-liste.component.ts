@@ -15,7 +15,7 @@ import {MonographieFormulaireService} from "../../../services/monographie-formul
 })
 export class MonographieListeComponent implements OnInit{
  //les entêts du tableau
-  displayedColumns = ['numero','titre','ISBN','EISBN','fournisseur','editeur','kanopyID','typeAcquisition','dateA','consulter'];
+  displayedColumns = ['numero','titre','modeAchat','ISBN','EISBN','fournisseur','editeur','kanopyID','typeAcquisition','dateA','consulter'];
   listeMonographies: any[] = [];
   // @ts-ignore
   dataSource: MatTableDataSource<ListePeriodique>;
@@ -40,7 +40,7 @@ export class MonographieListeComponent implements OnInit{
 
   ifAdmin=false;
 
-  constructor(private monographieListeService: MonographieFormulaireService ) {
+  constructor(private monographieListeService: MonographieFormulaireService) {
 
   }
 //appliquer filtre
@@ -55,13 +55,11 @@ export class MonographieListeComponent implements OnInit{
   }
 
 
-  ngOnInit():void {
+  async ngOnInit() {
     //creation du tableau
     this.creerTableau();
 
     this.textRechercher=this.historiqueRechercheZone()
-    //ajout de niveau de securité
-    this.ifAdmin=this.methodesGlobal.ifAdminFunction()
 
   }
 
@@ -70,12 +68,14 @@ export class MonographieListeComponent implements OnInit{
   async creerTableau() {
     try {
       this.monographies$ = await this.fetchAll();
-      await this.monographies$.toPromise().then(res => {
+
+      this.monographies$.toPromise().then(res => {
         if(res!== undefined){
           for (let i = 0; i < res.length; i++) {
             this.listeMonographies[i]={
               "numero":i+1,
               "idRevue":res[i].id,
+              "modeAchat":res[i].modeAchatNom,
               "titre":res[i].titre,
               "ISBN":res[i].ISBN,
               "EISBN":res[i].EISBN,
@@ -88,7 +88,9 @@ export class MonographieListeComponent implements OnInit{
               "dateM":res[i].dateMod
             }
           }
+
         }
+
 
         // Redéfinir le contenu de la table avec la pagination est la recherche une fois que le resultat de la bd est returné
         this.dataSource = new MatTableDataSource(this.listeMonographies);

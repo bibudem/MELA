@@ -45,7 +45,7 @@ export class PretConsulterComponent implements OnInit {
 
   ngOnInit(): void {
     //ajout de niveau de securité
-    this.ifAdmin=this.methodesGlobal.ifAdminFunction()
+    this.ifAdmin=this.methodesGlobal.ifAdminFunction();
 
     if(this.route.snapshot.paramMap.get("id")!='add'){
       this.idPret = Number(this.route.snapshot.paramMap.get("id"));

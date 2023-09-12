@@ -65,8 +65,7 @@ export class ProcessusService {
   /******************Section mise a jour des monographies*******************/
   updateLotMonographies(values: any): Observable<any[]> {
     const url = this.url+'/lot-monographies';
-    console.log(values);
-    console.log(url);
+    //console.log(values);
     return this.http
       .put<any>(url, values, this.httpOptions)
       .pipe(catchError(this.errorHandlerService.handleError<any>("update monographies")));

@@ -39,8 +39,8 @@
 /* Parallax */
 .parallax1 {
   position: relative;
-  background-image: url("https://matrice.bib.umontreal.ca/assets/images/not-user1.jpg");
-  min-height: 35vh;
+  background-image: url("/assets/images/not-user1.jpg");
+  min-height: 30vh;
   position: relative;
   background-attachment: fixed;
   background-position: bottom;
@@ -52,7 +52,7 @@
   justify-content: center;
   align-items: center;
   position: relative;
-  background-image: url("https://matrice.bib.umontreal.ca/assets/images/not-user2.jpg");
+  background-image: url("/assets/images/not-user2.jpg");
   min-height: 45vh;
   position: relative;
   background-attachment: fixed;
@@ -66,15 +66,10 @@
   background-color: rgba(0, 0, 0, .4);
   position: absolute;
 }
-.parallax2 h2 {
-  font-size: 3em;
-  font-weight: 300;
-  text-transform: uppercase;
-  color: var(--white);
-  z-index: 1;
-}
+
 h5 {
-  color: #495057;
+  color: #0d447c;
+  font-size: 20px;
   font-weight: normal;
 }
 /* Paragraph */
@@ -92,34 +87,10 @@ h5 {
   letter-spacing: .1em;
   color: rgb(64, 64, 64);
 }
-.first span {
-  font-size: 4em;
-  color: var(--red);
-  float: left;
-  font-weight: 400;
-  line-height: 55px;
-  padding: .05em .2em 0 0;
-}
-.second span {
-  font-size: 4em;
-  color: var(--teal);
-  float: left;
-  font-weight: 400;
-  line-height: 55px;
-  padding: .05em .2em 0 0;
-}
-.third span {
-  font-size: 4em;
-  color: var(--cyan);
-  float: left;
-  font-weight: 400;
-  line-height: 55px;
-  padding: .05em .2em 0 0;
-}
-/* Selection */
-::selection {
-  color: var(--white);
-  background: rgba(161, 181, 201, .8);
+h2{
+  color: #c38932;
+  z-index: 1000;
+  font-size: 24px;
 }
 /* SCROLLBAR */
 ::-webkit-scrollbar-track {

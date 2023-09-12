@@ -29,11 +29,11 @@ router.get('/callback.js',
     auth.passport.authenticate('provider', { failureRedirect: '/api/logout' },
       (err, user) => {
         if(err){
-          console.log('2. passport reponse error: '+err);
+          //console.log('2. passport reponse error: '+err);
           res.redirect('/api/logout');
         }
         if(!user){
-          console.log('2. not user: ');
+          //console.log('2. not user: ');
           res.redirect('/api/logout');
         }
         req.logIn(user, function(err) {

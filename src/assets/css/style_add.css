@@ -1,6 +1,6 @@
 /* style personaliser*/
 .content-wrapper{
-  background: rgba(236, 237, 239, 0.7) !important;
+  background: rgba(236, 237, 239, 0.5) !important;
 }
 .container, .container-fluid, .container-sm, .container-md, .container-lg, .container-xl {
   padding-left: 0!important;
@@ -287,4 +287,12 @@ th,td {
 .mdc-text-field--filled:not(.mdc-text-field--disabled) {
   background-color: #ffffff!important;
 }
-
+.f-16{
+  font-size: 16px;
+}
+.f-42{
+  font-size: 42px;
+}
+.f-gray{
+  color: #ebebe8!important;
+}

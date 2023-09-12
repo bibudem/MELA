@@ -9,6 +9,7 @@ import {TranslateService} from "@ngx-translate/core";
 import {tap} from "rxjs/operators";
 import {ProcessusService} from "../../../services/processus.service";
 import {MonographieFormulaireService} from "../../../services/monographie-formulaire.service";
+import { OutilsService } from "../../../services/outils.service";
 
 @Component({
   selector: 'app-importation-monographies',
@@ -29,7 +30,7 @@ export class MiseMonographiesComponent implements OnInit {
   reponseUpdate = 0
 
   //les entêts du tableau
-  displayedColumns = ['Nr','ISBN','EISBN','titre','fournisseur','publicationEnPapier','publicationEnLigne','type','categorie','programme','secteur','fond','noteFond','prix','bibliotheque','periodeBudgetaire','selectionDate','auteur','editeur','edition','sujet','DOI','nbrUsagers','nbrExemplaire'];
+  displayedColumns = ['Nr','modeAchat','titre','ISBN','EISBN','auteur','editeur','edition','fournisseur','sujet','plateforme','publicationEnLigne','nbrUsagers','nbrExemplaire','DOI','type','responsabilite','typeAcquisition','prix','periodeBudgetaire','dateAcquisition','bibliotheque','fond','PO','note'];
 
 
   // @ts-ignore
@@ -58,30 +59,24 @@ export class MiseMonographiesComponent implements OnInit {
   @ViewChild('InCites') InCites: any;
   csvReader: any;
 
-  listeFournissuers: any = [];
+  listeModeAchat: any = [];
 
   constructor(private router: Router,
               private translate: TranslateService,
               private csvService: ProcessusService,
-              private monographieFormulaireService: MonographieFormulaireService) { }
+              private monographieFormulaireService: MonographieFormulaireService,
+              private outilsService: OutilsService) { }
 
   ngOnInit(): void {
-    //info fournisseurs
-    this.methodesGlobal.creerTableauFournisseurs(this.listeFournissuers,this.monographieFormulaireService);
+    //ajout de niveau de securité
+    if(!this.methodesGlobal.ifAdminFunction()){
+      this.router.navigate(['/not-acces']);
+    }
+    this.methodesGlobal.creerTbModes(this.listeModeAchat, this.outilsService);
   }
 
   uploadListener($event: any): void {
     let text = [];
-    // @ts-ignore
-    this.fournisseur=document.getElementById('fournisseur').value;
-    // @ts-ignore
-    for(let i in this.listeFournissuers ){
-      //console.log(i);
-      if(this.listeFournissuers[i].id==this.fournisseur){
-        this.titreFournisseur=this.listeFournissuers[i].nom;
-      }
-    }
-
     let files = $event.srcElement.files;
     if (this.isValidCSVFile(files[0])) {
       let input = $event.target;
@@ -116,124 +111,41 @@ export class MiseMonographiesComponent implements OnInit {
     }
   }
 
+  async getDataRecordsArrayFromCSVFile(csvRecordsArray: any, headersRow: any, separator: string) {
+    const csvArr: any[] = [];
 
-  async getDataRecordsArrayFromCSVFile(csvRecordsArray: any, headersRow: any, separator:string) {
-    let csvArr: any[] = [];
-    // @ts-ignore
-    let csvRecord: any = []; let curruntRecord;
-    let colISBN=-1,colEISBN=-1,coltitre=-1
-        ,colfournisseur=-1,colpublicationEnPapier=-1,colpublicationEnLigne=-1,coltype=-1,colcategorie=-1,colprogramme=-1,colsecteur=-1,colfond=-1
-        ,colnoteFond=-1,colprix=-1,colbibliotheque=-1,colperiodeBudgetaire=-1,colselectionDate=-1,colauteur=-1,colediteur=-1,coledition=-1
-        ,colsujet=-1,colDOI=-1,colnbrUsagers=-1,colnbrExemplaire=-1;
-    //prendre le numero des colons selon le nom d'entete
-    for(let i=0;i<headersRow.length;i++){
-      switch (headersRow[i].trim()){
-        case 'ISBN':
-          colISBN=i
-          break;
-        case 'EISBN':
-          colEISBN=i
-          break;
-        case 'titre':
-          coltitre=i
-          break;
-        case 'fournisseur':
-          colfournisseur=i
-          break;
-        case 'publicationEnPapier':
-          colpublicationEnPapier=i
-          break;
-        case 'publicationEnLigne':
-          colpublicationEnLigne=i
-          break;
-        case 'type':
-          coltype=i
-          break;
-        case 'categorie':
-          colcategorie=i
-          break;
-        case 'programme':
-          colprogramme=i
-          break;
-        case 'secteur':
-          colsecteur=i
-          break;
-        case 'fond':
-          colfond=i
-          break;
-        case 'noteFond':
-          colnoteFond=i
-          break;
-        case 'prix':
-          colprix=i
-          break;
-        case 'bibliotheque':
-          colbibliotheque=i
-          break;
-        case 'periodeBudgetaire':
-          colperiodeBudgetaire=i
-          break;
-        case 'selectionDate':
-          colselectionDate=i
-          break;
-        case 'auteur':
-          colauteur=i
-          break;
-        case 'editeur':
-          colediteur=i
-          break;
-        case 'edition':
-          coledition=i
-          break;
-        case 'sujet':
-          colsujet=i
-          break;
-        case 'DOI':
-          colDOI=i
-          break;
-        case 'nbrUsagers':
-          colnbrUsagers=i
-          break;
-        case 'nbrExemplaire':
-          colnbrExemplaire=i
-          break;
+    const columnMapping: { [key: string]: number } = {};
+    const columnNames: string[] = [
+      'modeAchat', 'titre', 'ISBN', 'EISBN', 'auteur', 'editeur', 'edition',
+      'fournisseur', 'sujet', 'plateforme', 'publicationEnLigne', 'nbrUsagers',
+      'nbrExemplaire', 'DOI', 'type', 'responsabilite', 'typeAcquisition',
+      'prix', 'periodeBudgetaire', 'dateAcquisition', 'bibliotheque', 'fond', 'PO', 'note'
+    ];
+
+    // Mappe les colonnes aux indices
+    headersRow.forEach((header: string, index: number) => {
+      const normalizedHeader = header.trim();
+      if (columnNames.includes(normalizedHeader)) {
+        columnMapping[normalizedHeader] = index;
       }
+    });
+
+    for (let i = 1; i < csvRecordsArray.length - 1; i++) {
+      const currentRecord = (<string>csvRecordsArray[i]).split(separator);
+      const csvRecord: any = { nr: i };
+
+      // Remplit le CSV Record en utilisant la map de colonnes
+      for (const columnName of columnNames) {
+        const columnIndex = columnMapping[columnName];
+        csvRecord[columnName] = this.methodesGlobal.returnCharIfNull(currentRecord[columnIndex]);
+      }
+
+      csvArr.push(csvRecord);
     }
 
-    for (let i = 1; i < csvRecordsArray.length-1; i++) {
-        curruntRecord = (<string>csvRecordsArray[i]).split(separator);
-          csvRecord = {
-            nr:i,
-            ISBN: this.methodesGlobal.returnCharIfNull(curruntRecord[colISBN]),
-            EISBN: this.methodesGlobal.returnCharIfNull(curruntRecord[colEISBN]),
-            titre: this.methodesGlobal.returnCharIfNull(curruntRecord[coltitre]),
-            fournisseur: this.fournisseur,
-            publicationEnPapier: this.methodesGlobal.returnCharIfNull(curruntRecord[colpublicationEnPapier]),
-            publicationEnLigne: this.methodesGlobal.returnCharIfNull(curruntRecord[colpublicationEnLigne]),
-            type: this.methodesGlobal.returnCharIfNull(curruntRecord[coltype]),
-            categorie: this.methodesGlobal.returnCharIfNull(curruntRecord[colcategorie]),
-            programme: this.methodesGlobal.returnCharIfNull(curruntRecord[colprogramme]),
-            secteur:this.methodesGlobal.returnCharIfNull(curruntRecord[colsecteur]),
-            fond:this.methodesGlobal.returnCharIfNull(curruntRecord[colfond]),
-            noteFond:this.methodesGlobal.returnCharIfNull(curruntRecord[colnoteFond]),
-            prix:this.methodesGlobal.returnCharIfNull(curruntRecord[colprix]),
-            bibliotheque:this.methodesGlobal.returnCharIfNull(curruntRecord[colbibliotheque]),
-            periodeBudgetaire:this.methodesGlobal.returnCharIfNull(curruntRecord[colperiodeBudgetaire]),
-            selectionDate:this.methodesGlobal.returnCharIfNull(curruntRecord[colselectionDate]),
-            auteur:this.methodesGlobal.returnCharIfNull(curruntRecord[colauteur]),
-            editeur:this.methodesGlobal.returnCharIfNull(curruntRecord[colediteur]),
-            edition:this.methodesGlobal.returnCharIfNull(curruntRecord[coledition]),
-            sujet:this.methodesGlobal.returnCharIfNull(curruntRecord[colsujet]),
-            DOI:this.methodesGlobal.returnCharIfNull(curruntRecord[colDOI]),
-            nbrUsagers:this.methodesGlobal.returnCharIfNull(curruntRecord[colnbrUsagers]),
-            nbrExemplaire:this.methodesGlobal.returnCharIfNull(curruntRecord[colnbrExemplaire])
-        }
-          csvArr.push(csvRecord);
-
-    }
-     //console.log(csvArr)
     return csvArr;
   }
+
 
   isValidCSVFile(file: any) {
     return file.name.endsWith(".csv");
@@ -254,51 +166,58 @@ export class MiseMonographiesComponent implements OnInit {
   }
 
 
-  //inserer les données
-  async postArray(records:any){
-    //console.log(records)
+  async postArray(records: any[]) {
+    if (records.length === 0) return;
+
     this.processousEnCours();
-    if (records.length == 0) return;
-    let i =0;
-    this.dateStart=this.methodesGlobal.dateCreator();
-    let postLigne : any = {}
-    for (let val of records) {
-        i++;
-          postLigne.idRevue=val.idRevue;
-          postLigne.ISBN=val.ISBN;
-          postLigne.EISBN=val.EISBN;
-          postLigne.titre=val.titre;
-          postLigne.fournisseur=val.fournisseur;
-          postLigne.publicationEnPapier=val.publicationEnPapier;
-          postLigne.publicationEnLigne=val.publicationEnLigne;
-          postLigne.type=val.type;
-          postLigne.categorie=val.categorie;
-          postLigne.programme=val.programme;
-          postLigne.secteur=val.secteur;
-          postLigne.fond=val.fond;
-          postLigne.noteFond=val.noteFond;
-          postLigne.prix=val.prix;
-          postLigne.bibliotheque=val.bibliotheque;
-          postLigne.periodeBudgetaire=val.periodeBudgetaire;
-          postLigne.selectionDate=val.selectionDate;
-          postLigne.auteur=val.auteur;
-          postLigne.editeur=val.editeur;
-          postLigne.edition=val.edition;
-          postLigne.sujet=val.sujet;
-          postLigne.DOI=val.DOI;
-          postLigne.nbrUsagers=val.nbrUsagers;
-          postLigne.nbrExemplaire=val.nbrExemplaire;
-          this.post(postLigne);
+    this.dateStart = this.methodesGlobal.dateCreator();
 
-          await this.methodesGlobal.delay(100);
+    const delayBetweenPosts = 100; // Délai entre chaque poste en millisecondes
+    const delayAfterLastPost = 1000; // Délai après le dernier poste en millisecondes
 
-          if(i==records.length){
-            await this.methodesGlobal.delay(1000);
-            //console.log('fin processus');
-            this.addProcessus(this.dateStart);
-          }
+    for (let i = 0; i < records.length; i++) {
+      const val = records[i];
+      const postLigne: any = {
+        idRevue: val.idRevue,
+        modeAchat: val.modeAchat,
+        titre: val.titre,
+        ISBN: val.ISBN,
+        EISBN: val.EISBN,
+        auteur: val.auteur,
+        editeur: val.editeur,
+        edition: val.edition,
+        fournisseur: val.fournisseur,
+        sujet: val.sujet,
+        plateforme: val.plateforme,
+        publicationEnLigne: val.publicationEnLigne,
+        nbrExemplaire: val.nbrExemplaire,
+        nbrUsagers: val.nbrUsagers,
+        DOI: val.DOI,
+        type: val.type,
+        responsabilite: val.responsabilite,
+        typeAcquisition: val.typeAcquisition,
+        prix: val.prix,
+        periodeBudgetaire: val.periodeBudgetaire,
+        dateAcquisition: val.dateAcquisition,
+        bibliotheque: val.bibliotheque,
+        fond: val.fond,
+        PO: val.PO,
+        note: val.note,
+      };
+
+      await this.post(postLigne);
+
+      if (i < records.length - 1) {
+        // Attendre le délai entre les posts, sauf pour le dernier
+        await this.methodesGlobal.delay(delayBetweenPosts);
+      } else {
+        // Attendre le délai après le dernier post
+        await this.methodesGlobal.delay(delayAfterLastPost);
+        this.addProcessus(this.dateStart);
+      }
     }
   }
+
   //fonction pour inserer
   post( postLigne : any) {
 
@@ -318,7 +237,7 @@ export class MiseMonographiesComponent implements OnInit {
       // @ts-ignore
       this.note=document.getElementById('note').value.toString();
     }
-    this.processus = {'titre':'Mise à jour « Monografies »','type':'monographie','admin':this.admin,'note':this.note,'dateStart':dateStart}
+    this.processus = {'titre':'Mise à jour « Monographies »','type':'monographie','admin':this.admin,'note':this.note,'dateStart':dateStart}
     this.addProcessus$ = this.csvService
       .addProcessus(this.processus)
       .pipe(tap(() => (this.finImportation())));

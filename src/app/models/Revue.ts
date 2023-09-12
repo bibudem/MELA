@@ -1,5 +1,6 @@
 export interface Revue {
   idRevue:number;
+  modeAchat:string;
   titre:string;
   ISBN:string;
   EISBN:string;
@@ -13,7 +14,6 @@ export interface Revue {
   nbrExemplaire:string;
   nbrUsagers:string;
   DOI:string;
-  modeAchat:string;
   type:string;
   responsabilite:string;
   typeAcquisition:string;

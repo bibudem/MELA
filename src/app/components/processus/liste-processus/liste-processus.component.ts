@@ -58,6 +58,10 @@ export class ListeProcessusComponent implements OnInit {
   ngOnInit(): void {
     this.getAllProcessus();
     this.routerChek = this. router.url.toString();
+    //ajout de niveau de securité
+    if(!this.methodesGlobal.ifAdminFunction()){
+      this.router.navigate(['/not-acces']);
+    }
   }
 
   async getAllProcessus() {

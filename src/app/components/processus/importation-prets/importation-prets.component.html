@@ -32,16 +32,7 @@
         </div>
         <form  #importationForm="ngForm" >
           <div class="row mt-2">
-            <div class="col-md-3">
-              <div class="form-group">
-                <label for="fournisseur">{{ 'fournisseur' | translate}} </label>
-                <select name="fournisseur" id="fournisseur"  [ngClass]="{ 'form-control':true}" #fournisseur >
-                  <option value="13">Prêt Numérique</option>
-                  <option *ngFor="let rep of listeFournissuers" [value]="rep.id" >{{rep.nom}}</option>
-                </select>
-              </div>
-            </div>
-            <div class="col-md-3">
+            <div class="col-md-6">
               <div class="form-group">
                 <input type="file" class="form-control mt-4" id="csvFile" #csvFile (change)="uploadListener($event)" accept=".csv">
               </div>
@@ -99,22 +90,16 @@
               <td *matCellDef="let row" class="mat-w-5" > {{row.nr}} </td>
             </ng-container>
 
+            <!-- modeAchat Column -->
+            <ng-container matColumnDef="modeAchat" >
+              <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'modeAchat' | translate}} </th>
+              <td *matCellDef="let row" class="mat-w-10" > {{row.modeAchat}} </td>
+            </ng-container>
+
             <!-- titre Column -->
             <ng-container matColumnDef="titre" >
               <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'titre' | translate}} </th>
               <td *matCellDef="let row" class="mat-w-10" > {{row.titre}} </td>
-            </ng-container>
-
-            <!-- dateAcquisition Column -->
-            <ng-container matColumnDef="dateAcquisition">
-              <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'dateAcquisition' | translate}} </th>
-              <td  *matCellDef="let row" class="mat-w-10"> {{row.dateAcquisition }} </td>
-            </ng-container>
-
-            <!-- fournisseur Column -->
-            <ng-container matColumnDef="fournisseur">
-              <th *matHeaderCellDef mat-sort-header class="mat-w-10"> {{ 'fournisseur' | translate}} </th>
-              <td  *matCellDef="let row" class="mat-w-10" > {{this.titreFournisseur}} </td>
             </ng-container>
 
             <!-- auteur Column -->
@@ -130,6 +115,12 @@
               <td  *matCellDef="let row" class="mat-w-10"> {{row.editeur }} </td>
             </ng-container>
 
+            <!-- ISBN Column -->
+            <ng-container matColumnDef="ISBN">
+              <th *matHeaderCellDef mat-sort-header class="mat-w-10"> {{ 'ISBN' | translate}} </th>
+              <td  *matCellDef="let row" class="mat-w-10" > {{row.ISBN}} </td>
+            </ng-container>
+
             <!-- format Column -->
             <ng-container matColumnDef="format">
               <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'format' | translate}} </th>
@@ -140,24 +131,6 @@
             <ng-container matColumnDef="prix">
               <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'prix' | translate}} </th>
               <td  *matCellDef="let row" class="mat-w-10"> {{row.prix }} </td>
-            </ng-container>
-
-            <!-- exemplairesActifs Column -->
-            <ng-container matColumnDef="exemplairesActifs">
-              <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'exemplairesActifs' | translate}} </th>
-              <td  *matCellDef="let row" class="mat-w-10"> {{row.exemplairesActifs }} </td>
-            </ng-container>
-
-            <!-- reservation Column -->
-            <ng-container matColumnDef="reservation">
-              <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'reservation' | translate}} </th>
-              <td  *matCellDef="let row" class="mat-w-10"> {{row.reservation }} </td>
-            </ng-container>
-
-            <!-- prets Column -->
-            <ng-container matColumnDef="prets">
-              <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'prets' | translate}} </th>
-              <td  *matCellDef="let row" class="mat-w-10"> {{row.prets }} </td>
             </ng-container>
 
             <!-- nombrePretAutorises Column -->
@@ -172,6 +145,12 @@
               <td  *matCellDef="let row" class="mat-w-10"> {{row.nombrePretSimulAutorises }} </td>
             </ng-container>
 
+            <!-- dateAcquisition Column -->
+            <ng-container matColumnDef="dateAcquisition">
+              <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'dateAcquisition' | translate}} </th>
+              <td  *matCellDef="let row" class="mat-w-10"> {{row.dateAcquisition }} </td>
+            </ng-container>
+
             <!-- dateExpiration Column -->
             <ng-container matColumnDef="dateExpiration">
               <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'dateExpiration' | translate}} </th>
@@ -182,6 +161,24 @@
             <ng-container matColumnDef="dateEpuisement">
               <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'dateEpuisement' | translate}} </th>
               <td  *matCellDef="let row" class="mat-w-10"> {{row.dateEpuisement }} </td>
+            </ng-container>
+
+            <!-- exemplairesActifs Column -->
+            <ng-container matColumnDef="exemplairesActifs">
+              <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'exemplairesActifs' | translate}} </th>
+              <td  *matCellDef="let row" class="mat-w-10"> {{row.exemplairesActifs }} </td>
+            </ng-container>
+
+            <!-- statut Column -->
+            <ng-container matColumnDef="statut">
+              <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'statut' | translate}} </th>
+              <td  *matCellDef="let row" class="mat-w-10"> {{row.statut }} </td>
+            </ng-container>
+
+            <!-- note Column -->
+            <ng-container matColumnDef="note">
+              <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'note' | translate}} </th>
+              <td  *matCellDef="let row" class="mat-w-10"> {{row.note }} </td>
             </ng-container>
 
             <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>

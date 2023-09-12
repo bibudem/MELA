@@ -40,10 +40,9 @@ export class RevueFormComponent implements OnInit {
   placeholderDatAcquisition = 'yyyy-mm-jj';
   placeholderPubLigne = 'yyyy-mm-jj';
   selectfonds: any = [];
-  titreFond: any;
   // @ts-ignore
   @ViewChild('closebutton') closebutton: any;
-
+  titreFond: any;
 
   constructor(
     private revueService: RevueFormulaireService,
@@ -184,13 +183,21 @@ export class RevueFormComponent implements OnInit {
 
     for (let key in champs) {
       if (f.value[key]) {
-        if (key == 'publicationEnLigne' || key == 'dateAcquisition') {
-          champs[key] = this.methodesGlobal.convertDateObjectToString(f.value[key]);
-        } else {
-          champs[key] = f.value[key];
+        switch (key) {
+          case 'publicationEnLigne':
+          case 'dateAcquisition':
+            champs[key] = this.methodesGlobal.convertDateObjectToString(f.value[key]);
+            break;
+          case 'fond':
+            champs[key] = this.methodesGlobal.multiValeurCreator(f.value[key]);
+            break;
+          default:
+            champs[key] = f.value[key];
         }
       }
     }
+
+
     this.revue = champs;
     const donneesValider: any = { 'titre': this.revue.titre, 'modeAchat': this.revue.modeAchat };
     switch (action) {
@@ -198,7 +205,7 @@ export class RevueFormComponent implements OnInit {
         if (this.methodesGlobal.validationDonneesForm(donneesValider)) {
           this.onFermeModal();
           this.update(this.revue);
-          setTimeout(() => this.reload('/revue/' + this.idRevue), 1500);
+          setTimeout(() => this.reload('/monographie/' + this.idRevue), 1500);
         }
         break;
       case 'add':

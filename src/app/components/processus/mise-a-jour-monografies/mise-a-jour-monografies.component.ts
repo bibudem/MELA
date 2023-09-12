@@ -62,7 +62,12 @@ export class MiseAjourMonographieComponent implements OnInit {
               private translate: TranslateService,
               private csvService: ProcessusService) { }
 
-  ngOnInit(): void { }
+  ngOnInit(): void {
+    //ajout de niveau de securité
+    if(!this.methodesGlobal.ifAdminFunction()){
+      this.router.navigate(['/not-acces']);
+    }
+  }
 
   uploadListener($event: any): void {
     let text = [];

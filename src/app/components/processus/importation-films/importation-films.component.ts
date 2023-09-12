@@ -29,7 +29,7 @@ export class MiseFilmsComponent implements OnInit {
   reponseUpdate = 0
 
   //les entêts du tableau
-  displayedColumns = ['Nr','kanopyID','titre','fournisseur','programme','debutLicence','finLicence','annee','realisateur','production','sujet','langue'];
+  displayedColumns = ['Nr','modeAchat','titre','kanopyID','realisateur','production','annee','debutLicence','finLicence','statut','note'];
 
 
   // @ts-ignore
@@ -52,13 +52,8 @@ export class MiseFilmsComponent implements OnInit {
 
   dateStart:string='';
 
-  fournisseur='';
-  titreFournisseur='';
-
   @ViewChild('Processus') any: any;
   csvReader: any;
-
-  listeFournissuers: any = [];
 
   constructor(private router: Router,
               private translate: TranslateService,
@@ -66,21 +61,16 @@ export class MiseFilmsComponent implements OnInit {
               private monographieFormulaireService: MonographieFormulaireService) { }
 
   ngOnInit(): void {
-    //info fournisseurs
-    this.methodesGlobal.creerTableauFournisseurs(this.listeFournissuers,this.monographieFormulaireService);
+
+    //ajout de niveau de securité
+    if(!this.methodesGlobal.ifAdminFunction()){
+      this.router.navigate(['/not-acces']);
+    }
+
   }
 
   uploadListener($event: any): void {
     let text = [];
-    // @ts-ignore
-    this.fournisseur=document.getElementById('fournisseur').value;
-    // @ts-ignore
-    for(let i in this.listeFournissuers ){
-      if(this.listeFournissuers[i].id==this.fournisseur){
-        this.titreFournisseur=this.listeFournissuers[i].nom;
-      }
-    }
-
     let files = $event.srcElement.files;
     if (this.isValidCSVFile(files[0])) {
       let input = $event.target;
@@ -114,72 +104,36 @@ export class MiseFilmsComponent implements OnInit {
       this.fileReset();
     }
   }
+  async getDataRecordsArrayFromCSVFile(csvRecordsArray: any, headersRow: any, separator: string) {
+    const csvArr: any[] = [];
 
-  async getDataRecordsArrayFromCSVFile(csvRecordsArray: any, headersRow: any, separator:string) {
-    let csvArr: any[] = [];
-    // @ts-ignore
-    let csvRecord: any = []; let curruntRecord;
-    let colkanopyID=-1,coltitre=-1,colfournisseur=-1
-        ,coldebutLicence=-1,colfinLicence=-1,colannee=-1,colrealisateur=-1,colproduction=-1,colsujet=-1,colprogramme=-1,collangue=-1;
-    //prendre le numero des colons selon le nom d'entete
-    for(let i=0;i<headersRow.length;i++){
-      switch (headersRow[i].trim()){
-        case 'kanopyID':
-          colkanopyID=i
-          break;
-        case 'titre':
-          coltitre=i
-          break;
-        case 'fournisseur':
-          colfournisseur=i
-          break;
-        case 'debutLicence':
-          coldebutLicence=i
-          break;
-        case 'finLicence':
-          colfinLicence=i
-          break;
-        case 'annee':
-          colannee=i
-          break;
-        case 'realisateur':
-          colrealisateur=i
-          break;
-        case 'production':
-          colproduction=i
-          break;
-        case 'sujet':
-          colsujet=i
-          break;
-        case 'programme':
-          colprogramme=i
-          break;
-        case 'langue':
-          collangue=i
-          break;
+    const columnMapping: { [key: string]: number } = {};
+    const columnNames: string[] = [
+      'modeAchat', 'titre', 'kanopyID', 'realisateur', 'production', 'annee', 'debutLicence',
+      'finLicence', 'statut', 'note'
+    ];
+
+    // Mappe les colonnes aux indices
+    headersRow.forEach((header: string, index: number) => {
+      const normalizedHeader = header.trim();
+      if (columnNames.includes(normalizedHeader)) {
+        columnMapping[normalizedHeader] = index;
       }
+    });
+
+    for (let i = 1; i < csvRecordsArray.length - 1; i++) {
+      const currentRecord = (<string>csvRecordsArray[i]).split(separator);
+      const csvRecord: any = { nr: i };
+
+      // Remplit le CSV Record en utilisant la map de colonnes
+      for (const columnName of columnNames) {
+        const columnIndex = columnMapping[columnName];
+        csvRecord[columnName] = this.methodesGlobal.returnCharIfNull(currentRecord[columnIndex]);
+      }
+
+      csvArr.push(csvRecord);
     }
 
-    for (let i = 1; i < csvRecordsArray.length-1; i++) {
-        curruntRecord = (<string>csvRecordsArray[i]).split(separator);
-          csvRecord = {
-            nr:i,
-            kanopyID: this.methodesGlobal.returnCharIfNull(curruntRecord[colkanopyID]),
-            titre: this.methodesGlobal.returnCharIfNull(curruntRecord[coltitre]),
-            fournisseur: this.fournisseur,
-            debutLicence: this.methodesGlobal.returnCharIfNull(curruntRecord[coldebutLicence]),
-            finLicence: this.methodesGlobal.returnCharIfNull(curruntRecord[colfinLicence]),
-            annee: this.methodesGlobal.returnCharIfNull(curruntRecord[colannee]),
-            realisateur: this.methodesGlobal.returnCharIfNull(curruntRecord[colrealisateur]),
-            production: this.methodesGlobal.returnCharIfNull(curruntRecord[colproduction]),
-            sujet:this.methodesGlobal.returnCharIfNull(curruntRecord[colsujet]),
-            programme:this.methodesGlobal.returnCharIfNull(curruntRecord[colprogramme]),
-            langue:this.methodesGlobal.returnCharIfNull(curruntRecord[collangue])
-        }
-          csvArr.push(csvRecord);
-
-    }
-     //console.log(csvArr)
     return csvArr;
   }
 
@@ -212,17 +166,16 @@ export class MiseFilmsComponent implements OnInit {
     let postLigne : any = {}
     for (let val of records) {
         i++;
-          postLigne.kanopyID=val.kanopyID;
+          postLigne.modeAchat=val.modeAchat;
           postLigne.titre=val.titre;
-          postLigne.fournisseur=val.fournisseur;
-          postLigne.debutLicence=val.debutLicence;
-          postLigne.finLicence=val.finLicence;
-          postLigne.annee=val.annee;
+          postLigne.kanopyID=val.kanopyID;
           postLigne.realisateur=val.realisateur;
           postLigne.production=val.production;
-          postLigne.sujet=val.sujet;
-          postLigne.programme=val.programme;
-          postLigne.langue=val.langue;
+          postLigne.annee=val.annee;
+          postLigne.debutLicence=val.debutLicence;
+          postLigne.finLicence=val.finLicence;
+          postLigne.statut=val.statut;
+          postLigne.note=val.note;
           this.post(postLigne);
 
           await this.methodesGlobal.delay(100);

@@ -17,7 +17,7 @@ module.exports = class Logs {
     /*let sql = "SELECT SUM(Total_Item_Requests) as count FROM tbl_statistiques where annee=?"
     console.log('sql: ', SqlString.format(sql,[annee]));*/
 
-    let count1= await  db.execute('SELECT COUNT(idRevue ) as count FROM tbl_revues  ');
+    let count1= await  db.execute('SELECT COUNT(idRevue ) as count FROM tbl_monographies  ');
         if(count1[0]['0'].count)
            totalRevues=count1[0]['0'].count
 
@@ -25,7 +25,7 @@ module.exports = class Logs {
         if(count2[0]['0'].count)
           totalFilms=count2[0]['0'].count
 
-    let lasdDateAll= await db.execute('SELECT dateM FROM `tbl_films` UNION SELECT dateM  FROM `tbl_revues` order by dateM DESC LIMIT 0,1')
+    let lasdDateAll= await db.execute('SELECT dateM FROM `tbl_films` UNION SELECT dateM  FROM `tbl_monographies` order by dateM DESC LIMIT 0,1')
         if(lasdDateAll[0]['0'].dateM)
           lastDateM=lasdDateAll[0]['0'].dateM
 

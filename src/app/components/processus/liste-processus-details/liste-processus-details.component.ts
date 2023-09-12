@@ -65,11 +65,15 @@ export class ListeProcessusDelailsComponent implements OnInit {
 
     // @ts-ignore
     this.idProcessus = this.route.snapshot.paramMap.get("id");
-    console.log(this.idProcessus);
+    //console.log(this.idProcessus);
     //prendre la fiche
     if(this.idProcessus!=null){
       this.getAllProcessusDelails(this.idProcessus);
       }
+    //ajout de niveau de securité
+    if(!this.methodesGlobal.ifAdminFunction()){
+      this.router.navigate(['/not-acces']);
+    }
     }
   async getAllProcessusDelails(id:string) {
     try {

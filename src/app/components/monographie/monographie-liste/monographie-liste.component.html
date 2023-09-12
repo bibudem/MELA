@@ -41,16 +41,22 @@
             <mat-cell  *matCellDef="let row" class="mat-w-25" > {{row.titre}} </mat-cell>
           </ng-container>
 
+          <!-- modeAchat Column -->
+          <ng-container matColumnDef="modeAchat">
+            <mat-header-cell  *matHeaderCellDef #modeAchat mat-sort-header class="mat-w-10 "> {{ 'modeAchat' | translate}} </mat-header-cell>
+            <mat-cell  *matCellDef="let row" class="mat-w-10" > {{row.modeAchat}} </mat-cell>
+          </ng-container>
+
           <!-- ISBN Column -->
           <ng-container matColumnDef="ISBN">
-            <mat-header-cell  *matHeaderCellDef #ISBN mat-sort-header class="mat-w-10 "> ISBN </mat-header-cell>
-            <mat-cell  *matCellDef="let row" class="mat-w-10" > {{row.ISBN}} </mat-cell>
+            <mat-header-cell  *matHeaderCellDef #ISBN mat-sort-header class="mat-w-5 "> ISBN </mat-header-cell>
+            <mat-cell  *matCellDef="let row" class="mat-w-5" > {{row.ISBN}} </mat-cell>
           </ng-container>
 
           <!-- EISBN Column -->
           <ng-container matColumnDef="EISBN">
-            <mat-header-cell  *matHeaderCellDef #EISBN mat-sort-header class="mat-w-10 "> EISBN </mat-header-cell>
-            <mat-cell  *matCellDef="let row" class="mat-w-10" > {{row.EISBN}} </mat-cell>
+            <mat-header-cell  *matHeaderCellDef #EISBN mat-sort-header class="mat-w-5 "> EISBN </mat-header-cell>
+            <mat-cell  *matCellDef="let row" class="mat-w-5" > {{row.EISBN}} </mat-cell>
           </ng-container>
 
           <!-- fournisseur Column -->

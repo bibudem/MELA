@@ -28,7 +28,7 @@ module.exports = class Processus {
 
 
 //procedure pour la mise a jour manuellement des monographies
-  static async postMonographies(values) {
+ static async postMonographies(values) {
     //creation de la date
     let dt = datetime.create();
     let date = dt.format('Y-m-d H:M:S');
@@ -36,107 +36,112 @@ module.exports = class Processus {
     //console.log(values);
     const tabValue = [];
     let condSql = '';
-    if(values[0]=='-' && values[1]=='-' && values[2]=='-'){
+    if(values[1]=='-' && values[2]=='-'){
       return [];
     }
-    tabValue['ISBN'] = values[0];
-    tabValue['EISBN'] = values[1];
+    tabValue['titre'] = values[1];
+    tabValue['ISBN'] = values[2];
+    tabValue['EISBN'] = values[3];
 
-    if(values[0]!='-'){
-      condSql += ', ISBN = ?';
-      tabValue.push(values[0]);
-    }
+   if(values[0]!='-'){
+     let modeAchat = await this.selectIdModeAchat(values[0]);
+     condSql += ', modeAchat = ?';
+     tabValue.push(modeAchat);
+   }
     if(values[1]!='-'){
-      condSql += ', EISBN = ?';
+      condSql += ', titre = ?';
       tabValue.push(values[1]);
     }
-
-    // verifier les champs sur lequels on doit faire la mise a jour
     if(values[2]!='-'){
-      condSql += ', titre = ?';
+      condSql += ', ISBN = ?';
       tabValue.push(values[2]);
     }
     if(values[3]!='-'){
-      condSql += ', fournisseur = ?';
+      condSql += ', EISBN = ?';
       tabValue.push(values[3]);
     }
+    // verifier les champs sur lequels on doit faire la mise a jour
     if(values[4]!='-'){
-      condSql += ', publicationEnPapier = ?';
+      condSql += ', auteur = ?';
       tabValue.push(values[4]);
     }
     if(values[5]!='-'){
-      condSql += ', publicationEnLigne = ?';
+      condSql += ', editeur = ?';
       tabValue.push(values[5]);
     }
     if(values[6]!='-'){
-      condSql += ', type = ?';
+      condSql += ', edition = ?';
       tabValue.push(values[6]);
     }
     if(values[7]!='-'){
-      condSql += ', categorie = ?';
+      condSql += ', fournisseur = ?';
       tabValue.push(values[7]);
     }
     if(values[8]!='-'){
-      condSql += ', programme = ?';
+      condSql += ', sujet = ?';
       tabValue.push(values[8]);
     }
     if(values[9]!='-'){
-      condSql += ', secteur = ?';
+      condSql += ', plateforme = ?';
       tabValue.push(values[9]);
     }
-    //Chercher l'id de la plateforme
     if(values[10]!='-'){
-      condSql += ', fond = ?';
+      condSql += ', publicationEnLigne = ?';
       tabValue.push(values[10]);
     }
-    //Chercher les id des autres plateforme
     if(values[11]!='-'){
-      condSql += ', noteFond = ?';
+      condSql += ', nbrExemplaire = ?';
       tabValue.push(values[11]);
     }
+    //Chercher l'id de la plateforme
     if(values[12]!='-'){
-      condSql += ', prix = ?';
+      condSql += ', nbrUsagers = ?';
       tabValue.push(values[12]);
     }
+    //Chercher les id des autres plateforme
     if(values[13]!='-'){
-      condSql += ', bibliotheque = ?';
+      condSql += ', DOI = ?';
       tabValue.push(values[13]);
     }
     if(values[14]!='-'){
-      condSql += ', periodeBudgetaire = ?';
+      condSql += ', type = ?';
       tabValue.push(values[14]);
     }
     if(values[15]!='-'){
-      condSql += ', selectionDate = ?';
+      condSql += ', responsabilite = ?';
       tabValue.push(values[15]);
     }
     if(values[16]!='-'){
-      condSql += ', auteur = ?';
+      condSql += ', typeAcquisition = ?';
       tabValue.push(values[16]);
     }
     if(values[17]!='-'){
-      condSql += ', editeur = ?';
+      condSql += ', prix = ?';
       tabValue.push(values[17]);
     }
     if(values[18]!='-'){
-      condSql += ', edition = ?';
+      condSql += ', periodeBudgetaire = ?';
       tabValue.push(values[18]);
     }
     if(values[19]!='-'){
-      condSql += ', sujet = ?';
+      condSql += ', dateAcquisition = ?';
       tabValue.push(values[19]);
     }
     if(values[20]!='-'){
-      condSql += ', DOI = ?';
+      condSql += ', bibliotheque = ?';
       tabValue.push(values[20]);
     }
     if(values[21]!='-'){
-      condSql += ', nbrUsagers = ?';
+      condSql += ', fond = ?';
       tabValue.push(values[21]);
     }
     if(values[22]!='-'){
-      condSql += ', nbrExemplaire = ?';
+      condSql += ', PO = ?';
       tabValue.push(values[22]);
+    }
+    if(values[23]!='-'){
+      condSql += ', note = ?';
+      tabValue.push(values[23]);
     }
 
     // si tous les champs sont '-'
@@ -147,23 +152,28 @@ module.exports = class Processus {
     condSql = condSql.slice(1);
     tabValue.push(date);
 
-      tabValue['id']=await this.matchIdRevue(tabValue['ISBN'],tabValue['EISBN'],'','','monographie');
+      tabValue['id']=await this.matchIdRevue(tabValue['ISBN'],tabValue['EISBN'],'',tabValue['titre'],'monographie');
       //si non match ajouter une nouvelle fiche
       if(tabValue['id']=='-1'){
         tabValue.push('monographie');
-        await db.execute('INSERT INTO tbl_revues SET ' + condSql + ',dateA =?,forme=?,idRevue=0', tabValue);
-        let lastId= await db.execute('SELECT MAX(idRevue) as max from tbl_revues');
+        /*let sql1= 'INSERT INTO tbl_monographies SET ' + condSql + ',dateA =?,forme=?,idRevue=0';
+        console.log('sql1: ', SqlString.format(sql1,tabValue));*/
+        await db.execute('INSERT INTO tbl_monographies SET ' + condSql + ',dateA =?,forme=?,idRevue=0', tabValue);
+        let lastId= await db.execute('SELECT MAX(idRevue) as max from tbl_monographies');
         tabValue['id']=lastId[0]['0']['max'];
+        //console.log(tabValue['id']);
 
       } else {
         tabValue.push(tabValue['id']);
-        await  db.execute('UPDATE tbl_revues SET ' + condSql + ' ,dateM =? WHERE idRevue=? ', tabValue );
+        /*let sql1= 'UPDATE tbl_monographies SET ' + condSql + ' ,dateM =? WHERE idRevue=? ';
+        console.log('sql1: ', SqlString.format(sql1,tabValue));*/
+        await  db.execute('UPDATE tbl_monographies SET ' + condSql + ' ,dateM =? WHERE idRevue=? ', tabValue );
       }
-    /** Ajout details processus*/
-    await this.ajoutProcessusDetails(tabValue['id'],values[2],'monographie');
+    //Ajout details processus
+    await this.ajoutProcessusDetails(tabValue['id'], tabValue['titre'],'monographie');
   }
 
-  //procedure pour la mise a jour manuellement des films
+//procedure pour la mise a jour manuellement des films
   static async postFilms(values) {
     //creation de la date
     let dt = datetime.create();
@@ -175,28 +185,32 @@ module.exports = class Processus {
     if(values[0]=='-' && values[1]=='-' ){
       return [];
     }
-    tabValue['kanopyID'] = values[0];
+    tabValue['modeAchat'] = values[0];
     tabValue['titre'] = values[1];
+    tabValue['kanopyID'] = values[2];
 
     if(values[0]!='-'){
-      condSql += ', kanopyID = ?';
-      tabValue.push(values[0]);
+      let modeAchat = await this.selectIdModeAchat(values[0]);
+      condSql += ', modeAchat = ?';
+      tabValue.push(modeAchat);
     }
+
     if(values[1]!='-'){
       condSql += ', titre = ?';
       tabValue.push(values[1]);
     }
-    // verifier les champs sur lequels on doit faire la mise a jour
+
     if(values[2]!='-'){
-      condSql += ', fournisseur = ?';
+      condSql += ', kanopyID = ?';
       tabValue.push(values[2]);
     }
+
     if(values[3]!='-'){
-      condSql += ', debutLicence = ?';
+      condSql += ', realisateur = ?';
       tabValue.push(values[3]);
     }
     if(values[4]!='-'){
-      condSql += ', finLicence = ?';
+      condSql += ', production = ?';
       tabValue.push(values[4]);
     }
     if(values[5]!='-'){
@@ -204,27 +218,21 @@ module.exports = class Processus {
       tabValue.push(values[5]);
     }
     if(values[6]!='-'){
-      condSql += ', realisateur = ?';
+      condSql += ', debutLicence = ?';
       tabValue.push(values[6]);
     }
     if(values[7]!='-'){
-      condSql += ', production = ?';
+      condSql += ', finLicence = ?';
       tabValue.push(values[7]);
     }
     if(values[8]!='-'){
-      condSql += ', sujet = ?';
+      condSql += ', statut = ?';
       tabValue.push(values[8]);
     }
     if(values[9]!='-'){
-      condSql += ', programme = ?';
+      condSql += ', note = ?';
       tabValue.push(values[9]);
     }
-    //Chercher l'id de la plateforme
-    if(values[10]!='-'){
-      condSql += ', langue = ?';
-      tabValue.push(values[10]);
-    }
-
     // si tous les champs sont '-'
     if(condSql==''){
       return []
@@ -261,27 +269,28 @@ module.exports = class Processus {
     if(values[0]=='-'){
       return [];
     }
-    tabValue['titre'] = values[0];
+    tabValue['titre'] = values[1];
 
     if(values[0]!='-'){
-      condSql += ', titre = ?';
-      tabValue.push(values[0]);
+      let modeAchat = await this.selectIdModeAchat(values[0]);
+      condSql += ', modeAchat = ?';
+      tabValue.push(modeAchat);
     }
     // verifier les champs sur lequels on doit faire la mise a jour
     if(values[1]!='-'){
-      condSql += ', fournisseur = ?';
+      condSql += ', titre = ?';
       tabValue.push(values[1]);
     }
     if(values[2]!='-'){
-      condSql += ', dateAcquisition = ?';
+      condSql += ', auteur = ?';
       tabValue.push(values[2]);
     }
     if(values[3]!='-'){
-      condSql += ', auteur = ?';
+      condSql += ', editeur = ?';
       tabValue.push(values[3]);
     }
     if(values[4]!='-'){
-      condSql += ', editeur = ?';
+      condSql += ', ISBN = ?';
       tabValue.push(values[4]);
     }
     if(values[5]!='-'){
@@ -293,40 +302,44 @@ module.exports = class Processus {
       tabValue.push(values[6]);
     }
     if(values[7]!='-'){
-      condSql += ', exemplairesActifs = ?';
+      condSql += ', nombrePretAutorises = ?';
       tabValue.push(values[7]);
     }
 
     if(values[8]!='-'){
-      condSql += ', reservation = ?';
+      condSql += ', nombrePretSimulAutorises = ?';
       tabValue.push(values[8]);
     }
 
     if(values[9]!='-'){
-      condSql += ', prets = ?';
+      condSql += ', dateAcquisition = ?';
       tabValue.push(values[9]);
     }
 
     if(values[10]!='-'){
-      condSql += ', nombrePretAutorises = ?';
+      condSql += ', dateExpiration = ?';
       tabValue.push(values[10]);
     }
 
     if(values[11]!='-'){
-      condSql += ', nombrePretSimulAutorises = ?';
+      condSql += ', dateEpuisement = ?';
       tabValue.push(values[11]);
     }
 
     if(values[12]!='-'){
-      condSql += ', dateExpiration = ?';
+      condSql += ', exemplairesActifs = ?';
       tabValue.push(values[12]);
     }
 
     if(values[13]!='-'){
-      condSql += ', dateEpuisement = ?';
+      condSql += ', statut = ?';
       tabValue.push(values[13]);
     }
 
+    if(values[14]!='-'){
+      condSql += ', note = ?';
+      tabValue.push(values[14]);
+    }
     // si tous les champs sont '-'
     if(condSql==''){
       return []
@@ -383,9 +396,9 @@ module.exports = class Processus {
     let idPr=lastId[0]['0']['id_processus']+1;
     values.push(idPr);
     values.push(date);
-    //console.log(values);
-    let sql1= 'INSERT INTO lst_processus_details SET id =?,titre =?, forme =?,id_processus=?,dateA =?';
-    console.log('sql1: ', SqlString.format(sql1,values));
+    console.log(values);
+    /*let sql1= 'INSERT INTO lst_processus_details SET id =?,titre =?, forme =?,id_processus=?,dateA =?';
+    console.log('sql1: ', SqlString.format(sql1,values));*/
     return db.execute('INSERT INTO lst_processus_details SET id =?,titre =?, forme =?,id_processus=?,dateA =?', values );
   }
 
@@ -396,7 +409,7 @@ module.exports = class Processus {
     let id=-1;
     switch (forme){
       case 'monographie':
-        table='tbl_revues';
+        table='tbl_monographies';
         if(isbn=='-' && eisbn!='-'){
           sqlMatch=' ISBN  =?  OR    EISBN =? ';
           valIdMatch.push(eisbn)
@@ -415,8 +428,6 @@ module.exports = class Processus {
           valIdMatch.push(isbn)
         }
 
-        /*let sql1= "SELECT idRevue as id  FROM  " +table+"  WHERE  " +sqlMatch+"  LIMIT 0,1";
-        console.log('sql1: ', SqlString.format(sql1,valIdMatch));*/
         let idSQL= await db.execute("SELECT idRevue as id,titre  FROM  " +table+"  WHERE  " +sqlMatch+"  LIMIT 0,1",valIdMatch);
         if(idSQL){
           if (idSQL[0].length>0)
@@ -451,6 +462,17 @@ module.exports = class Processus {
         break;
     }
     return id;
+  }
+
+  static async selectIdModeAchat(titre) {
+    const sql = 'SELECT id FROM lst_modes WHERE nom = ?';
+    const [rows] = await db.execute(sql, [titre]);
+
+    if (rows.length > 0) {
+      return rows[0].id;
+    } else {
+      return null; // ou une valeur par défaut en cas d'absence
+    }
   }
 
 

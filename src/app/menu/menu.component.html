@@ -26,7 +26,7 @@
         </ul>
       </div>
     </li>
-    <li #menuProcessus="routerLinkActive" routerLinkActive="active"  class="nav-item menuProcessus.isActive ? active:  ">
+    <li *ngIf="this.ifAdmin" #menuProcessus="routerLinkActive" routerLinkActive="active"  class="nav-item menuProcessus.isActive ? active:  " >
       <a  *ngIf="this.ifAdmin" class="nav-link" routerLink="/processus">
         <span class="nav-link menu-udem">{{ 'menu.processus' | translate}}</span>
         <i class="icon-settings menu-icon"></i>
