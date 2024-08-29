@@ -21,6 +21,7 @@ import {PretFormComponent} from "./components/monographie/pret-form/pret-form.co
 import {MiseMonographiesComponent} from "./components/processus/importation-monographies/importation-monographies.component";
 import {MiseFilmsComponent} from "./components/processus/importation-films/importation-films.component";
 import {MisePretsComponent} from "./components/processus/importation-prets/importation-prets.component";
+import {LogsComponent} from "./components/logs/logs.component";
 
 const routes: Routes = [
   { path: '', component: AccueilComponent, canActivate: [AuthGuard] },
@@ -34,6 +35,7 @@ const routes: Routes = [
   { path: 'pret/edit/:id', component: PretFormComponent, canActivate: [AuthGuard] },
   { path: 'processus', component: ListeProcessusComponent, canActivate: [AuthGuard] },
   { path: 'processus/add', component: ListeProcessusComponent, canActivate: [AuthGuard] },
+  { path: 'logs', component: LogsComponent, canActivate: [AuthGuard] },
   { path: 'processus/details/:id', component: ListeProcessusDelailsComponent, canActivate: [AuthGuard] },
   { path: 'mise-a-jour-monografies', component: MiseMonographiesComponent, canActivate: [AuthGuard] },
   { path: 'mise-a-jour-films', component: MiseFilmsComponent, canActivate: [AuthGuard] },

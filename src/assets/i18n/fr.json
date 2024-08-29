@@ -114,6 +114,8 @@
   "not-user-explication": "Accès réservé aux administrateurs.",
   "plateforme": "Plateforme",
   "configuration-modes": "Configuration de la liste des modes d'achat particuliers",
+  "ligne": "Numéro de ligne",
+  "contenu": "Contenu",
 
   "message": {
     "confirmer-titre": "Confirmer votre action",
@@ -148,7 +150,8 @@
     "ajouter-revue": "Monographie",
     "ajouter-film": "Kanopy",
     "ajouter-pret": "Prêt numérique",
-    "list-modes": "Modes d'achat"
+    "list-modes": "Modes d'achat",
+    "logs": "Journaux"
   },
   "home": {
     "cards-list": "Mode d’achat particulier",
@@ -195,7 +198,8 @@
     "message-brute":"Les résultat brute peuvent contenir une grande quantité de données, nous vous suggérons de choisir une plateforme dans le filtre. "
   },
   "logs":{
-    "menu-logs": "Les journaux d'importation",
+    "titre-logs": "Liste des journaux mal importés via le processus",
+    "menu-logs": "Journaux",
     "titre-logs-revue": "Journal des données non-importées",
     "titre-logs-plateforme": "Journal des plateformes"
   },

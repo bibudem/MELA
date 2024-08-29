@@ -20,7 +20,9 @@ export class ListeChoixOptions  {
     { id: 1, name: "Abonnement" },
     { id: 2, name: "Achat unique" },
     { id: 3, name: "Add-On (achat supplémentaire EBA)" },
-    { id: 4, name: "Location" }
+    { id: 4, name: "Location" },
+    { id: 5, name: "Mise à jour" },
+    { id: 6, name: "Fin d'année" }
   ];
   // options Bibliothèque
   lstBibliotheque = [

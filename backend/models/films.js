@@ -8,7 +8,7 @@ module.exports = class Films {
     //creation de la date
     let dt = datetime.create();
     let date = dt.format('Y-m-d H:M:S');
-    console.log(film);
+    //console.log(film);
     //ajouter la date dans le tableau des données
     film.push('film');
     film.push(date);

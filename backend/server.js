@@ -14,6 +14,8 @@ const monographiesRoutes = require('./routes/monographies');
 
 const outilsRoutes = require('./routes/outils');
 
+const logRoutes = require('./routes/log');
+
 const homeRoutes= require('./routes/home');
 
 const processusRoutes= require('./routes/processus');
@@ -124,6 +126,9 @@ app.use('/processus',processusRoutes);
 
 //controlleur pour outils
 app.use('/outils',outilsRoutes);
+
+//controlleur pour outils
+app.use('/log',logRoutes);
 
 //controlleur pour outils
 app.use('/pret',pretRoutes);

@@ -32,6 +32,12 @@
         <i class="icon-settings menu-icon"></i>
       </a>
     </li>
+    <li *ngIf="this.ifAdmin" #menuLog="routerLinkActive" routerLinkActive="active"  class="nav-item menuLog.isActive ? active:  " >
+      <a  *ngIf="this.ifAdmin" class="nav-link" routerLink="/logs">
+        <span class="nav-link menu-udem">{{ 'menu.logs' | translate}}</span>
+        <i class="icon-bell menu-icon menu-icon"></i>
+      </a>
+    </li>
     <li *ngIf="this.ifAdmin" #menuOutils="routerLinkActive" routerLinkActive="active"  class="nav-item menuOutils.isActive ? active:  ">
       <a class="nav-link" data-toggle="collapse" href="#ui-basic" aria-expanded="false" aria-controls="ui-basic">
         <span class="nav-link menu-udem">{{ 'menu.outils' | translate}}</span>

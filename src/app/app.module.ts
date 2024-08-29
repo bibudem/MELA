@@ -65,6 +65,7 @@ import {MiseFilmsComponent} from "./components/processus/importation-films/impor
 import {MisePretsComponent} from "./components/processus/importation-prets/importation-prets.component";
 import {ListBoxModule} from "@syncfusion/ej2-angular-dropdowns";
 import { RouterModule } from '@angular/router';
+import {LogsComponent} from "./components/logs/logs.component";
 
 
 @NgModule({
@@ -92,7 +93,8 @@ import { RouterModule } from '@angular/router';
     PretFormComponent,
     MiseMonographiesComponent,
     MiseFilmsComponent,
-    MisePretsComponent
+    MisePretsComponent,
+    LogsComponent
   ],
     imports: [
         RouterModule,

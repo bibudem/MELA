@@ -10,6 +10,7 @@ import {tap} from "rxjs/operators";
 import {ProcessusService} from "../../../services/processus.service";
 import {MonographieFormulaireService} from "../../../services/monographie-formulaire.service";
 import { OutilsService } from "../../../services/outils.service";
+import {LogService} from "../../../services/log.service";
 
 @Component({
   selector: 'app-importation-monographies',
@@ -23,6 +24,8 @@ export class MiseMonographiesComponent implements OnInit {
   title = 'Importation des periodiques';
 
   inUpdateMonographies$: Observable<any[]> | undefined;
+
+  addLog$: Observable<any[]> | undefined;
 
   addProcessus$: Observable<any[]> | undefined;
   //importer les fonctions global
@@ -65,7 +68,8 @@ export class MiseMonographiesComponent implements OnInit {
               private translate: TranslateService,
               private csvService: ProcessusService,
               private monographieFormulaireService: MonographieFormulaireService,
-              private outilsService: OutilsService) { }
+              private outilsService: OutilsService,
+              private logService: LogService) { }
 
   ngOnInit(): void {
     //ajout de niveau de securité
@@ -79,6 +83,12 @@ export class MiseMonographiesComponent implements OnInit {
     let text = [];
     let files = $event.srcElement.files;
     if (this.isValidCSVFile(files[0])) {
+      // Ajoute la condition pour vérifier la taille du fichier
+      if (files[0].size > 10 * 1024 * 1024) { // Limite de 10 Mo
+        alert("Le fichier CSV est trop volumineux pour être traité. La limite maximale est 10Mo");
+        this.fileReset();
+        return;
+      }
       let input = $event.target;
       let reader = new FileReader();
       reader.readAsText(input.files[0]);
@@ -131,16 +141,24 @@ export class MiseMonographiesComponent implements OnInit {
     });
 
     for (let i = 1; i < csvRecordsArray.length - 1; i++) {
-      const currentRecord = (<string>csvRecordsArray[i]).split(separator);
-      const csvRecord: any = { nr: i };
+      try {
+        const currentRecord = (<string>csvRecordsArray[i]).split(separator);
+        const csvRecord: any = { nr: i };
 
-      // Remplit le CSV Record en utilisant la map de colonnes
-      for (const columnName of columnNames) {
-        const columnIndex = columnMapping[columnName];
-        csvRecord[columnName] = this.methodesGlobal.returnCharIfNull(currentRecord[columnIndex]);
+        // Remplit le CSV Record en utilisant la map de colonnes
+        for (const columnName of columnNames) {
+          const columnIndex = columnMapping[columnName];
+          csvRecord[columnName] = this.methodesGlobal.returnCharIfNull(currentRecord[columnIndex]);
+        }
+
+        csvArr.push(csvRecord);
+      } catch (error) {
+        const ligneLog = {'type':'Mise à jour « Monographies »','ligne':`${i + 1}`,'contenu':`${csvRecordsArray[i]}`}
+        this.postLog(ligneLog);
+        console.error(`Erreur à la ligne ${i + 1}: ${error.message}`);
+        console.error(`Contenu de la ligne: ${csvRecordsArray[i]}`);
+
       }
-
-      csvArr.push(csvRecord);
     }
 
     return csvArr;
@@ -225,6 +243,13 @@ export class MiseMonographiesComponent implements OnInit {
       .updateLotMonographies(postLigne)
       //.toPromise(tap(() => (this.finImportation())));
   }
+
+  //fonction pour inserer
+  postLog( postLigne : any) {
+    this.addLog$ = this.logService
+      .postLog(postLigne);
+  }
+
   addProcessus(dateStart:string){
     // creer la date du début
 

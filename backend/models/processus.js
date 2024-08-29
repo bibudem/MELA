@@ -380,8 +380,8 @@ module.exports = class Processus {
     let date = dt.format('d/m/Y H:M:S');
     let statut = 'Terminé';
     values.push(date);
-    let sql1= 'INSERT INTO lst_processus SET titre =?,type =?,statut =?,admin =?,note =?,h_debut =?,h_fin =?';
-    console.log('sql1: ', SqlString.format(sql1,[values[0],values[1],statut,values[2],values[3],values[4],date]));
+    /*let sql1= 'INSERT INTO lst_processus SET titre =?,type =?,statut =?,admin =?,note =?,h_debut =?,h_fin =?';
+    console.log('sql1: ', SqlString.format(sql1,[values[0],values[1],statut,values[2],values[3],values[4],date]));*/
     return db.execute('INSERT INTO lst_processus SET titre =?,type =?,statut =?,admin =?,note =?,h_debut =?,h_fin =? ', [values[0],values[1],statut,values[2],values[3],values[4],date] );
   }
 
@@ -396,7 +396,7 @@ module.exports = class Processus {
     let idPr=lastId[0]['0']['id_processus']+1;
     values.push(idPr);
     values.push(date);
-    console.log(values);
+    //console.log(values);
     /*let sql1= 'INSERT INTO lst_processus_details SET id =?,titre =?, forme =?,id_processus=?,dateA =?';
     console.log('sql1: ', SqlString.format(sql1,values));*/
     return db.execute('INSERT INTO lst_processus_details SET id =?,titre =?, forme =?,id_processus=?,dateA =?', values );
