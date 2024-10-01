@@ -35,15 +35,15 @@
 
             <div class="col-md-6">
               <div class="form-group">
-                <input type="file" class="form-control mt-4" id="csvFile" #csvFile (change)="uploadListener($event)" accept=".csv">
+                <input type="file" class="form-control mt-4" id="excelFile" #excelFile (change)="uploadListener($event)" accept=".xlsx">
               </div>
             </div>
             <div class="col-md-6">
-              <div class="form-group cacherVisible"  id="addCsv">
+              <div class="form-group cacherVisible"  id="addExcel">
                 <a class="btn btn-primary mt-4 mr-2" data-toggle="collapse" href="#collapseExample" role="button" aria-expanded="false" aria-controls="collapseExample">
                   <i class="fa fa-pencil"></i> {{ 'ajouter-note' | translate}}
                 </a>
-                <button type="button" class="btn btn-outline-dark mt-4 mr-2 " (click)="methodesGlobal.viderInput('csvFile');methodesGlobal.nonAfficher('contenu-resultat')">
+                <button type="button" class="btn btn-outline-dark mt-4 mr-2 " (click)="methodesGlobal.viderInput('excelFile');methodesGlobal.nonAfficher('contenu-resultat')">
                   {{ 'btn-annuler' | translate}}</button>
                 <button type="button" class="btn btn-success mt-4 " data-toggle="modal" data-target="#modal-enregistrer">
                   <i class="fa fa-send btn-icon-prepend mr-2 "></i> {{ 'importation.csv-send' | translate}}</button>
