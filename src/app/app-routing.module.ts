@@ -11,7 +11,6 @@ import {ListeProcessusDelailsComponent} from "./components/processus/liste-proce
 import {MonographieListeComponent} from "./components/monographie/monographie-liste/monographie-liste.component";
 import {RevueConsulterComponent} from "./components/monographie/revue-consulter/revue-consulter.component";
 import {FilmConsulterComponent} from "./components/monographie/film-consulter/film-consulter.component";
-import {MiseAjourMonographieComponent} from "./components/processus/mise-a-jour-monografies/mise-a-jour-monografies.component";
 import {ListFondsComponent} from "./components/configuration/fonds/list-fonds/list-fonds.component";
 import {ListModesComponent} from "./components/configuration/modes/list-modes/list-modes.component";
 import {PretConsulterComponent} from "./components/monographie/pret-consulter/pret-consulter.component";

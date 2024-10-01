@@ -10,6 +10,7 @@ import {tap} from "rxjs/operators";
 import {ProcessusService} from "../../../services/processus.service";
 import {MonographieFormulaireService} from "../../../services/monographie-formulaire.service";
 import {LogService} from "../../../services/log.service";
+import * as XLSX from 'xlsx';
 
 @Component({
   selector: 'app-importation-prets',
@@ -23,13 +24,8 @@ export class MisePretsComponent implements OnInit {
   title = 'Importation des periodiques';
 
   inUpdatePrets$: Observable<any[]> | undefined;
-
   addLog$: Observable<any[]> | undefined;
-
   addProcessus$: Observable<any[]> | undefined;
-  //importer les fonctions global
-
-  reponseUpdate = 0
 
   //les entêts du tableau
   displayedColumns = ['Nr','modeAchat','titre','auteur','editeur','ISBN','format','prix','nombrePretAutorises','nombrePretSimulAutorises','dateAcquisition','dateExpiration','dateEpuisement','exemplairesActifs','statut','note'];
@@ -44,127 +40,85 @@ export class MisePretsComponent implements OnInit {
   methodesGlobal: MethodesGlobal = new MethodesGlobal();
 
   records: any[] = [];
-
-  separator = ';';
-
   admin = '';
-
   note = '';
-
   processus:any = {};
-
   dateStart:string='';
   @ViewChild('Processus') any: any;
   csvReader: any;
 
-
   constructor(private router: Router,
               private translate: TranslateService,
-              private csvService: ProcessusService,
+              private excelService: ProcessusService,
               private monographieFormulaireService: MonographieFormulaireService,
               private logService: LogService) { }
 
   ngOnInit(): void {
-    //ajout de niveau de securité
     if(!this.methodesGlobal.ifAdminFunction()){
       this.router.navigate(['/not-acces']);
     }
   }
 
   uploadListener($event: any): void {
-    let text = [];
     let files = $event.srcElement.files;
-    if (this.isValidCSVFile(files[0])) {
-      // Ajoute la condition pour vérifier la taille du fichier
-      if (files[0].size > 10 * 1024 * 1024) { // Limite de 10 Mo
-        alert("Le fichier CSV est trop volumineux pour être traité. La limite maximale est 10Mo");
-        this.fileReset();
-        return;
-      }
-      let input = $event.target;
-      let reader = new FileReader();
-      reader.readAsText(input.files[0]);
-      reader.onload = async () => {
-        let csvData = await reader.result;
-
-        let csvRecordsArray = (<string>csvData).split(/\r\n|\n/);
-
-        if(csvRecordsArray[0].search(',')!=-1){
-          this.separator =','
-        }
-        //console.log(csvRecordsArray[0].search(';'));
-        let headersRow = this.getHeaderArray(csvRecordsArray, this.separator);
-
-        // @ts-ignore
-        this.records = await this.getDataRecordsArrayFromCSVFile(csvRecordsArray, headersRow, this.separator)
-        this.dataSource = new MatTableDataSource( this.records);
-        this.dataSource.paginator = this.paginator;
-        this.dataSource.sort = this.matSort;
-        this.methodesGlobal.afficher('contenu-resultat')
-        this.methodesGlobal.afficher('addCsv')
-      };
-
-      reader.onerror = function () {
-        console.log('error is occured while reading file!');
-      };
-    } else {
-      alert("Please import valid .csv file.");
+    if (files[0].size > 20 * 1024 * 1024) {
+      alert("Le fichier CSV est trop volumineux pour être traité. La limite maximale est 20Mo");
       this.fileReset();
+      return;
     }
+    let input = $event.target;
+    let reader = new FileReader();
+    reader.readAsBinaryString(input.files[0]);
+    reader.onload = async () => {
+      let binaryData = reader.result;
+      let workbook = XLSX.read(binaryData, { type: 'binary' });
+
+      // Lire la première feuille de calcul
+      let sheetName = workbook.SheetNames[0];
+      let worksheet = workbook.Sheets[sheetName];
+
+      // Convertir la feuille de calcul en format JSON
+      let excelData = XLSX.utils.sheet_to_json(worksheet);
+
+      // Transformer les données Excel en enregistrements pour le tableau
+      this.records = await this.transformExcelData(excelData);
+      this.dataSource = new MatTableDataSource(this.records);
+      this.dataSource.paginator = this.paginator;
+      this.dataSource.sort = this.matSort;
+      this.methodesGlobal.afficher('contenu-resultat');
+      this.methodesGlobal.afficher('addExcel');
+    };
+
+    reader.onerror = function () {
+      console.log('Erreur lors de la lecture du fichier Excel!');
+    };
   }
 
-  async getDataRecordsArrayFromCSVFile(csvRecordsArray: any, headersRow: any, separator: string) {
-    const csvArr: any[] = [];
-
-    const columnMapping: { [key: string]: number } = {};
+  async transformExcelData(excelData: any) {
+    const excelArr: any[] = [];
     const columnNames: string[] = [
       'modeAchat', 'titre', 'auteur', 'editeur', 'ISBN', 'format', 'prix',
       'nombrePretAutorises','nombrePretSimulAutorises','dateAcquisition','dateExpiration','dateEpuisement','exemplairesActifs', 'statut', 'note'
     ];
 
-    // Mappe les colonnes aux indices
-    headersRow.forEach((header: string, index: number) => {
-      const normalizedHeader = header.trim();
-      if (columnNames.includes(normalizedHeader)) {
-        columnMapping[normalizedHeader] = index;
-      }
-    });
-
-    for (let i = 1; i < csvRecordsArray.length - 1; i++) {
+    for (let i = 0; i < excelData.length; i++) {
       try {
-        const currentRecord = (<string>csvRecordsArray[i]).split(separator);
-        const csvRecord: any = { nr: i };
+        const currentRecord = excelData[i];
+        const excelRecord: any = { nr: i + 1 };
 
-        // Remplit le CSV Record en utilisant la map de colonnes
+        // Remplit le Excel Record en utilisant les colonnes définies
         for (const columnName of columnNames) {
-          const columnIndex = columnMapping[columnName];
-          csvRecord[columnName] = this.methodesGlobal.returnCharIfNull(currentRecord[columnIndex]);
+          excelRecord[columnName] = this.methodesGlobal.returnCharIfNull(currentRecord[columnName]);
         }
 
-        csvArr.push(csvRecord);
+        excelArr.push(excelRecord);
       } catch (error) {
-        const ligneLog = {'type':'Mise à jour « Prêts Numériques »','ligne':`${i + 1}`,'contenu':`${csvRecordsArray[i]}`}
+        const ligneLog = { 'type': 'Mise à jour « Monographies »', 'ligne': `${i + 1}`, 'contenu': `${JSON.stringify(excelData[i])}` }
         this.postLog(ligneLog);
-        console.error(`Erreur à la ligne ${i + 1}: ${error.message}`);
-        console.error(`Contenu de la ligne: ${csvRecordsArray[i]}`);
-
       }
     }
 
-    return csvArr;
-  }
-
-  isValidCSVFile(file: any) {
-    return file.name.endsWith(".csv");
-  }
-
-  getHeaderArray(csvRecordsArr: any, separator:string) {
-    let headers = (<string>csvRecordsArr[0]).split(separator);
-    let headerArray = [];
-    for (let j = 0; j < headers.length; j++) {
-      headerArray.push(headers[j]);
-    }
-    return headerArray;
+    return excelArr;
   }
 
   fileReset() {
@@ -175,7 +129,7 @@ export class MisePretsComponent implements OnInit {
 
   //inserer les données
   async postArray(records:any){
-    //console.log(records)
+
     this.processousEnCours();
     if (records.length == 0) return;
     let i =0;
@@ -214,7 +168,7 @@ export class MisePretsComponent implements OnInit {
 
   //fonction pour inserer
   post( postLigne : any) {
-    this.inUpdatePrets$ = this.csvService
+    this.inUpdatePrets$ = this.excelService
       .updateLotPrets(postLigne)
       //.toPromise(tap(() => (this.finImportation())));
   }
@@ -238,7 +192,7 @@ export class MisePretsComponent implements OnInit {
       this.note=document.getElementById('note').value.toString();
     }
     this.processus = {'titre':'Mise à jour « Prêts Numériques »','type':'pret','admin':this.admin,'note':this.note,'dateStart':dateStart}
-    this.addProcessus$ = this.csvService
+    this.addProcessus$ = this.excelService
       .addProcessus(this.processus)
       .pipe(tap(() => (this.finImportation())));
   }

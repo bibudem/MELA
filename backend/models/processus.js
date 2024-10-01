@@ -6,13 +6,9 @@ if (typeof localStorage === "undefined" || localStorage === null) {
   localStorage = new LocalStorage('./scratch');
 }
 
-
 module.exports = class Processus {
 
-
   constructor() {}
-
-
 
   static fetchAll() {
     return db.execute('SELECT * FROM lst_processus  order by id_processus DESC');
@@ -28,7 +24,7 @@ module.exports = class Processus {
 
 
 //procedure pour la mise a jour manuellement des monographies
- static async postMonographies(values) {
+  static async postMonographies(values) {
     //creation de la date
     let dt = datetime.create();
     let date = dt.format('Y-m-d H:M:S');
@@ -43,11 +39,11 @@ module.exports = class Processus {
     tabValue['ISBN'] = values[2];
     tabValue['EISBN'] = values[3];
 
-   if(values[0]!='-'){
-     let modeAchat = await this.selectIdModeAchat(values[0]);
-     condSql += ', modeAchat = ?';
-     tabValue.push(modeAchat);
-   }
+    if(values[0]!='-'){
+      let modeAchat = await this.selectIdModeAchat(values[0]);
+      condSql += ', modeAchat = ?';
+      tabValue.push(modeAchat);
+    }
     if(values[1]!='-'){
       condSql += ', titre = ?';
       tabValue.push(values[1]);
@@ -152,23 +148,23 @@ module.exports = class Processus {
     condSql = condSql.slice(1);
     tabValue.push(date);
 
-      tabValue['id']=await this.matchIdRevue(tabValue['ISBN'],tabValue['EISBN'],'',tabValue['titre'],'monographie');
-      //si non match ajouter une nouvelle fiche
-      if(tabValue['id']=='-1'){
-        tabValue.push('monographie');
-        /*let sql1= 'INSERT INTO tbl_monographies SET ' + condSql + ',dateA =?,forme=?,idRevue=0';
-        console.log('sql1: ', SqlString.format(sql1,tabValue));*/
-        await db.execute('INSERT INTO tbl_monographies SET ' + condSql + ',dateA =?,forme=?,idRevue=0', tabValue);
-        let lastId= await db.execute('SELECT MAX(idRevue) as max from tbl_monographies');
-        tabValue['id']=lastId[0]['0']['max'];
-        //console.log(tabValue['id']);
+    tabValue['id']=await this.matchIdRevue(tabValue['ISBN'],tabValue['EISBN'],'',tabValue['titre'],'monographie');
+    //si non match ajouter une nouvelle fiche
+    if(tabValue['id']=='-1'){
+      tabValue.push('monographie');
+      /*let sql1= 'INSERT INTO tbl_monographies SET ' + condSql + ',dateA =?,forme=?,idRevue=0';
+      console.log('sql1: ', SqlString.format(sql1,tabValue));*/
+      await db.execute('INSERT INTO tbl_monographies SET ' + condSql + ',dateA =?,forme=?,idRevue=0', tabValue);
+      let lastId= await db.execute('SELECT MAX(idRevue) as max from tbl_monographies');
+      tabValue['id']=lastId[0]['0']['max'];
+      //console.log(tabValue['id']);
 
-      } else {
-        tabValue.push(tabValue['id']);
-        /*let sql1= 'UPDATE tbl_monographies SET ' + condSql + ' ,dateM =? WHERE idRevue=? ';
-        console.log('sql1: ', SqlString.format(sql1,tabValue));*/
-        await  db.execute('UPDATE tbl_monographies SET ' + condSql + ' ,dateM =? WHERE idRevue=? ', tabValue );
-      }
+    } else {
+      tabValue.push(tabValue['id']);
+      /*let sql1= 'UPDATE tbl_monographies SET ' + condSql + ' ,dateM =? WHERE idRevue=? ';
+      console.log('sql1: ', SqlString.format(sql1,tabValue));*/
+      await  db.execute('UPDATE tbl_monographies SET ' + condSql + ' ,dateM =? WHERE idRevue=? ', tabValue );
+    }
     //Ajout details processus
     await this.ajoutProcessusDetails(tabValue['id'], tabValue['titre'],'monographie');
   }
@@ -263,7 +259,7 @@ module.exports = class Processus {
     let dt = datetime.create();
     let date = dt.format('Y-m-d H:M:S');
     //ajouter la date dans le tableau des données
-    console.log(values);
+    //console.log(values);
     const tabValue = [];
     let condSql = '';
     if(values[0]=='-'){
@@ -380,8 +376,6 @@ module.exports = class Processus {
     let date = dt.format('d/m/Y H:M:S');
     let statut = 'Terminé';
     values.push(date);
-    /*let sql1= 'INSERT INTO lst_processus SET titre =?,type =?,statut =?,admin =?,note =?,h_debut =?,h_fin =?';
-    console.log('sql1: ', SqlString.format(sql1,[values[0],values[1],statut,values[2],values[3],values[4],date]));*/
     return db.execute('INSERT INTO lst_processus SET titre =?,type =?,statut =?,admin =?,note =?,h_debut =?,h_fin =? ', [values[0],values[1],statut,values[2],values[3],values[4],date] );
   }
 
@@ -396,73 +390,63 @@ module.exports = class Processus {
     let idPr=lastId[0]['0']['id_processus']+1;
     values.push(idPr);
     values.push(date);
-    //console.log(values);
-    /*let sql1= 'INSERT INTO lst_processus_details SET id =?,titre =?, forme =?,id_processus=?,dateA =?';
-    console.log('sql1: ', SqlString.format(sql1,values));*/
     return db.execute('INSERT INTO lst_processus_details SET id =?,titre =?, forme =?,id_processus=?,dateA =?', values );
   }
 
-  static async matchIdRevue(isbn,eisbn,kanopyID,titre,forme){
-    let valIdMatch=[];
-    let sqlMatch='';
-    let table='';
-    let id=-1;
-    switch (forme){
+  static async matchIdRevue(isbn, eisbn, kanopyID, titre, forme) {
+    let valIdMatch = [];
+    let sqlMatch = '';
+    let table = '';
+    let id = -1;
+    let formeId='';
+
+    // Déterminer la table et le SQL en fonction de la forme
+    switch (forme) {
       case 'monographie':
-        table='tbl_monographies';
-        if(isbn=='-' && eisbn!='-'){
-          sqlMatch=' ISBN  =?  OR    EISBN =? ';
-          valIdMatch.push(eisbn)
-          valIdMatch.push(eisbn)
-        }
-        if(isbn!='-' && eisbn=='-'){
-          sqlMatch=' ISBN =?  OR   EISBN=? ';
-          valIdMatch.push(isbn)
-          valIdMatch.push(eisbn)
-        }
-        if(isbn!='-' && eisbn!='-'){
-          sqlMatch=' ( ISBN =? AND  EISBN=? ) OR  ( ISBN =? AND  EISBN=? )';
-          valIdMatch.push(isbn)
-          valIdMatch.push(eisbn)
-          valIdMatch.push(eisbn)
-          valIdMatch.push(isbn)
-        }
-
-        let idSQL= await db.execute("SELECT idRevue as id,titre  FROM  " +table+"  WHERE  " +sqlMatch+"  LIMIT 0,1",valIdMatch);
-        if(idSQL){
-          if (idSQL[0].length>0)
-              id=idSQL[0]['0']['id'];
+        table = 'tbl_monographies';
+        if (isbn === '-' && eisbn !== '-') {
+          sqlMatch = 'EISBN = ?';
+          valIdMatch.push(eisbn);
+        } else if (isbn !== '-' && eisbn === '-') {
+          sqlMatch = 'ISBN = ?';
+          valIdMatch.push(isbn);
+        } else if (isbn !== '-' && eisbn !== '-') {
+          sqlMatch = '(ISBN = ? AND EISBN = ?) OR (ISBN = ? AND EISBN = ?)';
+          valIdMatch.push(isbn, eisbn, eisbn, isbn);
         }
         break;
+
       case 'film':
-        table='tbl_films';
-        if(kanopyID!='-' ){
-          sqlMatch='  kanopyID =? ';
-          valIdMatch.push(kanopyID)
-        }
-
-        let idSQLFilm= await db.execute("SELECT idFilm as id,titre  FROM  " +table+"  WHERE  " +sqlMatch+"  LIMIT 0,1",valIdMatch);
-        if(idSQLFilm){
-          if (idSQLFilm[0].length>0)
-            id=idSQLFilm[0]['0']['id'];
+        table = 'tbl_films';
+        if (kanopyID !== '-') {
+          sqlMatch = 'kanopyID = ?';
+          valIdMatch.push(kanopyID);
         }
         break;
-      case 'pret':
-        table='tbl_prets';
-        if(titre!='-' ){
-          sqlMatch='  titre  like ? ';
-          valIdMatch.push(titre)
-        }
 
-        let idSQLPret= await db.execute("SELECT idPret as id,titre  FROM  " +table+"  WHERE  " +sqlMatch+"  LIMIT 0,1",valIdMatch);
-        if(idSQLPret){
-          if (idSQLPret[0].length>0)
-            id=idSQLPret[0]['0']['id'];
+      case 'pret':
+        table = 'tbl_prets';
+        if (titre !== '-') {
+          sqlMatch = 'titre LIKE ?';
+          valIdMatch.push(`%${titre}%`);
         }
         break;
     }
+    formeId = forme.charAt(0).toUpperCase() + forme.slice(1);
+    if(formeId==='Monographie'){
+      formeId='Revue';
+    }
+    // Exécution de la requête si la table et sqlMatch sont définis
+    if (table && sqlMatch) {
+      const idSQL = await db.execute(`SELECT id${formeId} as id, titre FROM ${table} WHERE ${sqlMatch} LIMIT 1`, valIdMatch);
+      if (idSQL && idSQL[0].length > 0) {
+        id = idSQL[0][0].id;
+      }
+    }
+
     return id;
   }
+
 
   static async selectIdModeAchat(titre) {
     const sql = 'SELECT id FROM lst_modes WHERE nom = ?';
@@ -477,4 +461,3 @@ module.exports = class Processus {
 
 
 };
-

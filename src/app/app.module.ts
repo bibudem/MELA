@@ -53,7 +53,6 @@ import { ListeProcessusComponent } from './components/processus/liste-processus/
 import {ListeProcessusDelailsComponent} from "./components/processus/liste-processus-details/liste-processus-details.component";
 import {MonographieListeComponent} from "./components/monographie/monographie-liste/monographie-liste.component";
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
-import {MiseAjourMonographieComponent} from "./components/processus/mise-a-jour-monografies/mise-a-jour-monografies.component";
 import {ListFondsComponent} from "./components/configuration/fonds/list-fonds/list-fonds.component";
 import {ListModesComponent} from "./components/configuration/modes/list-modes/list-modes.component";
 import {PretConsulterComponent} from "./components/monographie/pret-consulter/pret-consulter.component";
@@ -83,7 +82,6 @@ import {LogsComponent} from "./components/logs/logs.component";
     NotAutoriseComponent,
     ListeProcessusComponent,
     ListeProcessusDelailsComponent,
-    MiseAjourMonographieComponent,
     MonographieListeComponent,
     ListModesComponent,
     ListFondsComponent,

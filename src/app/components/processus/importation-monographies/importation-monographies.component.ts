@@ -1,16 +1,17 @@
-import {Component, OnInit, ViewChild} from '@angular/core';
-import {Observable} from "rxjs";
-import {MatTableDataSource} from "@angular/material/table";
-import {MatPaginator} from "@angular/material/paginator";
-import {MatSort} from "@angular/material/sort";
-import {MethodesGlobal} from "../../../lib/MethodesGlobal";
-import {Router} from "@angular/router";
-import {TranslateService} from "@ngx-translate/core";
-import {tap} from "rxjs/operators";
-import {ProcessusService} from "../../../services/processus.service";
-import {MonographieFormulaireService} from "../../../services/monographie-formulaire.service";
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { Observable } from "rxjs";
+import { MatTableDataSource } from "@angular/material/table";
+import { MatPaginator } from "@angular/material/paginator";
+import { MatSort } from "@angular/material/sort";
+import { MethodesGlobal } from "../../../lib/MethodesGlobal";
+import { Router } from "@angular/router";
+import { TranslateService } from "@ngx-translate/core";
+import { tap } from "rxjs/operators";
+import { ProcessusService } from "../../../services/processus.service";
+import { MonographieFormulaireService } from "../../../services/monographie-formulaire.service";
 import { OutilsService } from "../../../services/outils.service";
-import {LogService} from "../../../services/log.service";
+import { LogService } from "../../../services/log.service";
+import * as XLSX from 'xlsx';
 
 @Component({
   selector: 'app-importation-monographies',
@@ -19,112 +20,84 @@ import {LogService} from "../../../services/log.service";
 })
 export class MiseMonographiesComponent implements OnInit {
 
-  //Initialiser le tableau d'annee'
-  arrayAnnee:any[]=[];
-  title = 'Importation des periodiques';
+  arrayAnnee: any[] = [];
+  title = 'Importation des monographies';
 
   inUpdateMonographies$: Observable<any[]> | undefined;
-
   addLog$: Observable<any[]> | undefined;
-
   addProcessus$: Observable<any[]> | undefined;
-  //importer les fonctions global
 
-  reponseUpdate = 0
-
-  //les entêts du tableau
-  displayedColumns = ['Nr','modeAchat','titre','ISBN','EISBN','auteur','editeur','edition','fournisseur','sujet','plateforme','publicationEnLigne','nbrUsagers','nbrExemplaire','DOI','type','responsabilite','typeAcquisition','prix','periodeBudgetaire','dateAcquisition','bibliotheque','fond','PO','note'];
-
+  displayedColumns = ['Nr', 'modeAchat', 'titre', 'ISBN', 'EISBN', 'auteur', 'editeur', 'edition', 'fournisseur', 'sujet', 'plateforme', 'publicationEnLigne', 'nbrUsagers', 'nbrExemplaire', 'DOI', 'type', 'responsabilite', 'typeAcquisition', 'prix', 'periodeBudgetaire', 'dateAcquisition', 'bibliotheque', 'fond', 'PO', 'note'];
 
   // @ts-ignore
   dataSource: MatTableDataSource<any>;
-  @ViewChild(MatPaginator) paginator:  any;
-
-  @ViewChild(MatSort)  matSort : MatSort | any;
+  @ViewChild(MatPaginator) paginator: any;
+  @ViewChild(MatSort) matSort: MatSort | any;
 
   methodesGlobal: MethodesGlobal = new MethodesGlobal();
-
   records: any[] = [];
 
-  separator = ';';
-
   admin = '';
-
   note = '';
+  processus: any = {};
+  dateStart: string = '';
+  fournisseur = '';
+  titreFournisseur = '';
 
-  processus:any = {};
-
-  dateStart:string='';
-
-  fournisseur='';
-  titreFournisseur='';
-
-  @ViewChild('InCites') InCites: any;
-  csvReader: any;
-
-  listeModeAchat: any = [];
+  @ViewChild('Processus') any: any;
+  excelReader: any;
 
   constructor(private router: Router,
               private translate: TranslateService,
-              private csvService: ProcessusService,
+              private excelService: ProcessusService,
               private monographieFormulaireService: MonographieFormulaireService,
               private outilsService: OutilsService,
               private logService: LogService) { }
 
   ngOnInit(): void {
-    //ajout de niveau de securité
-    if(!this.methodesGlobal.ifAdminFunction()){
+    if (!this.methodesGlobal.ifAdminFunction()) {
       this.router.navigate(['/not-acces']);
     }
-    this.methodesGlobal.creerTbModes(this.listeModeAchat, this.outilsService);
   }
 
   uploadListener($event: any): void {
     let text = [];
     let files = $event.srcElement.files;
-    if (this.isValidCSVFile(files[0])) {
-      // Ajoute la condition pour vérifier la taille du fichier
-      if (files[0].size > 10 * 1024 * 1024) { // Limite de 10 Mo
+      if (files[0].size > 10 * 1024 * 1024) {
         alert("Le fichier CSV est trop volumineux pour être traité. La limite maximale est 10Mo");
         this.fileReset();
         return;
       }
       let input = $event.target;
       let reader = new FileReader();
-      reader.readAsText(input.files[0]);
-      reader.onload = async () => {
-        let csvData = await reader.result;
+    reader.readAsBinaryString(input.files[0]);
+    reader.onload = async () => {
+      let binaryData = reader.result;
+      let workbook = XLSX.read(binaryData, { type: 'binary' });
 
-        let csvRecordsArray = (<string>csvData).split(/\r\n|\n/);
+      // Lire la première feuille de calcul
+      let sheetName = workbook.SheetNames[0];
+      let worksheet = workbook.Sheets[sheetName];
 
-        if(csvRecordsArray[0].search(',')!=-1){
-          this.separator =','
-        }
-        //console.log(csvRecordsArray[0].search(';'));
-        let headersRow = this.getHeaderArray(csvRecordsArray, this.separator);
+      // Convertir la feuille de calcul en format JSON
+      let excelData = XLSX.utils.sheet_to_json(worksheet);
 
-        // @ts-ignore
-        this.records = await this.getDataRecordsArrayFromCSVFile(csvRecordsArray, headersRow, this.separator)
-        this.dataSource = new MatTableDataSource( this.records);
-        this.dataSource.paginator = this.paginator;
-        this.dataSource.sort = this.matSort;
-        this.methodesGlobal.afficher('contenu-resultat')
-        this.methodesGlobal.afficher('addCsv')
+      // Transformer les données Excel en enregistrements pour le tableau
+      this.records = await this.transformExcelData(excelData);
+      this.dataSource = new MatTableDataSource(this.records);
+      this.dataSource.paginator = this.paginator;
+      this.dataSource.sort = this.matSort;
+      this.methodesGlobal.afficher('contenu-resultat');
+      this.methodesGlobal.afficher('addExcel');
       };
 
       reader.onerror = function () {
-        console.log('error is occured while reading file!');
+        console.log('Erreur lors de la lecture du fichier Excel!');
       };
-    } else {
-      alert("Please import valid .csv file.");
-      this.fileReset();
-    }
   }
 
-  async getDataRecordsArrayFromCSVFile(csvRecordsArray: any, headersRow: any, separator: string) {
-    const csvArr: any[] = [];
-
-    const columnMapping: { [key: string]: number } = {};
+  async transformExcelData(excelData: any) {
+    const excelArr: any[] = [];
     const columnNames: string[] = [
       'modeAchat', 'titre', 'ISBN', 'EISBN', 'auteur', 'editeur', 'edition',
       'fournisseur', 'sujet', 'plateforme', 'publicationEnLigne', 'nbrUsagers',
@@ -132,58 +105,33 @@ export class MiseMonographiesComponent implements OnInit {
       'prix', 'periodeBudgetaire', 'dateAcquisition', 'bibliotheque', 'fond', 'PO', 'note'
     ];
 
-    // Mappe les colonnes aux indices
-    headersRow.forEach((header: string, index: number) => {
-      const normalizedHeader = header.trim();
-      if (columnNames.includes(normalizedHeader)) {
-        columnMapping[normalizedHeader] = index;
-      }
-    });
-
-    for (let i = 1; i < csvRecordsArray.length - 1; i++) {
+    for (let i = 0; i < excelData.length; i++) {
       try {
-        const currentRecord = (<string>csvRecordsArray[i]).split(separator);
-        const csvRecord: any = { nr: i };
+        const currentRecord = excelData[i];
+        const excelRecord: any = { nr: i + 1 };
 
-        // Remplit le CSV Record en utilisant la map de colonnes
+        // Remplit le Excel Record en utilisant les colonnes définies
         for (const columnName of columnNames) {
-          const columnIndex = columnMapping[columnName];
-          csvRecord[columnName] = this.methodesGlobal.returnCharIfNull(currentRecord[columnIndex]);
+          excelRecord[columnName] = this.methodesGlobal.returnCharIfNull(currentRecord[columnName]);
         }
 
-        csvArr.push(csvRecord);
+        excelArr.push(excelRecord);
       } catch (error) {
-        const ligneLog = {'type':'Mise à jour « Monographies »','ligne':`${i + 1}`,'contenu':`${csvRecordsArray[i]}`}
+        const ligneLog = { 'type': 'Mise à jour « Monographies »', 'ligne': `${i + 1}`, 'contenu': `${JSON.stringify(excelData[i])}` }
         this.postLog(ligneLog);
-        console.error(`Erreur à la ligne ${i + 1}: ${error.message}`);
-        console.error(`Contenu de la ligne: ${csvRecordsArray[i]}`);
-
       }
     }
 
-    return csvArr;
+    return excelArr;
   }
 
-
-  isValidCSVFile(file: any) {
-    return file.name.endsWith(".csv");
-  }
-
-  getHeaderArray(csvRecordsArr: any, separator:string) {
-    let headers = (<string>csvRecordsArr[0]).split(separator);
-    let headerArray = [];
-    for (let j = 0; j < headers.length; j++) {
-      headerArray.push(headers[j]);
-    }
-    return headerArray;
-  }
-
+  // Réinitialise le lecteur de fichier et les enregistrements
   fileReset() {
-    this.csvReader.nativeElement.value = "";
+    this.excelReader.nativeElement.value = "";
     this.records = [];
   }
 
-
+  // Envoie un tableau d'enregistrements au service de mise à jour
   async postArray(records: any[]) {
     if (records.length === 0) return;
 
@@ -236,51 +184,49 @@ export class MiseMonographiesComponent implements OnInit {
     }
   }
 
-  //fonction pour inserer
-  post( postLigne : any) {
-
-    this.inUpdateMonographies$ = this.csvService
-      .updateLotMonographies(postLigne)
-      //.toPromise(tap(() => (this.finImportation())));
+  // Envoie chaque ligne d'enregistrement au service de mise à jour
+  post(postLigne: any) {
+    this.inUpdateMonographies$ = this.excelService.updateLotMonographies(postLigne);
   }
 
-  //fonction pour inserer
-  postLog( postLigne : any) {
-    this.addLog$ = this.logService
-      .postLog(postLigne);
+  // Enregistre un log de l'importation en cas d'erreur ou de besoin de traçabilité
+  postLog(postLigne: any) {
+    this.addLog$ = this.logService.postLog(postLigne);
+    this.addLog$.subscribe(
+      (response) => {
+        console.log('Log enregistré avec succès', response);
+      },
+      (error) => {
+        console.error('Erreur lors de l\'enregistrement du log', error);
+      }
+    );
   }
 
-  addProcessus(dateStart:string){
-    // creer la date du début
-
-    if(sessionStorage.getItem('prenomAdmin')){
-      // @ts-ignore
-      this.admin = sessionStorage.getItem('prenomAdmin')+' '+sessionStorage.getItem('nomAdmin');
+  // Ajoute un processus de mise à jour au système pour suivi
+  addProcessus(dateStart: string) {
+    if (sessionStorage.getItem('prenomAdmin')) {
+      this.admin = sessionStorage.getItem('prenomAdmin') + ' ' + sessionStorage.getItem('nomAdmin');
     }
-    // @ts-ignore
-    if(document.getElementById('note').value!=''){
-      // @ts-ignore
-      this.note=document.getElementById('note').value.toString();
+    const noteElement = document.getElementById('note') as HTMLInputElement;
+    if (noteElement?.value !== '') {
+      this.note = noteElement.value.toString();
     }
     this.processus = {'titre':'Mise à jour « Monographies »','type':'monographie','admin':this.admin,'note':this.note,'dateStart':dateStart}
-    this.addProcessus$ = this.csvService
-      .addProcessus(this.processus)
-      .pipe(tap(() => (this.finImportation())));
+    this.addProcessus$ = this.excelService.addProcessus(this.processus).pipe(tap(() => (this.finImportation())));
   }
 
-//cacher l'animation pour la mise a jour des données
-  finImportation(){
+  // Termine l'importation et redirige vers une nouvelle page
+  finImportation() {
     this.methodesGlobal.nonAfficher('load-import');
-    document.getElementsByTagName("body")[0].style.setProperty('pointer-events','auto');
+    document.getElementsByTagName("body")[0].style.setProperty('pointer-events', 'auto');
     this.router.navigate(['/processus/add']);
-
-
   }
-  processousEnCours(){
+
+  // Affiche l'état de chargement pendant le processus
+  processousEnCours() {
     this.methodesGlobal.nonAfficher('contenu-form');
     this.methodesGlobal.nonAfficher('contenu-resultat');
     this.methodesGlobal.afficher('load-import');
-    //desactiver les actions durant le processous
-    document.getElementsByTagName("body")[0].style.setProperty('pointer-events','none');
+    document.getElementsByTagName("body")[0].style.setProperty('pointer-events', 'none');
   }
 }

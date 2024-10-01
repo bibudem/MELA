@@ -33,8 +33,6 @@ export class MiseFilmsComponent implements OnInit {
   @ViewChild(MatPaginator) paginator:  any;
   @ViewChild(MatSort)  matSort : MatSort | any;
 
-
-
   methodesGlobal: MethodesGlobal = new MethodesGlobal();
   records: any[] = [];
 
