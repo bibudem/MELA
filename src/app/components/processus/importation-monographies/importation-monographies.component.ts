@@ -110,9 +110,18 @@ export class MiseMonographiesComponent implements OnInit {
         const currentRecord = excelData[i];
         const excelRecord: any = { nr: i + 1 };
 
+        // Normaliser les clés de colonnes de l'enregistrement en supprimant les espaces
+        const cleanedRecord: any = {};
+        for (const key in currentRecord) {
+          if (currentRecord.hasOwnProperty(key)) {
+            const cleanedKey = key.trim().replace(/\s+/g, '');
+            cleanedRecord[cleanedKey] = currentRecord[key];
+          }
+        }
+
         // Remplit le Excel Record en utilisant les colonnes définies
         for (const columnName of columnNames) {
-          excelRecord[columnName] = this.methodesGlobal.returnCharIfNull(currentRecord[columnName]);
+          excelRecord[columnName] = this.methodesGlobal.returnCharIfNull(cleanedRecord[columnName]);
         }
 
         excelArr.push(excelRecord);

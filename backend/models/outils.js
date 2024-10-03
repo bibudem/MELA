@@ -6,7 +6,6 @@ module.exports = class Outils {
   constructor() {
   }
 
-
   static allFonds() {
     //afficher la requette
     /*let sql = "SELECT * FROM lst_fonds order by titre "

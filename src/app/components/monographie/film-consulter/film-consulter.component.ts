@@ -45,6 +45,7 @@ export class FilmConsulterComponent implements OnInit {
 
   expirer=false;
 
+  dateM = null;
 
   constructor(private filmService: FilmFormulaireService,
               private monographieFormulaireService: MonographieFormulaireService,
@@ -81,6 +82,7 @@ export class FilmConsulterComponent implements OnInit {
     await this.films$.subscribe(res => {
       //creation d'objet periodique
       this.film =res[0];
+      this.dateM=res[0].dateM;
       //valider si expirer
       if(this.film.finLicence){
         const dateLicence = new Date(this.film.finLicence);

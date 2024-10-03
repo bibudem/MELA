@@ -5,6 +5,14 @@ import {Observable} from "rxjs";
 
 export class MethodesGlobal  {
 
+  // Fonction utilitaire pour nettoyer une chaîne de caractères
+  cleanString(val: string): string {
+    return val
+      .replace(/[\u00A0\u2000-\u200F]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
   //convertir string to int
   private router: any;
   convertNumber(value: string) {
@@ -194,11 +202,13 @@ export class MethodesGlobal  {
   }
 
   //si vide retourne '-'
-  returnCharIfNull(val:string){
-    if(!val)
-       val='-';
-    return val.toString()
+  returnCharIfNull(val: string) {
+    if (!val) {
+      val = '-';
+    }
+    return val.toString();
   }
+
 
   //si vide retourne '-'
   viderInput(id:string){

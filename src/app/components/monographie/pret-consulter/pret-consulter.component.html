@@ -40,6 +40,10 @@
             <div *ngIf="pret.statut"><i class="material-icons">double_arrow</i>{{ 'statut' | translate}} : {{pret.statut}}</div>
             <div *ngIf="pret.note"><i class="material-icons">double_arrow</i>{{ 'note' | translate}} : {{pret.note}}</div>
           </div>
+          <!-- Affichage de la date de modification avec un style distinct si elle existe -->
+          <div *ngIf="this.dateM" class="date-modification">
+            <p>{{ 'dateDM' | translate }} : <span class="highlight">{{ this.dateM }}</span></p>
+          </div>
         </div>
       </div>
     </div>

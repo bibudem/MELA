@@ -116,6 +116,7 @@
   "configuration-modes": "Configuration de la liste des modes d'achat particuliers",
   "ligne": "Numéro de ligne",
   "contenu": "Contenu",
+  "dateDM": "Dernière modification",
 
   "message": {
     "confirmer-titre": "Confirmer votre action",

@@ -14,3 +14,11 @@
 .f-32{
   font-size: 32px;
 }
+.date-modification {
+  margin: 25px;
+}
+
+.date-modification .highlight {
+  color: #ff5722;
+  font-weight: bold;
+}

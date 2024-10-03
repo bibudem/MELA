@@ -35,6 +35,10 @@
             <div *ngIf="film.statut"><i class="material-icons">double_arrow</i>{{ 'statut' | translate}} : {{film.statut}}</div>
             <div *ngIf="film.note"><i class="material-icons">double_arrow</i>{{ 'note' | translate}} : {{film.note}}</div>
           </div>
+          <!-- Affichage de la date de modification avec un style distinct si elle existe -->
+          <div *ngIf="this.dateM" class="date-modification">
+            <p>{{ 'dateDM' | translate }} : <span class="highlight">{{ this.dateM }}</span></p>
+          </div>
         </div>
       </div>
     </div>

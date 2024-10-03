@@ -35,6 +35,8 @@ export class PretConsulterComponent implements OnInit {
   // Nom du mode
   nomMode = "";
 
+  dateM = null;
+
   constructor(private pretService: PretFormulaireService,
               private monographieFormulaireService: MonographieFormulaireService,
               private route: ActivatedRoute,
@@ -72,6 +74,7 @@ export class PretConsulterComponent implements OnInit {
     await this.prets$.subscribe(res => {
       //creation d'objet periodique
       this.pret =res[0];
+      this.dateM=res[0].dateM;
       // Chercher le nom du mode d'achat correspondant dans la liste
       for (const key in this.listeModeAchat) {
         if (this.listeModeAchat.hasOwnProperty(key)) {

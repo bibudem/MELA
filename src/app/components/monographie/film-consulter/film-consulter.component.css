@@ -14,5 +14,14 @@
   color: #d5084c!important;
 }
 
+.date-modification {
+  margin: 25px;
+}
+
+.date-modification .highlight {
+  color: #ff5722;
+  font-weight: bold;
+}
+
 
 

@@ -60,7 +60,6 @@ export class MiseFilmsComponent implements OnInit {
   // Gère le chargement et la lecture d'un fichier Excel lors de l'importation
   uploadListener($event: any): void {
     let files = $event.srcElement.files;
-    if (this.isValidExcelFile(files[0])) {
       if (files[0].size > 20 * 1024 * 1024) {
         alert("Le fichier Excel est trop volumineux pour être traité. La limite maximale est 20Mo");
         this.fileReset();
@@ -92,21 +91,12 @@ export class MiseFilmsComponent implements OnInit {
       reader.onerror = function () {
         console.log('Erreur lors de la lecture du fichier Excel!');
       };
-    } else {
-      alert("Veuillez importer un fichier Excel valide (.xlsx).");
-      this.fileReset();
-    }
   }
 
-  // Vérifie si le fichier importé est un fichier Excel valide
-  isValidExcelFile(file: any) {
-    return file.name.endsWith(".xlsx");
-  }
-
-  // Transforme les données Excel en un format adapté à l'affichage dans le tableau
   async transformExcelData(excelData: any) {
     const excelArr: any[] = [];
 
+    // Normaliser les noms de colonnes (supprime les espaces et met en minuscules)
     const columnNames: string[] = [
       'modeAchat', 'titre', 'kanopyID', 'realisateur', 'production', 'annee', 'debutLicence',
       'finLicence', 'statut', 'note'
@@ -117,14 +107,23 @@ export class MiseFilmsComponent implements OnInit {
         const currentRecord = excelData[i];
         const excelRecord: any = { nr: i + 1 };
 
+        // Normaliser les clés de colonnes de l'enregistrement en supprimant les espaces
+        const cleanedRecord: any = {};
+        for (const key in currentRecord) {
+          if (currentRecord.hasOwnProperty(key)) {
+            const cleanedKey = key.trim().replace(/\s+/g, '');
+            cleanedRecord[cleanedKey] = currentRecord[key];
+          }
+        }
+
         // Remplit le Excel Record en utilisant les colonnes définies
         for (const columnName of columnNames) {
-          excelRecord[columnName] = this.methodesGlobal.returnCharIfNull(currentRecord[columnName]);
+          excelRecord[columnName] = this.methodesGlobal.returnCharIfNull(cleanedRecord[columnName]);
         }
 
         excelArr.push(excelRecord);
       } catch (error) {
-        const ligneLog = { 'type': 'Mise à jour « Films »', 'ligne': `${i + 1}`, 'contenu': `${JSON.stringify(excelData[i])}` }
+        const ligneLog = { 'type': 'Mise à jour « Films »', 'ligne': `${i + 1}`, 'contenu': `${JSON.stringify(excelData[i])}` };
         this.postLog(ligneLog);
       }
     }

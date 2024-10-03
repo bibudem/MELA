@@ -357,7 +357,7 @@ module.exports = class Processus {
       await  db.execute('UPDATE  tbl_prets  SET ' + condSql + ' ,dateM =? WHERE idPret=? ', tabValue );
     }
     /** Ajout details processus*/
-    await this.ajoutProcessusDetails(tabValue['id'],values[0],'pret');
+    await this.ajoutProcessusDetails(tabValue['id'],values[1],'pret');
   }
 
 

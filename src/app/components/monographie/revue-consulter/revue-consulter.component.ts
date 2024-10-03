@@ -43,6 +43,9 @@ export class RevueConsulterComponent implements OnInit {
   // Nom du mode
   nomMode = "";
 
+  dateM = null;
+
+
   constructor(
     private revueService: RevueFormulaireService,
     private monographieFormulaireService: MonographieFormulaireService,
@@ -89,6 +92,7 @@ export class RevueConsulterComponent implements OnInit {
     await this.revues$.subscribe((res) => {
       // Récupérer la première revue du résultat
       this.revue = res[0];
+      this.dateM=res[0].dateM;
       // Chercher le nom du mode d'achat correspondant dans la liste
       for (const key in this.listeModeAchat) {
         if (this.listeModeAchat.hasOwnProperty(key)) {

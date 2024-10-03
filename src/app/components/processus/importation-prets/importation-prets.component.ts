@@ -45,7 +45,7 @@ export class MisePretsComponent implements OnInit {
   processus:any = {};
   dateStart:string='';
   @ViewChild('Processus') any: any;
-  csvReader: any;
+  excelReader: any;
 
   constructor(private router: Router,
               private translate: TranslateService,
@@ -59,46 +59,49 @@ export class MisePretsComponent implements OnInit {
     }
   }
 
+  // Gère le chargement et la lecture d'un fichier Excel lors de l'importation
   uploadListener($event: any): void {
     let files = $event.srcElement.files;
-    if (files[0].size > 20 * 1024 * 1024) {
-      alert("Le fichier CSV est trop volumineux pour être traité. La limite maximale est 20Mo");
-      this.fileReset();
-      return;
-    }
-    let input = $event.target;
-    let reader = new FileReader();
-    reader.readAsBinaryString(input.files[0]);
-    reader.onload = async () => {
-      let binaryData = reader.result;
-      let workbook = XLSX.read(binaryData, { type: 'binary' });
+      if (files[0].size > 20 * 1024 * 1024) {
+        alert("Le fichier Excel est trop volumineux pour être traité. La limite maximale est 20Mo");
+        this.fileReset();
+        return;
+      }
+      let input = $event.target;
+      let reader = new FileReader();
+      reader.readAsBinaryString(input.files[0]);
+      reader.onload = async () => {
+        let binaryData = reader.result;
+        let workbook = XLSX.read(binaryData, { type: 'binary' });
 
-      // Lire la première feuille de calcul
-      let sheetName = workbook.SheetNames[0];
-      let worksheet = workbook.Sheets[sheetName];
+        // Lire la première feuille de calcul
+        let sheetName = workbook.SheetNames[0];
+        let worksheet = workbook.Sheets[sheetName];
 
-      // Convertir la feuille de calcul en format JSON
-      let excelData = XLSX.utils.sheet_to_json(worksheet);
+        // Convertir la feuille de calcul en format JSON
+        let excelData = XLSX.utils.sheet_to_json(worksheet);
 
-      // Transformer les données Excel en enregistrements pour le tableau
-      this.records = await this.transformExcelData(excelData);
-      this.dataSource = new MatTableDataSource(this.records);
-      this.dataSource.paginator = this.paginator;
-      this.dataSource.sort = this.matSort;
-      this.methodesGlobal.afficher('contenu-resultat');
-      this.methodesGlobal.afficher('addExcel');
-    };
+        // Transformer les données Excel en enregistrements pour le tableau
+        console.log(excelData);
+        this.records = await this.transformExcelData(excelData);
+        this.dataSource = new MatTableDataSource(this.records);
+        this.dataSource.paginator = this.paginator;
+        this.dataSource.sort = this.matSort;
+        this.methodesGlobal.afficher('contenu-resultat');
+        this.methodesGlobal.afficher('addExcel');
+      };
 
-    reader.onerror = function () {
-      console.log('Erreur lors de la lecture du fichier Excel!');
-    };
+      reader.onerror = function () {
+        console.log('Erreur lors de la lecture du fichier Excel!');
+      };
   }
 
   async transformExcelData(excelData: any) {
     const excelArr: any[] = [];
     const columnNames: string[] = [
       'modeAchat', 'titre', 'auteur', 'editeur', 'ISBN', 'format', 'prix',
-      'nombrePretAutorises','nombrePretSimulAutorises','dateAcquisition','dateExpiration','dateEpuisement','exemplairesActifs', 'statut', 'note'
+      'nombrePretAutorises', 'nombrePretSimulAutorises', 'dateAcquisition', 'dateExpiration',
+      'dateEpuisement', 'exemplairesActifs', 'statut', 'note'
     ];
 
     for (let i = 0; i < excelData.length; i++) {
@@ -106,14 +109,23 @@ export class MisePretsComponent implements OnInit {
         const currentRecord = excelData[i];
         const excelRecord: any = { nr: i + 1 };
 
+        // Normaliser les clés de colonnes de l'enregistrement en supprimant les espaces
+        const cleanedRecord: any = {};
+        for (const key in currentRecord) {
+          if (currentRecord.hasOwnProperty(key)) {
+            const cleanedKey = key.trim().replace(/\s+/g, '');
+            cleanedRecord[cleanedKey] = currentRecord[key];
+          }
+        }
+
         // Remplit le Excel Record en utilisant les colonnes définies
         for (const columnName of columnNames) {
-          excelRecord[columnName] = this.methodesGlobal.returnCharIfNull(currentRecord[columnName]);
+          excelRecord[columnName] = this.methodesGlobal.returnCharIfNull(cleanedRecord[columnName]);
         }
 
         excelArr.push(excelRecord);
       } catch (error) {
-        const ligneLog = { 'type': 'Mise à jour « Monographies »', 'ligne': `${i + 1}`, 'contenu': `${JSON.stringify(excelData[i])}` }
+        const ligneLog = { 'type': 'Mise à jour « Prêts Numériques »', 'ligne': `${i + 1}`, 'contenu': `${JSON.stringify(excelData[i])}` };
         this.postLog(ligneLog);
       }
     }
@@ -121,8 +133,10 @@ export class MisePretsComponent implements OnInit {
     return excelArr;
   }
 
+
+  // Réinitialise le lecteur de fichier et les enregistrements
   fileReset() {
-    this.csvReader.nativeElement.value = "";
+    this.excelReader.nativeElement.value = "";
     this.records = [];
   }
 
@@ -134,25 +148,27 @@ export class MisePretsComponent implements OnInit {
     if (records.length == 0) return;
     let i =0;
     this.dateStart=this.methodesGlobal.dateCreator();
+
     let postLigne : any = {}
     for (let val of records) {
         i++;
-          postLigne.modeAchat=val.modeAchat;
-          postLigne.titre=val.titre;
-          postLigne.auteur=val.auteur;
-          postLigne.editeur=val.editeur;
-          postLigne.ISBN=val.ISBN;
-          postLigne.format=val.format;
-          postLigne.prix=val.prix;
-          postLigne.nombrePretAutorises=val.nombrePretAutorises;
-          postLigne.nombrePretSimulAutorises=val.nombrePretSimulAutorises;
-          postLigne.dateAcquisition=val.dateAcquisition;
-          postLigne.dateExpiration=val.dateExpiration;
-          postLigne.dateEpuisement=val.dateEpuisement;
-          postLigne.exemplairesActifs=val.exemplairesActifs;
-          postLigne.statut=val.statut;
-          postLigne.note=val.note;
-
+        postLigne = {
+          modeAchat: val.modeAchat,
+          titre: val.titre,
+          auteur: val.auteur,
+          editeur: val.editeur,
+          ISBN: val.ISBN,
+          format: val.format,
+          prix: val.prix,
+          nombrePretAutorises: val.nombrePretAutorises,
+          nombrePretSimulAutorises: val.nombrePretSimulAutorises,
+          dateAcquisition: val.dateAcquisition,
+          dateExpiration: val.dateExpiration,
+          dateEpuisement: val.dateEpuisement,
+          exemplairesActifs: val.exemplairesActifs,
+          statut: val.statut,
+          note: val.note
+        };
 
           this.post(postLigne);
 

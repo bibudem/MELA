@@ -56,6 +56,10 @@
             <div *ngIf="revue.PO"><i class="material-icons">double_arrow</i>{{ 'PO' | translate}} : {{revue.PO}}</div>
             <div *ngIf="revue.note"><i class="material-icons">double_arrow</i>{{ 'note' | translate}} : {{revue.note}}</div>
           </div>
+          <!-- Affichage de la date de modification avec un style distinct si elle existe -->
+          <div *ngIf="this.dateM" class="date-modification">
+            <p>{{ 'dateDM' | translate }} : <span class="highlight">{{ this.dateM }}</span></p>
+          </div>
         </div>
       </div>
     </div>
