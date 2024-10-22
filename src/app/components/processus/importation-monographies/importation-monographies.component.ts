@@ -41,8 +41,6 @@ export class MiseMonographiesComponent implements OnInit {
   note = '';
   processus: any = {};
   dateStart: string = '';
-  fournisseur = '';
-  titreFournisseur = '';
 
   @ViewChild('Processus') any: any;
   excelReader: any;
@@ -114,14 +112,31 @@ export class MiseMonographiesComponent implements OnInit {
         const cleanedRecord: any = {};
         for (const key in currentRecord) {
           if (currentRecord.hasOwnProperty(key)) {
-            const cleanedKey = key.trim().replace(/\s+/g, '');
+            const cleanedKey = key.trim().replace(/\s+/g, '').toString();
             cleanedRecord[cleanedKey] = currentRecord[key];
           }
         }
 
         // Remplit le Excel Record en utilisant les colonnes définies
         for (const columnName of columnNames) {
-          excelRecord[columnName] = this.methodesGlobal.returnCharIfNull(cleanedRecord[columnName]);
+          // Si la colonne est 'dateAcquisition', on vérifie et convertit en date si nécessaire
+          switch (columnName) {
+            case 'dateAcquisition':
+            case 'publicationEnLigne':
+              // Conversion de la date si nécessaire
+              excelRecord[columnName] = this.methodesGlobal.convertExcelDate(cleanedRecord[columnName]);
+              break;
+            case 'prix':
+              // Conversion du point en virgule pour les valeurs numériques
+              excelRecord[columnName] = this.methodesGlobal.convertPrixFormat(cleanedRecord[columnName]);
+              break;
+
+            default:
+              // Gère les autres colonnes
+              excelRecord[columnName] = this.methodesGlobal.returnCharIfNull(cleanedRecord[columnName]);
+              break;
+          }
+
         }
 
         excelArr.push(excelRecord);
@@ -133,6 +148,8 @@ export class MiseMonographiesComponent implements OnInit {
 
     return excelArr;
   }
+
+
 
   // Réinitialise le lecteur de fichier et les enregistrements
   fileReset() {

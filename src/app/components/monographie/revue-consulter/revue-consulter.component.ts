@@ -8,6 +8,7 @@ import { TranslateService } from "@ngx-translate/core";
 import { Location } from "@angular/common";
 import { RevueFormulaireService } from "../../../services/revue-formulaire.service";
 import { OutilsService } from "../../../services/outils.service";
+import { ChangeDetectorRef } from '@angular/core';
 
 @Component({
   selector: "app-revue-consulter",
@@ -53,7 +54,8 @@ export class RevueConsulterComponent implements OnInit {
     private router: Router,
     private translate: TranslateService,
     private outilsService: OutilsService,
-    private _location: Location
+    private _location: Location,
+    private changeDetectorRef: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -80,7 +82,6 @@ export class RevueConsulterComponent implements OnInit {
     this._location.back();
   }
 
-  // Remplir la fiche de la revue
   async remplireFiche(id: number) {
     // Créer la liste des modes d'achat
     await this.methodesGlobal.creerTbModes(this.listeModeAchat, this.outilsService);
@@ -88,21 +89,26 @@ export class RevueConsulterComponent implements OnInit {
     // Consulter la revue par son identifiant
     this.revues$ = this.consulter(id);
 
-    // Attendre la réponse de la requête
-    await this.revues$.subscribe((res) => {
-      // Récupérer la première revue du résultat
+    // Attendre la réponse de la requête et récupérer la première revue
+    const res = await this.revues$.toPromise();
+    if (res) {
       this.revue = res[0];
-      this.dateM=res[0].dateM;
-      // Chercher le nom du mode d'achat correspondant dans la liste
-      for (const key in this.listeModeAchat) {
-        if (this.listeModeAchat.hasOwnProperty(key)) {
-          const rep = this.listeModeAchat[key];
-          if (this.revue.modeAchat == rep.id) {
-            this.nomMode = rep.nom;
-          }
+      this.dateM = res[0].dateM;
+    }
+    
+    // Chercher le nom du mode d'achat correspondant dans la liste
+    for (const key in this.listeModeAchat) {
+      if (this.listeModeAchat.hasOwnProperty(key)) {
+        const rep = this.listeModeAchat[key];
+        if (this.revue.modeAchat == rep.id) {
+          this.nomMode = rep.nom;
+          break; // Arrêter la boucle une fois que le mode d'achat est trouvé
         }
       }
-    });
+    }
+
+    // Forcer la mise à jour du component si nécessaire
+    this.changeDetectorRef.detectChanges();
   }
 
   // Retourner à la liste des monographies

@@ -1,4 +1,4 @@
-import {Component,  OnInit, ViewChild} from "@angular/core";
+import {ChangeDetectorRef, Component, OnInit, ViewChild} from "@angular/core";
 import {Router} from "@angular/router";
 import { Observable } from "rxjs";
 import { Pret } from "src/app/models/Pret";
@@ -43,7 +43,8 @@ export class PretConsulterComponent implements OnInit {
               private router: Router,
               private translate: TranslateService,
               private outilsService: OutilsService,
-              private _location: Location) {}
+              private _location: Location,
+              private changeDetectorRef: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     //ajout de niveau de securité
@@ -64,29 +65,36 @@ export class PretConsulterComponent implements OnInit {
   backClicked() {
     this._location.back();
   }
-  //remplire la fiche de periodique
-  async remplireFiche(id:number){
+
+  async remplireFiche(id: number) {
     // Créer la liste des modes d'achat
     await this.methodesGlobal.creerTbModes(this.listeModeAchat, this.outilsService);
-    //action update
+
+    // Consulter la revue par son identifiant
     this.prets$ = this.consulter(id);
-    // @ts-ignore
-    await this.prets$.subscribe(res => {
-      //creation d'objet periodique
-      this.pret =res[0];
-      this.dateM=res[0].dateM;
-      // Chercher le nom du mode d'achat correspondant dans la liste
-      for (const key in this.listeModeAchat) {
-        if (this.listeModeAchat.hasOwnProperty(key)) {
-          const rep = this.listeModeAchat[key];
-          if (this.pret.modeAchat == rep.id) {
-            this.nomMode = rep.nom;
-          }
+
+    // Attendre la réponse de la requête et récupérer la première revue
+    const res = await this.prets$.toPromise();
+    if (res) {
+      this.pret = res[0];
+      this.dateM = res[0].dateM;
+    }
+
+    // Chercher le nom du mode d'achat correspondant dans la liste
+    for (const key in this.listeModeAchat) {
+      if (this.listeModeAchat.hasOwnProperty(key)) {
+        const rep = this.listeModeAchat[key];
+        if (this.pret.modeAchat == rep.id) {
+          this.nomMode = rep.nom;
+          break; // Arrêter la boucle une fois que le mode d'achat est trouvé
         }
       }
-    });
+    }
 
+    // Forcer la mise à jour du component si nécessaire
+    this.changeDetectorRef.detectChanges();
   }
+
   //retour sur la liste des periodiques
   goBack(): void {
       this.router.navigate(['/monographies/liste']);

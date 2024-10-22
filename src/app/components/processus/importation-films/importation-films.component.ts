@@ -118,7 +118,19 @@ export class MiseFilmsComponent implements OnInit {
 
         // Remplit le Excel Record en utilisant les colonnes définies
         for (const columnName of columnNames) {
-          excelRecord[columnName] = this.methodesGlobal.returnCharIfNull(cleanedRecord[columnName]);
+          // Si la colonne est 'dateAcquisition', on vérifie et convertit en date si nécessaire
+          switch (columnName) {
+            case 'debutLicence':
+            case 'finLicence':
+              // Conversion de la date si nécessaire
+              excelRecord[columnName] = this.methodesGlobal.convertExcelDate(cleanedRecord[columnName]);
+              break;
+
+            default:
+              // Gère les autres colonnes
+              excelRecord[columnName] = this.methodesGlobal.returnCharIfNull(cleanedRecord[columnName]);
+              break;
+          }
         }
 
         excelArr.push(excelRecord);

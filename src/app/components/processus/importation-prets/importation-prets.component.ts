@@ -120,7 +120,24 @@ export class MisePretsComponent implements OnInit {
 
         // Remplit le Excel Record en utilisant les colonnes définies
         for (const columnName of columnNames) {
-          excelRecord[columnName] = this.methodesGlobal.returnCharIfNull(cleanedRecord[columnName]);
+          // Si la colonne est 'dateAcquisition', on vérifie et convertit en date si nécessaire
+          switch (columnName) {
+            case 'dateAcquisition':
+            case 'dateExpiration':
+            case 'dateEpuisement':
+              // Conversion de la date si nécessaire
+              excelRecord[columnName] = this.methodesGlobal.convertExcelDate(cleanedRecord[columnName]);
+              break;
+            case 'prix':
+              // Conversion du point en virgule pour les valeurs numériques
+              excelRecord[columnName] = this.methodesGlobal.convertPrixFormat(cleanedRecord[columnName]);
+              break;
+
+            default:
+              // Gère les autres colonnes
+              excelRecord[columnName] = this.methodesGlobal.returnCharIfNull(cleanedRecord[columnName]);
+              break;
+          }
         }
 
         excelArr.push(excelRecord);

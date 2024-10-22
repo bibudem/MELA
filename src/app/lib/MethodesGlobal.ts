@@ -13,6 +13,27 @@ export class MethodesGlobal  {
       .trim();
   }
 
+
+  // Fonction pour convertir les nombres de dates Excel en format de date
+  convertExcelDate(excelSerialDate: number): string {
+    const startDate = new Date(1900, 0, 1); // Le système Excel commence à cette date (1er janvier 1900)
+    const date = new Date(startDate.getTime() + (excelSerialDate - 1) * 24 * 60 * 60 * 1000);
+    return date.toISOString().split('T')[0]; // Renvoie la date au format 'YYYY-MM-DD'
+  }
+
+  convertPrixFormat(prix: string | number): string {
+    if (typeof prix === 'number') {
+      // Si le prix est un nombre, on le convertit en chaîne et remplace le point par une virgule
+      return prix.toString().replace('.', ',');
+    }
+    if (typeof prix === 'string') {
+      // Si le prix est déjà une chaîne, on remplace directement le point par une virgule
+      return prix.replace('.', ',');
+    }
+    return prix; // Si ce n'est ni un nombre ni une chaîne, on retourne la valeur telle qu'elle est
+  }
+
+
   //convertir string to int
   private router: any;
   convertNumber(value: string) {

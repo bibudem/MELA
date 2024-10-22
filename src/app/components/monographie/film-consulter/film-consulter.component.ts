@@ -2,17 +2,16 @@ import {Component,  OnInit, ViewChild} from "@angular/core";
 import {Router} from "@angular/router";
 import { Observable } from "rxjs";
 import { Film } from "src/app/models/Film";
-import { tap } from "rxjs/operators";
 import {MonographieFormulaireService} from "../../../services/monographie-formulaire.service";
 import { ActivatedRoute } from "@angular/router";
 //directives pour le consulter
-import { NgForm} from '@angular/forms';
 import {MethodesGlobal} from "../../../lib/MethodesGlobal";
 import {ListeChoixOptions} from "../../../lib/ListeChoixOptions";
 import {TranslateService} from "@ngx-translate/core";
 import {Location} from '@angular/common';
 import {FilmFormulaireService} from "../../../services/film-formulaire.service";
 import { OutilsService } from "../../../services/outils.service";
+import { ChangeDetectorRef } from '@angular/core';
 
 @Component({
   selector: "app-film-consulter",
@@ -53,7 +52,8 @@ export class FilmConsulterComponent implements OnInit {
               private router: Router,
               private translate: TranslateService,
               private _location: Location,
-              private outilsService: OutilsService) {}
+              private outilsService: OutilsService,
+              private changeDetectorRef: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     //ajout de niveau de securité
@@ -97,9 +97,13 @@ export class FilmConsulterComponent implements OnInit {
           const rep = this.listeModeAchat[key];
           if (this.film.modeAchat == rep.id) {
             this.nomMode = rep.nom;
+            break; // Arrêter la boucle une fois que le mode d'achat est trouvé
           }
         }
       }
+
+      // Forcer la mise à jour du component si nécessaire
+      this.changeDetectorRef.detectChanges();
     });
   }
 
