@@ -73,8 +73,14 @@
 
               <!-- plateforme Column -->
               <ng-container matColumnDef="titre">
-                <th *matHeaderCellDef mat-sort-header class="mat-w-25"> {{ 'processus.titre' | translate}} </th>
-                <td  *matCellDef="let row" class="mat-w-25" > {{row.titre}} </td>
+                <th *matHeaderCellDef mat-sort-header class="mat-w-20"> {{ 'processus.titre' | translate}} </th>
+                <td  *matCellDef="let row" class="mat-w-20" > {{row.titre}} </td>
+              </ng-container>
+
+              <!-- plateforme Column -->
+              <ng-container matColumnDef="name">
+                <th *matHeaderCellDef mat-sort-header class="mat-w-25"> {{ 'processus.name' | translate}} </th>
+                <td  *matCellDef="let row" class="mat-w-25" > {{row.name}} </td>
               </ng-container>
 
               <!-- EISSN Column -->
@@ -87,26 +93,26 @@
 
               <!-- Title Column -->
               <ng-container matColumnDef="h_debut">
-                <th *matHeaderCellDef mat-sort-header  class="mat-w-15"> {{ 'processus.h_debut' | translate}} </th>
-                <td  *matCellDef="let row" class="mat-w-15"> {{row.h_debut}} </td>
+                <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'processus.h_debut' | translate}} </th>
+                <td  *matCellDef="let row" class="mat-w-10"> {{row.h_debut}} </td>
               </ng-container>
 
               <!-- rapport Column -->
               <ng-container matColumnDef="h_fin">
-                <th *matHeaderCellDef mat-sort-header  class="mat-w-15"> {{ 'processus.h_fin' | translate}} </th>
-                <td  *matCellDef="let row" class="mat-w-15"> {{row.h_fin}} </td>
+                <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'processus.h_fin' | translate}} </th>
+                <td  *matCellDef="let row" class="mat-w-10"> {{row.h_fin}} </td>
               </ng-container>
 
               <!-- statut Column -->
               <ng-container matColumnDef="statut">
-                <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'statut' | translate}} </th>
-                <td  *matCellDef="let row" class="mat-w-10"> {{row.statut}} </td>
+                <th *matHeaderCellDef mat-sort-header  class="mat-w-5"> {{ 'statut' | translate}} </th>
+                <td  *matCellDef="let row" class="mat-w-5"> {{row.statut}} </td>
               </ng-container>
 
               <!-- statut Column -->
               <ng-container matColumnDef="note">
-                <th *matHeaderCellDef mat-sort-header  class="mat-w-10 align-items-center"> {{ 'note' | translate}} </th>
-                <td  *matCellDef="let row" class="mat-w-10 align-items-center">
+                <th *matHeaderCellDef mat-sort-header  class="mat-w-5 align-items-center"> {{ 'note' | translate}} </th>
+                <td  *matCellDef="let row" class="mat-w-5 align-items-center">
                   <button *ngIf="row.note"  type="button" class="btn btn-warning  btn-icon btn-sm" title="{{'note'| translate}}" data-toggle="modal" data-target="#modal-note" (click)="addContenuNote(row.note)">
                   <i class="icon-info"></i>
                   </button>

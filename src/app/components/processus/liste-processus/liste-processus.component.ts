@@ -21,7 +21,7 @@ export class ListeProcessusComponent implements OnInit {
   codes:any=[]
 
   //les entêts du tableau
-  displayedColumns = ['id_processus','titre','admin','h_debut','h_fin','statut','note','details'];
+  displayedColumns = ['id_processus','titre','name','admin','h_debut','h_fin','statut','note','details'];
   listeProcessus: any = [];
   // @ts-ignore
   dataSource: MatTableDataSource<any>;
@@ -75,6 +75,7 @@ export class ListeProcessusComponent implements OnInit {
             this.listeProcessus[i]={
               "id_processus":res[i].id_processus,
               "titre":res[i].titre,
+              "name":res[i].name,
               "admin":res[i].admin,
               "h_debut":res[i].h_debut,
               "h_fin":res[i].h_fin,

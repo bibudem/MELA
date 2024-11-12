@@ -13,6 +13,7 @@
           <span  class="ml-auto ">
             <button type="button" class="btn btn-secondary btn-sm mb-1" routerLink="/processus">
                 <i class="icon-action-undo btn-icon-prepend"></i> {{ 'btn-return' | translate}} </button>
+            <button class="btn btn-info btn-sm ml-1 mb-1" (click)="exportToExcel();"><i class="fa fa-file-excel-o"></i> {{'btn-export'| translate }}</button>
               </span>
         </div>
       </div>
@@ -32,7 +33,7 @@
                 <td *matCellDef="let row" class="mat-w-5 pl-2" > {{row.numero}} </td>
               </ng-container>
               <!-- plateforme Column -->
-              <ng-container matColumnDef="idRevue">
+              <ng-container matColumnDef="id">
                 <th *matHeaderCellDef mat-sort-header class="mat-w-10"> ID  </th>
                 <td  *matCellDef="let row" class="mat-w-10" >
                   <span class="text-danger" *ngIf="row.id==-1">!!!</span>
@@ -47,7 +48,6 @@
                   <span  *ngIf="row.id!=-1">{{row.titre}}</span>
                 </td>
               </ng-container>
-
 
               <!-- rapport Column -->
               <ng-container matColumnDef="dateA">

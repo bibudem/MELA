@@ -42,6 +42,8 @@ export class MiseFilmsComponent implements OnInit {
   dateStart: string = '';
   @ViewChild('Processus') any: any;
   excelReader: any;
+  fileName: string = '';
+  rejectedRecords: any[] = [];
 
   constructor(
     private router: Router,
@@ -68,6 +70,8 @@ export class MiseFilmsComponent implements OnInit {
       let input = $event.target;
       let reader = new FileReader();
       reader.readAsBinaryString(input.files[0]);
+      // Conserver le nom du fichier
+      this.fileName = files[0].name;
       reader.onload = async () => {
         let binaryData = reader.result;
         let workbook = XLSX.read(binaryData, { type: 'binary' });
@@ -135,9 +139,18 @@ export class MiseFilmsComponent implements OnInit {
 
         excelArr.push(excelRecord);
       } catch (error) {
-        const ligneLog = { 'type': 'Mise à jour « Films »', 'ligne': `${i + 1}`, 'contenu': `${JSON.stringify(excelData[i])}` };
-        this.postLog(ligneLog);
+        const ligneLog = {
+          'type': 'Mise à jour « Films »',
+          'ligne': `${i + 1}`,
+          'contenu': `${JSON.stringify(excelData[i])}`
+        };
+
+        this.rejectedRecords.push(ligneLog); // Ajouter l'enregistrement rejeté au tableau
       }
+    }
+    // Poster tous les logs en une fois après traitement
+    if (this.rejectedRecords.length > 0) {
+      this.rejectedRecords.forEach(record => this.postLog(record));
     }
 
     return excelArr;
@@ -155,29 +168,48 @@ export class MiseFilmsComponent implements OnInit {
     if (records.length == 0) return;
     let i = 0;
     this.dateStart = this.methodesGlobal.dateCreator();
-    let postLigne: any = {}
-    for (let val of records) {
-      i++;
-      postLigne = {
-        modeAchat: val.modeAchat,
-        titre: val.titre,
-        kanopyID: val.kanopyID,
-        realisateur: val.realisateur,
-        production: val.production,
-        annee: val.annee,
-        debutLicence: val.debutLicence,
-        finLicence: val.finLicence,
-        statut: val.statut,
-        note: val.note,
-      };
-      this.post(postLigne);
+    let processedRecords = 0;
+    const totalRecords = records.length;
+    for (let i = 0; i < totalRecords; i++) {
+      try {
+        const val = records[i];
+        const postLigne = {
+          modeAchat: val.modeAchat,
+          titre: val.titre,
+          kanopyID: val.kanopyID,
+          realisateur: val.realisateur,
+          production: val.production,
+          annee: val.annee,
+          debutLicence: val.debutLicence,
+          finLicence: val.finLicence,
+          statut: val.statut,
+          note: val.note,
+        };
 
-      await this.methodesGlobal.delay(100);
+        await this.post(postLigne);
+        processedRecords++;
 
-      if (i == records.length) {
+      } catch (error) {
+        const ligneLog = {
+          'type': 'Erreur d\'envoi',
+          'ligne': `${i + 1}`,
+          'contenu': `${JSON.stringify(records[i])}`,
+          'erreur': `${error.message}`
+        };
+        this.rejectedRecords.push(ligneLog);
+      }
+
+      if (i < totalRecords - 1) {
+        await this.methodesGlobal.delay(100);
+      } else {
         await this.methodesGlobal.delay(1000);
         this.addProcessus(this.dateStart);
       }
+    }
+
+    //console.log(`Total de lignes traitées : ${processedRecords} / ${totalRecords}`);
+    if (this.rejectedRecords.length > 0) {
+      console.error('Lignes rejetées :', this.rejectedRecords);
     }
   }
 
@@ -208,7 +240,7 @@ export class MiseFilmsComponent implements OnInit {
     if (noteElement?.value !== '') {
       this.note = noteElement.value.toString();
     }
-    this.processus = { 'titre': 'Mise à jour « Films »', 'type': 'film', 'admin': this.admin, 'note': this.note, 'dateStart': dateStart }
+    this.processus = { 'titre': 'Mise à jour « Films »', 'type': 'film', 'admin': this.admin, 'note': this.note, 'dateStart': dateStart,'fileName': this.fileName}
     this.addProcessus$ = this.excelService.addProcessus(this.processus).pipe(tap(() => (this.finImportation())));
   }
 

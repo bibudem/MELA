@@ -41,9 +41,11 @@ export class MiseMonographiesComponent implements OnInit {
   note = '';
   processus: any = {};
   dateStart: string = '';
+  rejectedRecords: any[] = [];
 
   @ViewChild('Processus') any: any;
   excelReader: any;
+  fileName: string = '';
 
   constructor(private router: Router,
               private translate: TranslateService,
@@ -69,6 +71,8 @@ export class MiseMonographiesComponent implements OnInit {
       let input = $event.target;
       let reader = new FileReader();
     reader.readAsBinaryString(input.files[0]);
+    // Conserver le nom du fichier
+    this.fileName = files[0].name;
     reader.onload = async () => {
       let binaryData = reader.result;
       let workbook = XLSX.read(binaryData, { type: 'binary' });
@@ -141,9 +145,18 @@ export class MiseMonographiesComponent implements OnInit {
 
         excelArr.push(excelRecord);
       } catch (error) {
-        const ligneLog = { 'type': 'Mise à jour « Monographies »', 'ligne': `${i + 1}`, 'contenu': `${JSON.stringify(excelData[i])}` }
-        this.postLog(ligneLog);
+        const ligneLog = {
+          'type': 'Mise à jour « Monographies »',
+          'ligne': `${i + 1}`,
+          'contenu': `${JSON.stringify(excelData[i])}`
+        };
+
+        this.rejectedRecords.push(ligneLog);
       }
+    }
+    // Poster tous les logs en une fois après traitement
+    if (this.rejectedRecords.length > 0) {
+      this.rejectedRecords.forEach(record => this.postLog(record));
     }
 
     return excelArr;
@@ -164,49 +177,64 @@ export class MiseMonographiesComponent implements OnInit {
     this.processousEnCours();
     this.dateStart = this.methodesGlobal.dateCreator();
 
-    const delayBetweenPosts = 100; // Délai entre chaque poste en millisecondes
-    const delayAfterLastPost = 1000; // Délai après le dernier poste en millisecondes
+    let processedRecords = 0;
+    const totalRecords = records.length;
 
-    for (let i = 0; i < records.length; i++) {
-      const val = records[i];
-      const postLigne: any = {
-        idRevue: val.idRevue,
-        modeAchat: val.modeAchat,
-        titre: val.titre,
-        ISBN: val.ISBN,
-        EISBN: val.EISBN,
-        auteur: val.auteur,
-        editeur: val.editeur,
-        edition: val.edition,
-        fournisseur: val.fournisseur,
-        sujet: val.sujet,
-        plateforme: val.plateforme,
-        publicationEnLigne: val.publicationEnLigne,
-        nbrExemplaire: val.nbrExemplaire,
-        nbrUsagers: val.nbrUsagers,
-        DOI: val.DOI,
-        type: val.type,
-        responsabilite: val.responsabilite,
-        typeAcquisition: val.typeAcquisition,
-        prix: val.prix,
-        periodeBudgetaire: val.periodeBudgetaire,
-        dateAcquisition: val.dateAcquisition,
-        bibliotheque: val.bibliotheque,
-        fond: val.fond,
-        PO: val.PO,
-        note: val.note,
-      };
+    for (let i = 0; i < totalRecords; i++) {
+      try {
+          const val = records[i];
+          const postLigne: any = {
+            idRevue: val.idRevue,
+            modeAchat: val.modeAchat,
+            titre: val.titre,
+            ISBN: val.ISBN,
+            EISBN: val.EISBN,
+            auteur: val.auteur,
+            editeur: val.editeur,
+            edition: val.edition,
+            fournisseur: val.fournisseur,
+            sujet: val.sujet,
+            plateforme: val.plateforme,
+            publicationEnLigne: val.publicationEnLigne,
+            nbrExemplaire: val.nbrExemplaire,
+            nbrUsagers: val.nbrUsagers,
+            DOI: val.DOI,
+            type: val.type,
+            responsabilite: val.responsabilite,
+            typeAcquisition: val.typeAcquisition,
+            prix: val.prix,
+            periodeBudgetaire: val.periodeBudgetaire,
+            dateAcquisition: val.dateAcquisition,
+            bibliotheque: val.bibliotheque,
+            fond: val.fond,
+            PO: val.PO,
+            note: val.note,
+          };
 
-      await this.post(postLigne);
+          await this.post(postLigne);
+          processedRecords++;
 
-      if (i < records.length - 1) {
-        // Attendre le délai entre les posts, sauf pour le dernier
-        await this.methodesGlobal.delay(delayBetweenPosts);
+      } catch (error) {
+        const ligneLog = {
+          'type': 'Erreur d\'envoi',
+          'ligne': `${i + 1}`,
+          'contenu': `${JSON.stringify(records[i])}`,
+          'erreur': `${error.message}`
+        };
+        this.rejectedRecords.push(ligneLog);
+      }
+
+      if (i < totalRecords - 1) {
+        await this.methodesGlobal.delay(100);
       } else {
-        // Attendre le délai après le dernier post
-        await this.methodesGlobal.delay(delayAfterLastPost);
+        await this.methodesGlobal.delay(1000);
         this.addProcessus(this.dateStart);
       }
+    }
+
+    console.log(`Total de lignes traitées : ${processedRecords} / ${totalRecords}`);
+    if (this.rejectedRecords.length > 0) {
+      console.error('Lignes rejetées :', this.rejectedRecords);
     }
   }
 
@@ -237,7 +265,7 @@ export class MiseMonographiesComponent implements OnInit {
     if (noteElement?.value !== '') {
       this.note = noteElement.value.toString();
     }
-    this.processus = {'titre':'Mise à jour « Monographies »','type':'monographie','admin':this.admin,'note':this.note,'dateStart':dateStart}
+    this.processus = {'titre':'Mise à jour « Monographies »','type':'monographie','admin':this.admin,'note':this.note,'dateStart':dateStart,'fileName': this.fileName}
     this.addProcessus$ = this.excelService.addProcessus(this.processus).pipe(tap(() => (this.finImportation())));
   }
 

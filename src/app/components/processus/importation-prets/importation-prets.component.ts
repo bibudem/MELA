@@ -46,6 +46,8 @@ export class MisePretsComponent implements OnInit {
   dateStart:string='';
   @ViewChild('Processus') any: any;
   excelReader: any;
+  fileName: string = '';
+  rejectedRecords: any[] = [];
 
   constructor(private router: Router,
               private translate: TranslateService,
@@ -70,6 +72,8 @@ export class MisePretsComponent implements OnInit {
       let input = $event.target;
       let reader = new FileReader();
       reader.readAsBinaryString(input.files[0]);
+      // Conserver le nom du fichier
+      this.fileName = files[0].name;
       reader.onload = async () => {
         let binaryData = reader.result;
         let workbook = XLSX.read(binaryData, { type: 'binary' });
@@ -82,7 +86,7 @@ export class MisePretsComponent implements OnInit {
         let excelData = XLSX.utils.sheet_to_json(worksheet);
 
         // Transformer les données Excel en enregistrements pour le tableau
-        console.log(excelData);
+
         this.records = await this.transformExcelData(excelData);
         this.dataSource = new MatTableDataSource(this.records);
         this.dataSource.paginator = this.paginator;
@@ -142,9 +146,18 @@ export class MisePretsComponent implements OnInit {
 
         excelArr.push(excelRecord);
       } catch (error) {
-        const ligneLog = { 'type': 'Mise à jour « Prêts Numériques »', 'ligne': `${i + 1}`, 'contenu': `${JSON.stringify(excelData[i])}` };
-        this.postLog(ligneLog);
+        const ligneLog = {
+          'type': 'Mise à jour « Prêts Numériques »',
+          'ligne': `${i + 1}`,
+          'contenu': `${JSON.stringify(excelData[i])}`
+        };
+
+        this.rejectedRecords.push(ligneLog); // Ajouter l'enregistrement rejeté au tableau
       }
+    }
+    // Poster tous les logs en une fois après traitement
+    if (this.rejectedRecords.length > 0) {
+      this.rejectedRecords.forEach(record => this.postLog(record));
     }
 
     return excelArr;
@@ -166,10 +179,13 @@ export class MisePretsComponent implements OnInit {
     let i =0;
     this.dateStart=this.methodesGlobal.dateCreator();
 
-    let postLigne : any = {}
-    for (let val of records) {
-        i++;
-        postLigne = {
+    let processedRecords = 0;
+    const totalRecords = records.length;
+
+    for (let i = 0; i < totalRecords; i++) {
+      try {
+      const val = records[i];
+        const postLigne = {
           modeAchat: val.modeAchat,
           titre: val.titre,
           auteur: val.auteur,
@@ -187,15 +203,30 @@ export class MisePretsComponent implements OnInit {
           note: val.note
         };
 
-          this.post(postLigne);
+        await this.post(postLigne);
+        processedRecords++;
 
-          await this.methodesGlobal.delay(100);
+      } catch (error) {
+        const ligneLog = {
+          'type': 'Erreur d\'envoi',
+          'ligne': `${i + 1}`,
+          'contenu': `${JSON.stringify(records[i])}`,
+          'erreur': `${error.message}`
+        };
+        this.rejectedRecords.push(ligneLog);
+      }
 
-          if(i==records.length){
-            await this.methodesGlobal.delay(1000);
-            //console.log('fin processus');
-            this.addProcessus(this.dateStart);
-          }
+      if (i < totalRecords - 1) {
+        await this.methodesGlobal.delay(100);
+      } else {
+        await this.methodesGlobal.delay(1000);
+        this.addProcessus(this.dateStart);
+      }
+    }
+
+    //console.log(`Total de lignes traitées : ${processedRecords} / ${totalRecords}`);
+    if (this.rejectedRecords.length > 0) {
+      console.error('Lignes rejetées :', this.rejectedRecords);
     }
   }
 
@@ -224,7 +255,7 @@ export class MisePretsComponent implements OnInit {
       // @ts-ignore
       this.note=document.getElementById('note').value.toString();
     }
-    this.processus = {'titre':'Mise à jour « Prêts Numériques »','type':'pret','admin':this.admin,'note':this.note,'dateStart':dateStart}
+    this.processus = {'titre':'Mise à jour « Prêts Numériques »','type':'pret','admin':this.admin,'note':this.note,'dateStart':dateStart,'fileName': this.fileName}
     this.addProcessus$ = this.excelService
       .addProcessus(this.processus)
       .pipe(tap(() => (this.finImportation())));

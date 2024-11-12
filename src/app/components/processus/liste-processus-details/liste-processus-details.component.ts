@@ -22,7 +22,7 @@ export class ListeProcessusDelailsComponent implements OnInit {
   codes:any=[]
 
   //les entêts du tableau
-  displayedColumns = ['numero','idRevue','titre','dateA','fiche','supprimer'];
+  displayedColumns = ['numero','id','titre','dateA','fiche','supprimer'];
   listeProcessus: any = [];
   // @ts-ignore
   dataSource: MatTableDataSource<any>;
@@ -112,6 +112,25 @@ export class ListeProcessusDelailsComponent implements OnInit {
     this.processus$ = this.processusService
       .deleteDetails(idP)
       .pipe(tap(() => (this.getAllProcessusDelails(this.idProcessus))));
+  }
+
+  //exporter les données en format xlsx
+  async exportToExcel() {
+    try {
+      const dateNow = new Date().getUTCDate();
+      const element = document.getElementById('tableau-processus');
+
+      if (element) {
+        const ws: XLSX.WorkSheet = XLSX.utils.table_to_sheet(element);
+        const wb: XLSX.WorkBook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'details-processus-' + dateNow);
+        XLSX.writeFile(wb, this.fileName);
+      } else {
+        console.error('Element with id "tableau-processus" not found.');
+      }
+    } catch (err) {
+      console.error(`Error exporting to Excel: ${err.message || err}`);
+    }
   }
 
 }

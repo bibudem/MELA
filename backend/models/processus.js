@@ -376,7 +376,7 @@ module.exports = class Processus {
     let date = dt.format('d/m/Y H:M:S');
     let statut = 'Terminé';
     values.push(date);
-    return db.execute('INSERT INTO lst_processus SET titre =?,type =?,statut =?,admin =?,note =?,h_debut =?,h_fin =? ', [values[0],values[1],statut,values[2],values[3],values[4],date] );
+    return db.execute('INSERT INTO lst_processus SET titre =?,type =?,statut =?,admin =?,note =?,h_debut =?, name =?,h_fin =? ', [values[0],values[1],statut,values[2],values[3],values[4],values[5],date] );
   }
 
   static async ajoutProcessusDetails(id,titre,forme) {
