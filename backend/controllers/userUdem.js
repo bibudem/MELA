@@ -1,23 +1,18 @@
 const UserAuth = require("../auth/callback");
-const Lib  = require("../util/lib");
+const auth = require("../auth/auth");
 
-
+// Handler to fetch user information
 exports.getUserUdem = async (req, res, next) => {
-
   try {
-    //console.log('User connect');
-    //console.log(Lib.userConnect(req));
-
-    //retourner vers la connexion si on n'an une bonne session pour cet user
-    if(Lib.userConnect(req).length==0){
-      res.redirect('/api/logout');
+    const token = req.session ? req.session.token : null;
+    const user = auth.passport.session.userConnect[token];
+    if (!user) {
+      return res.redirect('/api/logout'); // Renvoie et arrête l'exécution si l'utilisateur n'est pas connecté
     }
 
-    const [ficheUser] = await UserAuth.returnUserUdem(Lib.sessionToken(req));
+    const [ficheUser] = await UserAuth.returnUserUdem(user);
 
-
-
-    if(ficheUser=='not-user'){
+    if(ficheUser.groupe=='not-user'){
       res.redirect('/api/logout');
     }
 
@@ -30,3 +25,4 @@ exports.getUserUdem = async (req, res, next) => {
     next(err);
   }
 }
+

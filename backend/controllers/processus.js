@@ -1,9 +1,7 @@
 const Processus = require('../models/processus');
-const Lib = require("../util/lib");
 
 exports.getAllProcessus = async (req, res, next) => {
   try {
-
     const [allProcessus] = await Processus.fetchAll();
     res.status(200).json(allProcessus);
 
@@ -16,9 +14,7 @@ exports.getAllProcessus = async (req, res, next) => {
 };
 exports.getAllDetailsProcessus = async (req, res, next) => {
   try {
-
     const [allProcessusDetails] = await Processus.getAllDetailsProcessus(req.params.id);
-
     res.status(200).json(allProcessusDetails);
 
   } catch (err) {
@@ -30,7 +26,6 @@ exports.getAllDetailsProcessus = async (req, res, next) => {
 };
 exports.getLastIdProcessus = async (req, res, next) => {
   try {
-
     const [lastIdProcessus] = await Processus.getLastIdProcessus();
     res.status(200).json(lastIdProcessus);
   } catch (err) {
@@ -45,9 +40,6 @@ exports.getLastIdProcessus = async (req, res, next) => {
 
 exports.postLotMonographies= async (req, res, next) => {
   try {
-    if(Lib.userConnect(req).length==0){
-      res.redirect('/login');
-    }
     let values=Object.values(req.body);
     //console.log(values);
     const postResponse = await Processus.postMonographies(values);
@@ -62,9 +54,6 @@ exports.postLotMonographies= async (req, res, next) => {
 
 exports.postLotFilms= async (req, res, next) => {
   try {
-    if(Lib.userConnect(req).length==0){
-      res.redirect('/login');
-    }
     let values=Object.values(req.body);
     const postResponse = await Processus.postFilms(values);
     res.status(201).json(postResponse);
@@ -78,9 +67,6 @@ exports.postLotFilms= async (req, res, next) => {
 
 exports.postLotPrets= async (req, res, next) => {
   try {
-    if(Lib.userConnect(req).length==0){
-      res.redirect('/login');
-    }
     let values=Object.values(req.body);
     const postResponse = await Processus.postPrets(values);
     res.status(201).json(postResponse);
@@ -93,11 +79,7 @@ exports.postLotPrets= async (req, res, next) => {
 };
 exports.ajoutProcessus=  async (req, res, next) => {
   try {
-    if(Lib.userConnect(req).length==0){
-      res.redirect('/login');
-    }
     let values=Object.values(req.body);
-
     const addProcessus = await Processus.ajoutProcessus(values);
     res.status(201).json(addProcessus);
   } catch (err) {
@@ -110,9 +92,6 @@ exports.ajoutProcessus=  async (req, res, next) => {
 
 exports.deleteProcessus = async (req, res, next) => {
   try {
-    if(Lib.userConnect(req).length==0){
-      res.redirect('/login');
-    }
     const deleteResponse = await Processus.delete(req.params.id);
     res.status(200).json(deleteResponse);
   } catch (err) {

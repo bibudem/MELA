@@ -68,7 +68,7 @@ export class PretConsulterComponent implements OnInit {
 
   async remplireFiche(id: number) {
     // Créer la liste des modes d'achat
-    await this.methodesGlobal.creerTbModes(this.listeModeAchat, this.outilsService);
+    await this.methodesGlobal.creerModesConsulter(this.listeModeAchat, this.outilsService);
 
     // Consulter la revue par son identifiant
     this.prets$ = this.consulter(id);
@@ -80,15 +80,12 @@ export class PretConsulterComponent implements OnInit {
       this.dateM = res[0].dateM;
     }
 
-    // Chercher le nom du mode d'achat correspondant dans la liste
-    for (const key in this.listeModeAchat) {
-      if (this.listeModeAchat.hasOwnProperty(key)) {
-        const rep = this.listeModeAchat[key];
-        if (this.pret.modeAchat == rep.id) {
-          this.nomMode = rep.nom;
-          break; // Arrêter la boucle une fois que le mode d'achat est trouvé
-        }
-      }
+    // Vérifier que le modeAchat existe dans la liste
+    const mode = this.listeModeAchat[this.pret.modeAchat];
+    if (mode) {
+      this.nomMode = mode.nom; // Récupérer le nom du mode de paiement
+    } else {
+      console.error('Mode Achat non trouvé pour l\'id:', this.pret.modeAchat);
     }
 
     // Forcer la mise à jour du component si nécessaire

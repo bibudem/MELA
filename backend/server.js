@@ -20,19 +20,11 @@ const homeRoutes= require('./routes/home');
 
 const processusRoutes= require('./routes/processus');
 
-const parseurl = require('parseurl')
-
 const config = require('./config/config');
 
 const app = express();
 
 const ports = process.env.PORT || config.serverPort;
-
-const bs = require('browser-storage')
-
-const Lib  = require("./util/lib")
-
-const request = require("request")
 
 const auth = require("./auth/auth")
 
@@ -41,6 +33,8 @@ const userUdemRoutes = require('./routes/userUdem');
 //******proxy configuration global************//
 
 const proxy = require("node-global-proxy").default;
+
+const MemoryStore = require('memorystore')(session);
 
 proxy.setConfig(config.proxy);
 
@@ -58,50 +52,41 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use( session( { secret: 'mela*2023*!!',
-      cookie: { maxAge: 3600000 },
-      rolling: true,
-      resave: true,
-      saveUninitialized: false
-    }
-  )
-);
+app.use(session({
+  store: new MemoryStore({ checkPeriod: 3600000 }),
+  secret: 'MF5L-SuBW-X4Pb3-IwD0-WZ8FV-YT9KD-Y]<Z',
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    maxAge: 3600000, // Durée du cookie de session (par exemple 1 heure)
+  }
+}));
 
 app.use(bodyParser.urlencoded({ extended : true }));
 app.use(auth.passport.initialize());
 app.use(auth.passport.session());
 
-
-app.use(function (req, res, next) {
-  if (!req.session.views) {
-    req.session.views = {}
-  }
-  // get the url pathname
-  const pathname = parseurl(req).pathname
-
-  // count the views
-  req.session.views[pathname] = (req.session.views[pathname] || 0) + 1
-
-  next()
-})
 // Definir proxy url dans la creation du serveur
 //app.set('trust proxy', '10.139.33.12');
 
-app.get('/logout', function(req, res) {
-  req.logOut()  // <-- not req.logout();
-  if(Lib.userConnect(req)){
-    Lib.userConnect(req)==[]
-  }
-  req.session.destroy(function() {
-    res.clearCookie('connect.sid');
-    res.redirect('/not-user')
+app.get('/logout', (req, res) => {
+  req.logout((err) => {
+    if (err) {
+      console.error('Erreur lors de la déconnexion :', err);
+      return res.status(500).send({ message: 'Erreur lors de la déconnexion' });
+    }
+
+    // Détruire la session et envoyer une réponse
+    req.session.destroy((err) => {
+      if (err) {
+        return res.status(500).send({ message: 'Erreur lors de la destruction de la session' });
+      }
+      res.clearCookie('connect.sid');
+      //res.send({ message: 'User logout' });
+      res.redirect('/not-user');
+    });
   });
-});
-//redirection pour se connecter
-app.get('/', function(req, res) {
-  if(!Lib.userConnect(req)|| Lib.userConnect(req).length==0){
-    res.redirect('/not-user')
-  }
 });
 
 

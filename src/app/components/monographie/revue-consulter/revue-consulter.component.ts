@@ -83,33 +83,29 @@ export class RevueConsulterComponent implements OnInit {
   }
 
   async remplireFiche(id: number) {
-    // Créer la liste des modes d'achat
-    await this.methodesGlobal.creerTbModes(this.listeModeAchat, this.outilsService);
+    // Attendre que creerTbModes se termine avant de continuer
+    await this.methodesGlobal.creerModesConsulter(this.listeModeAchat, this.outilsService);
 
-    // Consulter la revue par son identifiant
-    this.revues$ = this.consulter(id);
+    // Une fois que creerTbModes est complété, appeler consulter pour remplir la fiche
+    const res = await this.consulter(id)?.toPromise();
 
-    // Attendre la réponse de la requête et récupérer la première revue
-    const res = await this.revues$.toPromise();
-    if (res) {
+    if (res && res.length > 0) {
       this.revue = res[0];
       this.dateM = res[0].dateM;
-    }
-    
-    // Chercher le nom du mode d'achat correspondant dans la liste
-    for (const key in this.listeModeAchat) {
-      if (this.listeModeAchat.hasOwnProperty(key)) {
-        const rep = this.listeModeAchat[key];
-        if (this.revue.modeAchat == rep.id) {
-          this.nomMode = rep.nom;
-          break; // Arrêter la boucle une fois que le mode d'achat est trouvé
-        }
-      }
-    }
 
-    // Forcer la mise à jour du component si nécessaire
-    this.changeDetectorRef.detectChanges();
+      // Vérifier que le modeAchat existe dans la liste
+      const mode = this.listeModeAchat[this.revue.modeAchat];
+      if (mode) {
+        this.nomMode = mode.nom; // Récupérer le nom du mode de paiement
+      } else {
+        console.error('Mode Achat non trouvé pour l\'id:', this.revue.modeAchat);
+      }
+
+      // Si nécessaire, forcer la détection des changements
+      this.changeDetectorRef.detectChanges();
+    }
   }
+
 
   // Retourner à la liste des monographies
   goBack(): void {

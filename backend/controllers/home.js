@@ -1,10 +1,7 @@
 const Logs = require('../models/home');
-const auth = require("../auth/auth");
-const Lib = require("../util/lib");
 
 exports.getCount = async (req, res, next) => {
   try {
-
     const [allChifres] = await Logs.fetchCountBoard();
     res.status(200).json(allChifres);
 
@@ -18,7 +15,6 @@ exports.getCount = async (req, res, next) => {
 
 exports.getGraphiqueDonnees = async (req, res, next) => {
   try {
-
     const [objGraphique] = await Logs.getGraphiqueDonnees();
     res.status(200).json(['ok'])
 

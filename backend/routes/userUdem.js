@@ -2,62 +2,46 @@ const express = require("express");
 const userUdem = require("../controllers/userUdem");
 const auth = require("../auth/auth");
 const router = express.Router();
-const Lib  = require("../util/lib");
-
-
-const options={
-  url: "https://mela.bib.umontreal.ca/api/user-udem",
-  method: "GET"
-}
 
 router.get('', userUdem.getUserUdem);
 
 //1.login
-
-router.use('/login',
-  (req, res, next) => {
-    //Logout
-    req.logout();
-    auth.passport.authenticate('provider',{ failureRedirect: '/api/logout' })(req, res, next);
+router.use('/login', (req, res, next) => {
+  req.logout((err) => {
+    if (err) {
+      return res.status(500).send({ message: 'Erreur lors de la déconnexion' });
+    }
+    // Redirige vers le processus d'authentification
+    auth.passport.authenticate('provider', { failureRedirect: '/api/logout' })(req, res, next);
   });
+});
 
-//2.reponse
-router.get('/callback.js',
-  (req, res, next) => {
-    //Logout
-    req.logout()
-    auth.passport.authenticate('provider', { failureRedirect: '/api/logout' },
-      (err, user) => {
-        if(err){
-          //console.log('2. passport reponse error: '+err);
-          res.redirect('/api/logout');
-        }
-        if(!user){
-          //console.log('2. not user: ');
-          res.redirect('/api/logout');
-        }
-        req.logIn(user, function(err) {
+// 2. Callback après l'authentification - Reconnecter l'utilisateur
+router.get('/callback.js', (req, res, next) => {
+  auth.passport.authenticate('provider', { failureRedirect: '/api/logout' }, (err, user) => {
+    if (err) {
+      console.log('Erreur lors de l\'authentification : ' + err);
+      return res.redirect('/api/logout');
+    }
+    if (!user) {
+      console.log('Aucun utilisateur trouvé après l\'authentification');
+      return res.redirect('/api/logout');
+    }
 
-          //console.log(Lib.sessionToken(req))
+    req.logIn(user, (err) => {
+      if (err) {
+        return next(err);
+      }
 
-          if (err) { return next(err); }
-          auth.passport.session.userConnect=[]
-          auth.passport.session.userConnect[Lib.sessionToken(req)]=JSON.stringify(user)
-
-          return res.redirect('/');
-          //return res.status(200).json(user);
-        });
-
-
-        //res.status(200).json(auth.passport.session.userConnect);
-        //res.redirect('/accueil');
-
-      })
-    (req, res, next);
-
-  }
-);
-
+      // Sauvegarder l'utilisateur dans la session (ou autre méthode de gestion de session)
+      const token = req.session ? req.session.token : null;
+      auth.passport.session.userConnect = user || {};
+      auth.passport.session.userConnect[token] = JSON.stringify(user);
+      // Rediriger vers la page d'accueil après la connexion
+      return res.redirect('/accueil');
+    });
+  })(req, res, next);
+});
 
 
 module.exports = router;

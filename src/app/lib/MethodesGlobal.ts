@@ -297,4 +297,29 @@ export class MethodesGlobal  {
     }
   }
 
+  // Chercher la liste des fournisseurs
+  async creerModesConsulter(liste: any, service: any) {
+    try {
+      // Créer la liste des modes
+      const modes$ = await service.allMode().toPromise();
+
+      // Remplir la liste avec les données obtenues
+      modes$.forEach((mode: any) => {
+        liste[mode.id] = {
+          id: mode.id,
+          nom: mode.nom,
+          programmes: mode.programmes,
+          dateA: mode.dateA,
+          dateM: mode.dateM
+        };
+      });
+
+      // Log pour vérifier que la liste est bien remplie
+      console.log('Liste des modes de paiement:', liste);
+
+    } catch (err) {
+      console.error(`Erreur lors de la création des modes : ${err.message}`);
+    }
+  }
+
 }

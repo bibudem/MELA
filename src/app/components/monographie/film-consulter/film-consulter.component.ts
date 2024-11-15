@@ -77,7 +77,7 @@ export class FilmConsulterComponent implements OnInit {
 
     this.films$ = this.consulter(id);
     // Créer la liste des modes d'achat
-    await this.methodesGlobal.creerTbModes(this.listeModeAchat, this.outilsService);
+    await this.methodesGlobal.creerModesConsulter(this.listeModeAchat, this.outilsService);
 
     await this.films$.subscribe(res => {
       //creation d'objet periodique
@@ -91,15 +91,12 @@ export class FilmConsulterComponent implements OnInit {
           this.expirer=true;
         }
       }
-      // Chercher le nom du mode d'achat correspondant dans la liste
-      for (const key in this.listeModeAchat) {
-        if (this.listeModeAchat.hasOwnProperty(key)) {
-          const rep = this.listeModeAchat[key];
-          if (this.film.modeAchat == rep.id) {
-            this.nomMode = rep.nom;
-            break; // Arrêter la boucle une fois que le mode d'achat est trouvé
-          }
-        }
+      // Vérifier que le modeAchat existe dans la liste
+      const mode = this.listeModeAchat[this.film.modeAchat];
+      if (mode) {
+        this.nomMode = mode.nom; // Récupérer le nom du mode de paiement
+      } else {
+        console.error('Mode Achat non trouvé pour l\'id:', this.film.modeAchat);
       }
 
       // Forcer la mise à jour du component si nécessaire
