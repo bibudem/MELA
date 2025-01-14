@@ -39,10 +39,11 @@ export class ListeChoixOptions  {
     { id: 11, name: "Médecine vétérinaire" },
     { id: 12, name: "Prêt entre bibliothèques" },
     { id: 13, name: "Santé" },
-    { id: 14, name: "Sciences" },
-    { id: 15, name: "Traitement et métadonnées" },
-    { id: 16, name: "Thérèse-Gouin-Décarie" },
-    { id: 17, name: "WWW Fonds communs" }
+    { id: 14, name: "Hubert-Reeves" },
+    { id: 15, name: "Sciences" },
+    { id: 16, name: "Traitement et métadonnées" },
+    { id: 17, name: "Thérèse-Gouin-Décarie" },
+    { id: 18, name: "WWW Fonds communs" }
   ];
 
   //options Statut

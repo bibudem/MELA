@@ -87,7 +87,7 @@ export class AuthService {
   async logout() {
 
     this.isLoggedIn = false;
-    sessionStorage.clear()
+    sessionStorage.clear();
     sessionStorage.setItem('isLoggedIn', 'true')
     caches.keys().then((keyList) =>  Promise.all(keyList.map((key) => caches.delete(key))))
 

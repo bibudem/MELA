@@ -2,23 +2,25 @@ const express = require('express');
 
 const processusController = require('../controllers/processus');
 
+const authMiddleware = require('../auth/authMiddleware');
+
 const router = express.Router();
 
-router.get('/all', processusController.getAllProcessus);
+router.get('/all', authMiddleware, processusController.getAllProcessus);
 
-router.get('/liste-details/:id', processusController.getAllDetailsProcessus);
+router.get('/liste-details/:id', authMiddleware, processusController.getAllDetailsProcessus);
 
-router.get('/last-processus', processusController.getLastIdProcessus);
+router.get('/last-processus', authMiddleware, processusController.getLastIdProcessus);
 
-router.put('/lot-monographies', processusController.postLotMonographies);
+router.put('/lot-monographies', authMiddleware, processusController.postLotMonographies);
 
-router.put('/lot-films', processusController.postLotFilms);
+router.put('/lot-films', authMiddleware, processusController.postLotFilms);
 
-router.put('/lot-prets', processusController.postLotPrets);
+router.put('/lot-prets', authMiddleware, processusController.postLotPrets);
 
-router.put('/add', processusController.ajoutProcessus);
+router.put('/add', authMiddleware, processusController.ajoutProcessus);
 
-router.delete('/delete/:id', processusController.deleteProcessus);
+router.delete('/delete/:id', authMiddleware, processusController.deleteProcessus);
 
 
 module.exports = router;

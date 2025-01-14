@@ -379,19 +379,47 @@ module.exports = class Processus {
     return db.execute('INSERT INTO lst_processus SET titre =?,type =?,statut =?,admin =?,note =?,h_debut =?, name =?,h_fin =? ', [values[0],values[1],statut,values[2],values[3],values[4],values[5],date] );
   }
 
-  static async ajoutProcessusDetails(id,titre,forme) {
-    let dt = datetime.create();
-    let values=[];
-    values.push((id));
-    values.push((titre));
-    values.push((forme));
-    let date = dt.format('y-m-d H:M:S');
-    let lastId= await db.execute('SELECT MAX(id_processus) as id_processus FROM lst_processus');
-    let idPr=lastId[0]['0']['id_processus']+1;
-    values.push(idPr);
-    values.push(date);
-    return db.execute('INSERT INTO lst_processus_details SET id =?,titre =?, forme =?,id_processus=?,dateA =?', values );
+  static async ajoutProcessusDetails(id, titre, forme) {
+    try {
+      let dt = datetime.create();
+      let values = [];
+      let date = dt.format('y-m-d H:M:S');
+
+      // Ajout des valeurs de base
+      values.push(id);
+      values.push(titre);
+      values.push(forme);
+
+      // Récupération de l'ID maximum
+      const [lastIdRows] = await db.execute('SELECT MAX(id_processus) as id_processus FROM lst_processus');
+      if (!lastIdRows || lastIdRows.length === 0) {
+        throw new Error("Impossible de récupérer l'ID maximum des processus.");
+      }
+
+      let idPr = lastIdRows[0].id_processus + 1;
+
+      // Ajout des valeurs restantes
+      values.push(idPr);
+      values.push(date);
+
+      // Insertion des détails du processus
+      const result = await db.execute(
+        'INSERT INTO lst_processus_details SET id =?, titre =?, forme =?, id_processus =?, dateA =?',
+        values
+      );
+
+      // Vérification du résultat
+      if (result.affectedRows > 0) {
+        return { success: true, message: 'Détails du processus ajoutés avec succès', data: result };
+      } else {
+        throw new Error("Aucune ligne insérée dans la base de données pour les détails du processus.");
+      }
+    } catch (error) {
+      // Gestion des erreurs
+      return { success: false, message: 'Erreur lors de l\'ajout des détails du processus', error: error.message };
+    }
   }
+
 
   static async matchIdRevue(isbn, eisbn, kanopyID, titre, forme) {
     let valIdMatch = [];

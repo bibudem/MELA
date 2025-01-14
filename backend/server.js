@@ -54,12 +54,12 @@ app.use((req, res, next) => {
 
 app.use(session({
   store: new MemoryStore({ checkPeriod: 3600000 }),
-  secret: 'MF5L-SuBW-X4Pb3-IwD0-WZ8FV-YT9KD-Y]<Z',
+  secret: 'FXPM111-Y98QW7-36TMZAS-MN7TS-JKXD*-HFDIUH69/',
   resave: false,
   saveUninitialized: false,
   cookie: {
     httpOnly: true,
-    maxAge: 3600000, // Durée du cookie de session (par exemple 1 heure)
+    maxAge: 3600000,
   }
 }));
 
@@ -68,7 +68,7 @@ app.use(auth.passport.initialize());
 app.use(auth.passport.session());
 
 // Definir proxy url dans la creation du serveur
-//app.set('trust proxy', '10.139.33.12');
+app.set('trust proxy', '10.139.33.12');
 
 app.get('/logout', (req, res) => {
   req.logout((err) => {
@@ -77,13 +77,11 @@ app.get('/logout', (req, res) => {
       return res.status(500).send({ message: 'Erreur lors de la déconnexion' });
     }
 
-    // Détruire la session et envoyer une réponse
     req.session.destroy((err) => {
       if (err) {
         return res.status(500).send({ message: 'Erreur lors de la destruction de la session' });
       }
       res.clearCookie('connect.sid');
-      //res.send({ message: 'User logout' });
       res.redirect('/not-user');
     });
   });
@@ -123,8 +121,16 @@ app.use('/user-udem', userUdemRoutes);
 
 //passport user
 app.get('/connect-user', function (req, res, next) {
-  res.status(200).json(auth.passport.session.userConnect);
-})
+  const token = req.session.token;
+  res.status(200).json(req.session.passport.user[token]);
+});
+
+app.get('/session-info', (req, res) => {
+  console.log('Session Info:', req.session);  // Affiche l'objet complet de la session
+  res.json({ session: req.session });
+});
+
+
 
 app.listen(ports, () => console.log(`listening on port ${ports}`));
 

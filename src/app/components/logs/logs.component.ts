@@ -21,7 +21,7 @@ export class LogsComponent implements OnInit {
   codes:any=[]
 
   //les entêts du tableau
-  displayedColumns = ['numero','type','ligne','contenu','dateA','supprimer'];
+  displayedColumns = ['numero','type','ligne','titre','ISBN','EISBN','contenu','dateA','supprimer'];
   listeLogs: any = [];
   // @ts-ignore
   dataSource: MatTableDataSource<listePlateformes>;
@@ -74,6 +74,9 @@ export class LogsComponent implements OnInit {
           idLog: log.idLog,
           type: log.type,
           ligne: log.ligne,
+          titre: log.titre,
+          ISBN: log.ISBN,
+          EISBN: log.EISBN,
           contenu: log.contenu,
           dateA: log.dateA
         }));

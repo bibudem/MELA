@@ -21,7 +21,7 @@ function AzureOAuthStrategy() {
 
 
     function (accessToken, refreshtoken, params, profile, done) {
-
+      //console.log(params);
       let user = jwt.decode(params.id_token, "name", true);
 
       //console.log(params)

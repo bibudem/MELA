@@ -63,13 +63,13 @@ export class MiseMonographiesComponent implements OnInit {
   uploadListener($event: any): void {
     let text = [];
     let files = $event.srcElement.files;
-      if (files[0].size > 10 * 1024 * 1024) {
-        alert("Le fichier CSV est trop volumineux pour être traité. La limite maximale est 10Mo");
-        this.fileReset();
-        return;
-      }
-      let input = $event.target;
-      let reader = new FileReader();
+    if (files[0].size > 10 * 1024 * 1024) {
+      alert("Le fichier CSV est trop volumineux pour être traité. La limite maximale est 10Mo");
+      this.fileReset();
+      return;
+    }
+    let input = $event.target;
+    let reader = new FileReader();
     reader.readAsBinaryString(input.files[0]);
     // Conserver le nom du fichier
     this.fileName = files[0].name;
@@ -91,11 +91,11 @@ export class MiseMonographiesComponent implements OnInit {
       this.dataSource.sort = this.matSort;
       this.methodesGlobal.afficher('contenu-resultat');
       this.methodesGlobal.afficher('addExcel');
-      };
+    };
 
-      reader.onerror = function () {
-        console.log('Erreur lors de la lecture du fichier Excel!');
-      };
+    reader.onerror = function () {
+      console.log('Erreur lors de la lecture du fichier Excel!');
+    };
   }
 
   async transformExcelData(excelData: any) {
@@ -147,16 +147,15 @@ export class MiseMonographiesComponent implements OnInit {
       } catch (error) {
         const ligneLog = {
           'type': 'Mise à jour « Monographies »',
-          'ligne': `${i + 1}`,
-          'contenu': `${JSON.stringify(excelData[i])}`
+          'ligne': i+1,
+          'titre': excelData[i]?.titre || '',
+          'ISBN': excelData[i]?.ISBN || '',
+          'EISBN': excelData[i]?.EISBN || '',
+          'contenu': error.message || 'Erreur inconnue'
         };
 
         this.rejectedRecords.push(ligneLog);
       }
-    }
-    // Poster tous les logs en une fois après traitement
-    if (this.rejectedRecords.length > 0) {
-      this.rejectedRecords.forEach(record => this.postLog(record));
     }
 
     return excelArr;
@@ -182,45 +181,48 @@ export class MiseMonographiesComponent implements OnInit {
 
     for (let i = 0; i < totalRecords; i++) {
       try {
-          const val = records[i];
-          const postLigne: any = {
-            idRevue: val.idRevue,
-            modeAchat: val.modeAchat,
-            titre: val.titre,
-            ISBN: val.ISBN,
-            EISBN: val.EISBN,
-            auteur: val.auteur,
-            editeur: val.editeur,
-            edition: val.edition,
-            fournisseur: val.fournisseur,
-            sujet: val.sujet,
-            plateforme: val.plateforme,
-            publicationEnLigne: val.publicationEnLigne,
-            nbrExemplaire: val.nbrExemplaire,
-            nbrUsagers: val.nbrUsagers,
-            DOI: val.DOI,
-            type: val.type,
-            responsabilite: val.responsabilite,
-            typeAcquisition: val.typeAcquisition,
-            prix: val.prix,
-            periodeBudgetaire: val.periodeBudgetaire,
-            dateAcquisition: val.dateAcquisition,
-            bibliotheque: val.bibliotheque,
-            fond: val.fond,
-            PO: val.PO,
-            note: val.note,
-          };
+        const val = records[i];
+        const postLigne: any = {
+          idRevue: val.idRevue,
+          modeAchat: val.modeAchat,
+          titre: val.titre,
+          ISBN: val.ISBN,
+          EISBN: val.EISBN,
+          auteur: val.auteur,
+          editeur: val.editeur,
+          edition: val.edition,
+          fournisseur: val.fournisseur,
+          sujet: val.sujet,
+          plateforme: val.plateforme,
+          publicationEnLigne: val.publicationEnLigne,
+          nbrExemplaire: val.nbrExemplaire,
+          nbrUsagers: val.nbrUsagers,
+          DOI: val.DOI,
+          type: val.type,
+          responsabilite: val.responsabilite,
+          typeAcquisition: val.typeAcquisition,
+          prix: val.prix,
+          periodeBudgetaire: val.periodeBudgetaire,
+          dateAcquisition: val.dateAcquisition,
+          bibliotheque: val.bibliotheque,
+          fond: val.fond,
+          PO: val.PO,
+          note: val.note,
+        };
 
-          await this.post(postLigne);
-          processedRecords++;
+        await this.post(postLigne);
+        processedRecords++;
 
       } catch (error) {
         const ligneLog = {
-          'type': 'Erreur d\'envoi',
-          'ligne': `${i + 1}`,
-          'contenu': `${JSON.stringify(records[i])}`,
-          'erreur': `${error.message}`
+          'type': 'Mise à jour « Monographies »',
+          'ligne': i+1,
+          'titre': records[i]?.titre || '',
+          'ISBN': records[i]?.ISBN || '',
+          'EISBN': records[i]?.EISBN || '',
+          'contenu': error.message || 'Erreur inconnue'
         };
+
         this.rejectedRecords.push(ligneLog);
       }
 
@@ -232,14 +234,18 @@ export class MiseMonographiesComponent implements OnInit {
       }
     }
 
-    console.log(`Total de lignes traitées : ${processedRecords} / ${totalRecords}`);
+    //console.log(`Total de lignes traitées : ${processedRecords} / ${totalRecords}`);
     if (this.rejectedRecords.length > 0) {
       console.error('Lignes rejetées :', this.rejectedRecords);
+      // Poster tous les logs en une fois après traitement
+      for( let i=0; i< this.rejectedRecords.length;i++){
+        this.postLog(this.rejectedRecords[i]);
+      }
     }
   }
 
   // Envoie chaque ligne d'enregistrement au service de mise à jour
-  post(postLigne: any) {
+  async post(postLigne: any) {
     this.inUpdateMonographies$ = this.excelService.updateLotMonographies(postLigne);
   }
 

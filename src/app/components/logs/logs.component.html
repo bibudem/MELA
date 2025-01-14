@@ -36,8 +36,8 @@
 
               <!-- plateforme Column -->
               <ng-container matColumnDef="type">
-                <th *matHeaderCellDef mat-sort-header class="font-weight-bold w-20"> {{ 'type' | translate}} </th>
-                <td  *matCellDef="let row" class="w-20" > {{row.type}} </td>
+                <th *matHeaderCellDef mat-sort-header class="font-weight-bold w-10"> {{ 'type' | translate}} </th>
+                <td  *matCellDef="let row" class="w-10" > {{row.type}} </td>
               </ng-container>
 
 
@@ -47,9 +47,27 @@
                 <td  *matCellDef="let row" class="w-10 pr-1 text-center"> {{row.ligne}} </td>
               </ng-container>
               <!-- message Column -->
+              <ng-container matColumnDef="titre">
+                <th *matHeaderCellDef mat-sort-header  class="font-weight-bold w-10 pr-1"> {{ 'titre' | translate}} </th>
+                <td  *matCellDef="let row" class="w-10 pr-1"> {{row.titre}} </td>
+              </ng-container>
+
+              <!-- message Column -->
+              <ng-container matColumnDef="ISBN">
+                <th *matHeaderCellDef mat-sort-header  class="font-weight-bold w-10 pr-1"> {{ 'ISBN' | translate}} </th>
+                <td  *matCellDef="let row" class="w-10 pr-1"> {{row.ISBN}} </td>
+              </ng-container>
+
+              <!-- message Column -->
+              <ng-container matColumnDef="EISBN">
+                <th *matHeaderCellDef mat-sort-header  class="font-weight-bold w-10 pr-1"> {{ 'EISBN' | translate}} </th>
+                <td  *matCellDef="let row" class="w-10 pr-1"> {{row.EISBN}} </td>
+              </ng-container>
+
+              <!-- message Column -->
               <ng-container matColumnDef="contenu">
-                <th *matHeaderCellDef mat-sort-header  class="font-weight-bold w-40 pr-1"> {{ 'contenu' | translate}} </th>
-                <td  *matCellDef="let row" class="w-40 pr-1"> {{row.contenu}} </td>
+                <th *matHeaderCellDef mat-sort-header  class="font-weight-bold w-20 pr-1"> {{ 'contenu' | translate}} </th>
+                <td  *matCellDef="let row" class="w-20 pr-1"> {{row.contenu}} </td>
               </ng-container>
 
               <!-- Derniere modification -->

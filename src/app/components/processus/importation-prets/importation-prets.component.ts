@@ -147,17 +147,16 @@ export class MisePretsComponent implements OnInit {
         excelArr.push(excelRecord);
       } catch (error) {
         const ligneLog = {
-          'type': 'Mise à jour « Prêts Numériques »',
-          'ligne': `${i + 1}`,
-          'contenu': `${JSON.stringify(excelData[i])}`
+          'type': 'Mise à jour « Prêt Numérique »',
+          'ligne': i+1,
+          'titre': excelData[i]?.titre || '',
+          'ISBN': excelData[i]?.ISBN || '',
+          'EISBN': excelData[i]?.EISBN || '',
+          'contenu': error.message || 'Erreur inconnue'
         };
 
-        this.rejectedRecords.push(ligneLog); // Ajouter l'enregistrement rejeté au tableau
+        this.rejectedRecords.push(ligneLog);
       }
-    }
-    // Poster tous les logs en une fois après traitement
-    if (this.rejectedRecords.length > 0) {
-      this.rejectedRecords.forEach(record => this.postLog(record));
     }
 
     return excelArr;
@@ -208,11 +207,14 @@ export class MisePretsComponent implements OnInit {
 
       } catch (error) {
         const ligneLog = {
-          'type': 'Erreur d\'envoi',
+          'type': 'Mise à jour « Prêt Numérique »',
           'ligne': `${i + 1}`,
-          'contenu': `${JSON.stringify(records[i])}`,
-          'erreur': `${error.message}`
+          'titre': records[i]?.titre || '',
+          'ISBN': records[i]?.ISBN || '',
+          'EISBN': records[i]?.EISBN || '',
+          'contenu': error.message || 'Erreur inconnue'
         };
+
         this.rejectedRecords.push(ligneLog);
       }
 
@@ -224,9 +226,13 @@ export class MisePretsComponent implements OnInit {
       }
     }
 
-    //console.log(`Total de lignes traitées : ${processedRecords} / ${totalRecords}`);
+    console.log(`Total de lignes traitées : ${processedRecords} / ${totalRecords}`);
     if (this.rejectedRecords.length > 0) {
-      console.error('Lignes rejetées :', this.rejectedRecords);
+      //console.error('Lignes rejetées :', this.rejectedRecords);
+      // Poster tous les logs en une fois après traitement
+      for( let i=0; i< this.rejectedRecords.length;i++){
+        this.postLog(this.rejectedRecords[i]);
+      }
     }
   }
 
@@ -237,10 +243,17 @@ export class MisePretsComponent implements OnInit {
       //.toPromise(tap(() => (this.finImportation())));
   }
 
-  //fonction pour inserer
-  postLog( postLigne : any) {
-    this.addLog$ = this.logService
-      .postLog(postLigne);
+  // Enregistre un log de l'importation en cas d'erreur ou de besoin de traçabilité
+  postLog(postLigne: any) {
+    this.addLog$ = this.logService.postLog(postLigne);
+    this.addLog$.subscribe(
+      (response) => {
+        console.log('Log enregistré avec succès', response);
+      },
+      (error) => {
+        console.error('Erreur lors de l\'enregistrement du log', error);
+      }
+    );
   }
 
   addProcessus(dateStart:string){

@@ -99,15 +99,7 @@
                   <div class="form-group">
                     <label >{{ 'publicationEnLigne' | translate}} </label>
                     <div class="input-group">
-                      <input class="form-control ngbfield"  [placeholder]="placeholderPubLigne"
-                             id="publicationEnLigne"
-                             name="publicationEnLigne" [readonly]="true"  [(ngModel)]="revue.publicationEnLigne"
-                             ngbDatepicker  #d2="ngbDatepicker" required>
-                      <div class="input-group-append">
-                        <button
-                          class="btn btn-dark" (click)="d2.toggle()"
-                          type="button"><i class="fa fa-calendar"></i></button>
-                      </div>
+                      <input type="text" class="form-control" id="publicationEnLigne" name="publicationEnLigne"   #publicationEnLigne="ngModel" [(ngModel)]="revue.publicationEnLigne" [placeholder]="placeholderPubLigne">
                     </div>
                   </div>
                 </div>

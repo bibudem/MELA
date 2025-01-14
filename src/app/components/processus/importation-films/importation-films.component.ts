@@ -140,19 +140,17 @@ export class MiseFilmsComponent implements OnInit {
         excelArr.push(excelRecord);
       } catch (error) {
         const ligneLog = {
-          'type': 'Mise à jour « Films »',
-          'ligne': `${i + 1}`,
-          'contenu': `${JSON.stringify(excelData[i])}`
+          'type': 'Mise à jour « Film »',
+          'ligne': i+1,
+          'titre': excelData[i]?.titre || '',
+          'ISBN': excelData[i]?.ISBN || '',
+          'EISBN': excelData[i]?.EISBN || '',
+          'contenu': error.message || 'Erreur inconnue'
         };
 
-        this.rejectedRecords.push(ligneLog); // Ajouter l'enregistrement rejeté au tableau
+        this.rejectedRecords.push(ligneLog);
       }
     }
-    // Poster tous les logs en une fois après traitement
-    if (this.rejectedRecords.length > 0) {
-      this.rejectedRecords.forEach(record => this.postLog(record));
-    }
-
     return excelArr;
   }
 
@@ -191,11 +189,14 @@ export class MiseFilmsComponent implements OnInit {
 
       } catch (error) {
         const ligneLog = {
-          'type': 'Erreur d\'envoi',
+          'type': 'Mise à jour « Film Kanopy »',
           'ligne': `${i + 1}`,
-          'contenu': `${JSON.stringify(records[i])}`,
-          'erreur': `${error.message}`
+          'titre': records[i]?.titre || '',
+          'ISBN': records[i]?.ISBN || '',
+          'EISBN': records[i]?.EISBN || '',
+          'contenu': error.message || 'Erreur inconnue'
         };
+
         this.rejectedRecords.push(ligneLog);
       }
 
@@ -207,14 +208,18 @@ export class MiseFilmsComponent implements OnInit {
       }
     }
 
-    //console.log(`Total de lignes traitées : ${processedRecords} / ${totalRecords}`);
+    console.log(`Total de lignes traitées : ${processedRecords} / ${totalRecords}`);
     if (this.rejectedRecords.length > 0) {
       console.error('Lignes rejetées :', this.rejectedRecords);
+      // Poster tous les logs en une fois après traitement
+      for( let i=0; i< this.rejectedRecords.length;i++){
+        this.postLog(this.rejectedRecords[i]);
+      }
     }
   }
 
   // Envoie chaque ligne d'enregistrement au service de mise à jour
-  post(postLigne: any) {
+  async post(postLigne: any) {
     this.inUpdateFilms$ = this.excelService.updateLotFilms(postLigne);
   }
 

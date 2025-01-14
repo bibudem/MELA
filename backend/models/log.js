@@ -8,7 +8,7 @@ module.exports = class Log {
 
 
   static allLog() {
-    return db.execute('SELECT * FROM lst_logs order by dateA');
+    return db.execute('SELECT * FROM lst_logs order by dateA DESC');
   }
 
   static async addLog(log) {
@@ -18,9 +18,10 @@ module.exports = class Log {
     //ajouter la date dans le tableau des données
     log.push(date);
     //afficher la requette
-    /*let sql = "INSERT INTO lst_logs SET type = ?,ligne =?,contenu =?,dateA =? "
-     console.log('sql: ', SqlString.format(sql,[log[0],log[1],log[2],log[3]]));*/
-    return db.execute('INSERT INTO lst_logs SET type = ?,ligne =?,contenu =?,dateA =?', [log[0],log[1],log[2],log[3]] );
+    console.log(log);
+    let sql = "INSERT INTO lst_logs SET type = ?,ligne =?,titre =?,ISBN =?,EISBN =?,contenu =?,dateA =? "
+     console.log('sql: ', SqlString.format(sql,[log[0],log[1],log[2],log[3],log[4],log[5],log[6]]));
+    return db.execute('INSERT INTO lst_logs SET type = ?,ligne =?,titre =?,ISBN =?,EISBN =?,contenu =?,dateA =?', [log[0],log[1],log[2],log[3],log[4],log[5],log[6]] );
 
   }
 
