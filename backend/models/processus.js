@@ -148,25 +148,32 @@ module.exports = class Processus {
     condSql = condSql.slice(1);
     tabValue.push(date);
 
-    tabValue['id']=await this.matchIdRevue(tabValue['ISBN'],tabValue['EISBN'],'',tabValue['titre'],'monographie');
-    //si non match ajouter une nouvelle fiche
-    if(tabValue['id']=='-1'){
-      tabValue.push('monographie');
-      /*let sql1= 'INSERT INTO tbl_monographies SET ' + condSql + ',dateA =?,forme=?,idRevue=0';
-      console.log('sql1: ', SqlString.format(sql1,tabValue));*/
-      await db.execute('INSERT INTO tbl_monographies SET ' + condSql + ',dateA =?,forme=?,idRevue=0', tabValue);
-      let lastId= await db.execute('SELECT MAX(idRevue) as max from tbl_monographies');
-      tabValue['id']=lastId[0]['0']['max'];
-      //console.log(tabValue['id']);
+    try {
+      tabValue['id']=await this.matchIdRevue(tabValue['ISBN'],tabValue['EISBN'],'',tabValue['titre'],'monographie');
+      //si non match ajouter une nouvelle fiche
+      if(tabValue['id']=='-1'){
+        tabValue.push('monographie');
+        /*let sql1= 'INSERT INTO tbl_monographies SET ' + condSql + ',dateA =?,forme=?,idRevue=0';
+        console.log('sql1: ', SqlString.format(sql1,tabValue));*/
+        await db.execute('INSERT INTO tbl_monographies SET ' + condSql + ',dateA =?,forme=?,idRevue=0', tabValue);
+        let lastId= await db.execute('SELECT MAX(idRevue) as max from tbl_monographies');
+        tabValue['id']=lastId[0]['0']['max'];
+        //console.log(tabValue['id']);
 
-    } else {
-      tabValue.push(tabValue['id']);
-      /*let sql1= 'UPDATE tbl_monographies SET ' + condSql + ' ,dateM =? WHERE idRevue=? ';
-      console.log('sql1: ', SqlString.format(sql1,tabValue));*/
-      await  db.execute('UPDATE tbl_monographies SET ' + condSql + ' ,dateM =? WHERE idRevue=? ', tabValue );
+      } else {
+        tabValue.push(tabValue['id']);
+        /*let sql1= 'UPDATE tbl_monographies SET ' + condSql + ' ,dateM =? WHERE idRevue=? ';
+        console.log('sql1: ', SqlString.format(sql1,tabValue));*/
+        await  db.execute('UPDATE tbl_monographies SET ' + condSql + ' ,dateM =? WHERE idRevue=? ', tabValue );
+      }
+      //Ajout details processus
+      await this.ajoutProcessusDetails(tabValue['id'], tabValue['titre'],'monographie');
+    } catch (error) {
+      console.error("Erreur dans postMonographies :", error.message);
+      await this.insertLog(error.message, "processusMonographies");
+      throw error;
+      return;
     }
-    //Ajout details processus
-    await this.ajoutProcessusDetails(tabValue['id'], tabValue['titre'],'monographie');
   }
 
 //procedure pour la mise a jour manuellement des films
@@ -237,20 +244,28 @@ module.exports = class Processus {
     condSql = condSql.slice(1);
     tabValue.push(date);
 
-    tabValue['id']=await this.matchIdRevue('','',tabValue['kanopyID'],'','film');
-    //si non match ajouter une nouvelle fiche
-    if(tabValue['id']=='-1'){
-      tabValue.push('film');
-      await db.execute('INSERT INTO  tbl_films  SET ' + condSql + ',dateA =?,forme=?,idFilm=0', tabValue);
-      let lastId= await db.execute('SELECT MAX(idFilm) as max from tbl_films');
-      tabValue['id']=lastId[0]['0']['max'];
+    try {
+      tabValue['id']=await this.matchIdRevue('','',tabValue['kanopyID'],'','film');
+      //si non match ajouter une nouvelle fiche
+      if(tabValue['id']=='-1'){
+        tabValue.push('film');
+        await db.execute('INSERT INTO  tbl_films  SET ' + condSql + ',dateA =?,forme=?,idFilm=0', tabValue);
+        let lastId= await db.execute('SELECT MAX(idFilm) as max from tbl_films');
+        tabValue['id']=lastId[0]['0']['max'];
 
-    } else {
-      tabValue.push(tabValue['id']);
-      await  db.execute('UPDATE  tbl_films  SET ' + condSql + ' ,dateM =? WHERE idFilm=? ', tabValue );
+      } else {
+        tabValue.push(tabValue['id']);
+        await  db.execute('UPDATE  tbl_films  SET ' + condSql + ' ,dateM =? WHERE idFilm=? ', tabValue );
+      }
+      /** Ajout details processus*/
+      await this.ajoutProcessusDetails(tabValue['id'],values[1],'film');
+    } catch (error) {
+      console.error("Erreur dans postFilm :", error.message);
+      await this.insertLog(error.message, "postFilm");
+      throw error; // Réémettre l'erreur si nécessaire
+      return;
     }
-    /** Ajout details processus*/
-    await this.ajoutProcessusDetails(tabValue['id'],values[1],'film');
+
   }
 
   //procedure pour la mise a jour manuellement des films
@@ -344,20 +359,28 @@ module.exports = class Processus {
     condSql = condSql.slice(1);
     tabValue.push(date);
 
-    tabValue['id']=await this.matchIdRevue('','','',tabValue['titre'],'pret');
-    //si non match ajouter une nouvelle fiche
-    if(tabValue['id']=='-1'){
-      tabValue.push('pret');
-      await db.execute('INSERT INTO  tbl_prets  SET ' + condSql + ',dateA =?,forme=?,idPret=0', tabValue);
-      let lastId= await db.execute('SELECT MAX(idPret) as max from tbl_prets');
-      tabValue['id']=lastId[0]['0']['max'];
+    try {
+      tabValue['id']=await this.matchIdRevue('','','',tabValue['titre'],'pret');
+      //si non match ajouter une nouvelle fiche
+      if(tabValue['id']=='-1'){
+        tabValue.push('pret');
+        await db.execute('INSERT INTO  tbl_prets  SET ' + condSql + ',dateA =?,forme=?,idPret=0', tabValue);
+        let lastId= await db.execute('SELECT MAX(idPret) as max from tbl_prets');
+        tabValue['id']=lastId[0]['0']['max'];
 
-    } else {
-      tabValue.push(tabValue['id']);
-      await  db.execute('UPDATE  tbl_prets  SET ' + condSql + ' ,dateM =? WHERE idPret=? ', tabValue );
+      } else {
+        tabValue.push(tabValue['id']);
+        await  db.execute('UPDATE  tbl_prets  SET ' + condSql + ' ,dateM =? WHERE idPret=? ', tabValue );
+      }
+      /** Ajout details processus*/
+      await this.ajoutProcessusDetails(tabValue['id'],values[1],'pret');
+    } catch (error) {
+      console.error("Erreur dans postPret :", error.message);
+      await this.insertLog(error.message, "postPret");
+      throw error; // Réémettre l'erreur si nécessaire
+      return;
     }
-    /** Ajout details processus*/
-    await this.ajoutProcessusDetails(tabValue['id'],values[1],'pret');
+
   }
 
 
@@ -487,5 +510,27 @@ module.exports = class Processus {
     }
   }
 
+  static async insertLog(errorMessage, processName) {
+    try {
+      let dt = datetime.create();
+      let date = dt.format('Y-m-d H:M:S');
+
+      // Préparer les données pour l'insertion
+      const logData = [processName, errorMessage, date];
+
+      // Insérer dans la table logs
+      await db.execute(
+        'INSERT INTO lst_logs (type, contenu, dateA) VALUES (?, ?, ?)',
+        logData
+      );
+
+      // Lancer une exception pour signaler l'erreur
+      throw new Error(`Processus arrêté : ${processName} a rencontré une erreur. Voir les logs pour plus de détails.`);
+    } catch (error) {
+      console.error("Erreur lors de l'insertion dans la table logs:", error.message);
+      // Relancer l'erreur si l'insertion dans les logs échoue également
+      throw error;
+    }
+  }
 
 };

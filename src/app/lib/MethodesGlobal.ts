@@ -22,6 +22,9 @@ export class MethodesGlobal  {
   }
 
   convertPrixFormat(prix: string | number): string {
+    if(typeof prix === 'undefined'){
+      return '-';
+    }
     if (typeof prix === 'number') {
       // Si le prix est un nombre, on le convertit en chaîne et remplace le point par une virgule
       return prix.toString().replace('.', ',');
