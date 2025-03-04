@@ -126,8 +126,11 @@ export class MiseMonographiesComponent implements OnInit {
           // Si la colonne est 'dateAcquisition', on vérifie et convertit en date si nécessaire
           switch (columnName) {
             case 'dateAcquisition':
-            case 'publicationEnLigne':
               // Conversion de la date si nécessaire
+              excelRecord[columnName] = this.methodesGlobal.convertExcelDate(cleanedRecord[columnName]);
+              break;
+            case 'publicationEnLigne':
+              // Conversion du point en virgule pour les valeurs numériques
               excelRecord[columnName] = this.methodesGlobal.convertExcelDate(cleanedRecord[columnName]);
               break;
             case 'prix':

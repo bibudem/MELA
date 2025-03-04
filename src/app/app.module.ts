@@ -46,6 +46,7 @@ import {MatSelectModule} from "@angular/material/select";
 import {MatAutocompleteModule} from "@angular/material/autocomplete";
 import {MatCheckboxModule} from "@angular/material/checkbox";
 import {NotAutoriseComponent} from "./components/not-autorise/not-autorise.component";
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 // directive pour les masks
 import {NotUserComponent} from "./components/not-user/not-user.component";
 import {MatSortModule} from "@angular/material/sort";
@@ -133,6 +134,7 @@ import {LogsComponent} from "./components/logs/logs.component";
         MatAutocompleteModule,
         MatCheckboxModule,
         MatSortModule,
+        MatProgressSpinnerModule,
         NgbModule
 
     ],

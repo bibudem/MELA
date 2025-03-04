@@ -15,9 +15,17 @@ export class MethodesGlobal  {
 
 
   // Fonction pour convertir les nombres de dates Excel en format de date
-  convertExcelDate(excelSerialDate: number): string {
+  convertExcelDate(excelSerialDate: number | string): string {
+    if (!excelSerialDate) {
+      return '-';
+    }
+
+    if ((typeof excelSerialDate === 'string' || typeof excelSerialDate === 'number') && /^[0-9]{4}$/.test(String(excelSerialDate))) {
+      return `${excelSerialDate}-01-01`;
+    }
+
     const startDate = new Date(1900, 0, 1); // Le système Excel commence à cette date (1er janvier 1900)
-    const date = new Date(startDate.getTime() + (excelSerialDate - 1) * 24 * 60 * 60 * 1000);
+    const date = new Date(startDate.getTime() + (Number(excelSerialDate) - 1) * 24 * 60 * 60 * 1000);
     return date.toISOString().split('T')[0]; // Renvoie la date au format 'YYYY-MM-DD'
   }
 
@@ -229,10 +237,11 @@ export class MethodesGlobal  {
   returnCharIfNull(val: string) {
     if (!val) {
       val = '-';
+    } else {
+      val = val.toString().trim();
     }
-    return val.toString();
+    return val;
   }
-
 
   //si vide retourne '-'
   viderInput(id:string){

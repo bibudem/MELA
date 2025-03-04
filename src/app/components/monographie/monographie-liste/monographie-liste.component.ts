@@ -24,6 +24,7 @@ export class MonographieListeComponent implements OnInit{
 
   @ViewChild(MatSort)  matSort : MatSort | any;
 
+  isLoading = true;
 
   //importer les fonctions global
   methodesGlobal: MethodesGlobal = new MethodesGlobal();
@@ -70,6 +71,9 @@ export class MonographieListeComponent implements OnInit{
       this.monographies$ = await this.fetchAll();
 
       this.monographies$.toPromise().then(res => {
+        //Arrêter l'animation de chargement
+        this.isLoading = false;
+
         if(res!== undefined){
           for (let i = 0; i < res.length; i++) {
             this.listeMonographies[i]={
@@ -99,6 +103,8 @@ export class MonographieListeComponent implements OnInit{
         }
         this.dataSource.paginator = this.paginator;
         this.dataSource.sort = this.matSort;
+
+
 
       });
     } catch(err) {
