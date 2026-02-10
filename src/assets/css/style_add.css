@@ -98,7 +98,7 @@ div.ng-select-container {
 }
 .ng-option {
   padding: 5px!important;
-  font-weight: bold;!important;
+  font-weight: bold!important;
 }
 .ng-value-label  {
   padding: 5px!important;
@@ -127,6 +127,11 @@ mat-cell:last-of-type, mat-header-cell:last-of-type, mat-footer-cell:last-of-typ
 .bouton-pl-10{
   padding-left: 10px!important;
 }
+
+.btn {
+  border-radius: 50px!important;
+}
+
 /* Overwrite the styles of the mat-dialog-container element globally, but only for those
 that have an id of `modal-component` */
 select.form-control, .select2-container--default select.select2-selection--single, .select2-container--default .select2-selection--single select.select2-search__field, select.typeahead, select.tt-query, select.tt-hint {

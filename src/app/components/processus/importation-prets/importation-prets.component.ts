@@ -220,8 +220,11 @@ export class MisePretsComponent implements OnInit {
 
       if (i < totalRecords - 1) {
         await this.methodesGlobal.delay(100);
-      } else {
+      } 
+      if(i===totalRecords -1){
         await this.methodesGlobal.delay(1000);
+        //console.log(records.length);
+        console.log('fin processus');
         this.addProcessus(this.dateStart);
       }
     }

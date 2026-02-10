@@ -155,10 +155,11 @@ module.exports = class Processus {
         tabValue.push('monographie');
         /*let sql1= 'INSERT INTO tbl_monographies SET ' + condSql + ',dateA =?,forme=?,idRevue=0';
         console.log('sql1: ', SqlString.format(sql1,tabValue));*/
-        await db.execute('INSERT INTO tbl_monographies SET ' + condSql + ',dateA =?,forme=?,idRevue=0', tabValue);
-        let lastId= await db.execute('SELECT MAX(idRevue) as max from tbl_monographies');
-        tabValue['id']=lastId[0]['0']['max'];
-        //console.log(tabValue['id']);
+       const [result] = await db.execute('INSERT INTO tbl_monographies SET ' + condSql + ',dateA =?,forme=?,idRevue=0', tabValue);
+        //let lastId= await db.execute('SELECT MAX(idRevue) as max from tbl_monographies');
+        //tabValue['id']=lastId[0]['0']['max'];
+        tabValue['id'] = result.insertId;
+        console.log(tabValue['id']);
 
       } else {
         tabValue.push(tabValue['id']);
@@ -249,9 +250,12 @@ module.exports = class Processus {
       //si non match ajouter une nouvelle fiche
       if(tabValue['id']=='-1'){
         tabValue.push('film');
-        await db.execute('INSERT INTO  tbl_films  SET ' + condSql + ',dateA =?,forme=?,idFilm=0', tabValue);
-        let lastId= await db.execute('SELECT MAX(idFilm) as max from tbl_films');
-        tabValue['id']=lastId[0]['0']['max'];
+        const [result] = await db.execute('INSERT INTO  tbl_films  SET ' + condSql + ',dateA =?,forme=?,idFilm=0', tabValue);
+        //let lastId= await db.execute('SELECT MAX(idFilm) as max from tbl_films');
+        //tabValue['id']=lastId[0]['0']['max'];
+        tabValue['id'] = result.insertId;
+        console.log(tabValue['id']);
+
 
       } else {
         tabValue.push(tabValue['id']);
@@ -364,9 +368,10 @@ module.exports = class Processus {
       //si non match ajouter une nouvelle fiche
       if(tabValue['id']=='-1'){
         tabValue.push('pret');
-        await db.execute('INSERT INTO  tbl_prets  SET ' + condSql + ',dateA =?,forme=?,idPret=0', tabValue);
-        let lastId= await db.execute('SELECT MAX(idPret) as max from tbl_prets');
-        tabValue['id']=lastId[0]['0']['max'];
+        const [result] = await db.execute('INSERT INTO  tbl_prets  SET ' + condSql + ',dateA =?,forme=?,idPret=0', tabValue);
+        //let lastId= await db.execute('SELECT MAX(idPret) as max from tbl_prets');
+        //tabValue['id']=lastId[0]['0']['max'];
+        tabValue['id'] = result.insertId;
 
       } else {
         tabValue.push(tabValue['id']);
@@ -399,49 +404,31 @@ module.exports = class Processus {
     let date = dt.format('d/m/Y H:M:S');
     let statut = 'Terminé';
     values.push(date);
-    return db.execute('INSERT INTO lst_processus SET titre =?,type =?,statut =?,admin =?,note =?,h_debut =?, name =?,h_fin =? ', [values[0],values[1],statut,values[2],values[3],values[4],values[5],date] );
+    const [result] = await db.execute('INSERT INTO lst_processus SET titre =?,type =?,statut =?,admin =?,note =?,h_debut =?, name =?,h_fin =? ', [values[0],values[1],statut,values[2],values[3],values[4],values[5],date] );
+    return result.insertId;
   }
 
-  static async ajoutProcessusDetails(id, titre, forme) {
+
+static async ajoutProcessusDetails(id, titre, forme) {
     try {
-      let dt = datetime.create();
-      let values = [];
-      let date = dt.format('y-m-d H:M:S');
+      const date = new Date();
+      const values = [id, titre, forme];
 
-      // Ajout des valeurs de base
-      values.push(id);
-      values.push(titre);
-      values.push(forme);
-
-      // Récupération de l'ID maximum
-      const [lastIdRows] = await db.execute('SELECT MAX(id_processus) as id_processus FROM lst_processus');
-      if (!lastIdRows || lastIdRows.length === 0) {
-        throw new Error("Impossible de récupérer l'ID maximum des processus.");
-      }
-
-      let idPr = lastIdRows[0].id_processus + 1;
-
-      // Ajout des valeurs restantes
+      const [lastId] = await db.execute('SELECT MAX(id_processus) as id_processus FROM lst_processus');
+      const idPr = lastId[0]['id_processus'] + 1;
       values.push(idPr);
       values.push(date);
 
-      // Insertion des détails du processus
-      const result = await db.execute(
-        'INSERT INTO lst_processus_details SET id =?, titre =?, forme =?, id_processus =?, dateA =?',
+      return await db.execute(
+        'INSERT INTO lst_processus_details (id, titre, forme, id_processus, dateA) VALUES (?, ?, ?, ?, ?)',
         values
       );
-
-      // Vérification du résultat
-      if (result.affectedRows > 0) {
-        return { success: true, message: 'Détails du processus ajoutés avec succès', data: result };
-      } else {
-        throw new Error("Aucune ligne insérée dans la base de données pour les détails du processus.");
-      }
     } catch (error) {
-      // Gestion des erreurs
-      return { success: false, message: 'Erreur lors de l\'ajout des détails du processus', error: error.message };
+      console.error("Erreur dans ajoutProcessusDetails:", error);
+      throw new Error("Erreur lors de l'ajout des détails du processus");
     }
   }
+
 
 
   static async matchIdRevue(isbn, eisbn, kanopyID, titre, forme) {

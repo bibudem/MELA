@@ -12,6 +12,7 @@ import { MonographieFormulaireService } from "../../../services/monographie-form
 import { OutilsService } from "../../../services/outils.service";
 import { LogService } from "../../../services/log.service";
 import * as XLSX from 'xlsx';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-importation-monographies',
@@ -231,8 +232,11 @@ export class MiseMonographiesComponent implements OnInit {
 
       if (i < totalRecords - 1) {
         await this.methodesGlobal.delay(100);
-      } else {
+      } 
+      if(i===totalRecords -1){
         await this.methodesGlobal.delay(1000);
+        //console.log(records.length);
+        console.log('fin processus');
         this.addProcessus(this.dateStart);
       }
     }
@@ -249,8 +253,8 @@ export class MiseMonographiesComponent implements OnInit {
 
   // Envoie chaque ligne d'enregistrement au service de mise à jour
   async post(postLigne: any) {
-    this.inUpdateMonographies$ = this.excelService.updateLotMonographies(postLigne);
-  }
+    await firstValueFrom(this.excelService.updateLotMonographies(postLigne));
+}
 
   // Enregistre un log de l'importation en cas d'erreur ou de besoin de traçabilité
   postLog(postLigne: any) {

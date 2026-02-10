@@ -15,7 +15,7 @@ import {MonographieFormulaireService} from "../../../services/monographie-formul
 })
 export class MonographieListeComponent implements OnInit{
  //les entêts du tableau
-  displayedColumns = ['numero','titre','modeAchat','ISBN','EISBN','fournisseur','editeur','kanopyID','typeAcquisition','dateA','consulter'];
+  displayedColumns = ['numero','titre','modeAchat','ISBN','EISBN','fournisseur','editeur','kanopyID','typeAcquisition','dateDerniereModif','consulter'];
   listeMonographies: any[] = [];
   // @ts-ignore
   dataSource: MatTableDataSource<ListePeriodique>;

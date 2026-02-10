@@ -32,13 +32,14 @@ export class RevueFormulaireService {
   }
 
   update(revue: Revue): Observable<any> {
-    //console.log(revue);
+    console.log(revue);
     return this.http
       .put<Revue>(this.url+'/save', revue, this.httpOptions)
       .pipe(catchError(this.errorHandlerService.handleError<any>("update")));
   }
 
   delete(id: number): Observable<any> {
+    console.log(this.url+`/delete/${id}`);
     const url = this.url+`/delete/${id}`;
 
     return this.http

@@ -14,8 +14,8 @@
           <h3 *ngIf="!conditionIdRevue" class="font-weight-semibold titre-initial">{{ 'text-nouvelle-revue' | translate}}
           </h3>
           <span  class="ml-auto">
-              <button type="button" class="btn btn-secondary btn-sm mb-1 ml-1" (click)="backClicked()" >
-                <i class="icon-action-undo btn-icon-prepend"></i> {{ 'btn-return' | translate}} </button>
+              <a type="button" class="btn btn-secondary btn-sm mb-1 ml-1" href="/monographies/liste" >
+                <i class="icon-action-undo btn-icon-prepend"></i> {{ 'btn-return' | translate}} </a>
             </span>
         </div>
       </div>
@@ -30,7 +30,7 @@
         <div class="tab-content">
           <div>
             <!-- fin alert notification div -->
-            <form   #revueForm="ngForm" name="revueForm" id="revueForm"  (ngSubmit)="onSubmit(revueForm)">
+            <form   #revueForm="ngForm" name="revueForm" id="revueForm" >
               <div class="row pt-2 pb-2">
                 <div class="col-md-6">
                   <div class="form-group">
@@ -191,15 +191,14 @@
                     <br>
                     <mat-form-field class="w-100">
                       <mat-select
-                        [(ngModel)]="revue.fond"
-                        id="fond"
-                        name="fond"
-                        #fond
+                        [(ngModel)]="fondSelection"
+                        id="fondSelection"
+                        name="fondSelection"
                         multiple>
                         <mat-option
-                          *ngFor="let fond of listeFonds "
-                          [value]="fond.nom">
-                          {{fond.nom}}
+                          *ngFor="let fondItem of listeFonds"
+                          [value]="fondItem.nom">
+                          {{fondItem.nom}}
                         </mat-option>
                       </mat-select>
                     </mat-form-field>
@@ -234,12 +233,12 @@
                 <div class="col-md-6"></div>
 
               </div>
-              <!-- Modal pour modifier-->
+              <!-- Modal pour modifier -->
               <div class="modal fade" id="modal-enregistrer" tabindex="-1" role="dialog" aria-labelledby="modal-enregistrer" aria-hidden="true">
                 <div class="modal-dialog" role="document">
                   <div class="modal-content">
                     <div class="modal-header">
-                      <h2 class="modal-title" id="exampleModalLabel">{{'message.confirmer-titre'| translate}}</h2>
+                      <h2 class="modal-title">{{'message.confirmer-titre'| translate}}</h2>
                       <button type="button" class="close" #closebutton data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">×</span>
                       </button>
@@ -248,32 +247,41 @@
                       {{'message.confirmer-text'| translate}}
                     </div>
                     <div class="modal-footer">
-                      <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal"> <i class="icon-close btn-icon-prepend"></i> Annuler</button>
-                      <input *ngIf="ifAdmin" type="submit" class="btn btn-primary btn-sm"  value="{{bouttonAction}}" (click)="onFermeModal()">
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <!-- Modal pour supprimer-->
-              <div class="modal fade" id="modal-supprimer" tabindex="-1" role="dialog" aria-labelledby="modal-enregistrer" aria-hidden="true">
-                <div class="modal-dialog" role="document">
-                  <div class="modal-content">
-                    <div class="modal-header">
-                      <h2 class="modal-title" id="modal-supprimer-Label">{{'message.supprimer-titre'| translate}}</h2>
-                      <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">×</span>
+                      <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">
+                        <i class="icon-close btn-icon-prepend"></i> Annuler
+                      </button>
+                      <button type="button" class="btn btn-primary btn-sm" (click)="onSubmit(revueForm)" data-dismiss="modal">
+                        {{bouttonAction}}
                       </button>
                     </div>
-                    <div class="modal-body">
-                      {{'message.supprimer-text'| translate}}
-                    </div>
-                    <div class="modal-footer">
-                      <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal"> <i class="icon-close btn-icon-prepend"></i> {{'btn-annuler'| translate}}</button>
-                      <button type="button" class="btn btn-danger btn-sm" data-dismiss="modal" (click)="delete(revue.idRevue)"><i class="fa fa-trash btn-icon-prepend"></i> {{'btn-supprimer'| translate}}</button>
-                    </div>
                   </div>
                 </div>
               </div>
+
+            <!-- Modal pour supprimer -->
+            <div class="modal fade" id="modal-supprimer" tabindex="-1" role="dialog" aria-labelledby="modal-supprimer" aria-hidden="true">
+              <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h2 class="modal-title">{{'message.supprimer-titre'| translate}}</h2>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                      <span aria-hidden="true">×</span>
+                    </button>
+                  </div>
+                  <div class="modal-body">
+                    {{'message.supprimer-text'| translate}}
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">
+                      <i class="icon-close btn-icon-prepend"></i> {{'btn-annuler'| translate}}
+                    </button>
+                    <button type="button" class="btn btn-danger btn-sm" (click)="delete(revue.idRevue)" data-dismiss="modal">
+                      <i class="fa fa-trash btn-icon-prepend"></i> {{'btn-supprimer'| translate}}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
 
             </form>
           </div>
