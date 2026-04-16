@@ -1,114 +1,181 @@
-<!-- Integrer le top de chaque page -->
+<!-- Intégrer le top de chaque page -->
 <app-header></app-header>
-<!-- Integrer le carcase de chaque page -->
+
+<!-- Carcasse de chaque page -->
 <div class="container-fluid page-body-wrapper">
   <app-menu></app-menu>
+
   <div class="main-panel">
     <div class="content-wrapper b-white">
+
+      <!-- En-tête de page -->
       <div class="page-header pt-3 mt-2">
-        <div  class="d-sm-flex align-items-baseline report-summary-header w-100">
-          <h1 class="font-weight-semibold mt-2">{{'list-values'| translate}}  </h1>
-          <span  class="ml-auto "><button type="button" class="btn btn-secondary btn-sm mb-1" routerLink="/accueil">
-                <i class="icon-action-undo btn-icon-prepend"></i> {{ 'btn-return' | translate}} </button>
-              </span>
+        <div class="d-sm-flex align-items-baseline report-summary-header w-100">
+          <h1 class="font-weight-semibold mt-2">{{ 'list-values' | translate }}</h1>
+          <span class="ml-auto">
+            <button type="button" class="btn btn-secondary btn-sm mb-1" routerLink="/accueil">
+              <i class="icon-action-undo btn-icon-prepend"></i> {{ 'btn-return' | translate }}
+            </button>
+          </span>
         </div>
       </div>
-      <mat-form-field class=" w-50 mt-2" >
-        <input (keyup)="applyFilter(getValue(texteFiltre.value))" class="mat-input-placeholder"
-               matInput  id="textFiltre" name="textFiltre" #texteFiltre value="{{textRechercher}}" placeholder="{{ 'filtre-text' | translate}}">
+
+      <!-- Champ de recherche : liaison [(ngModel)] — plus de document.getElementById -->
+      <mat-form-field class="w-50 mt-2">
+        <input
+          matInput
+          id="textFiltre"
+          [(ngModel)]="textRechercher"
+          (ngModelChange)="applyFilter($event)"
+          placeholder="{{ 'filtre-text' | translate }}" />
       </mat-form-field>
-      <a href="javascript:;" *ngIf="texteFiltre.value"><span aria-hidden="true" (click)="viderFiltre()">&times;</span></a>
-      <div class="example-container" >
+
+      <!-- Bouton vider le filtre — conditionnel sur textRechercher (variable Angular, pas valeur DOM) -->
+      <a href="javascript:;" *ngIf="textRechercher">
+        <span aria-hidden="true" (click)="viderFiltre()">&times;</span>
+      </a>
+
+      <!-- Tableau -->
+      <div class="example-container">
         <div class="table-responsive">
-        <mat-table
 
-          [dataSource]="dataSource"
-          class="mat-elevation-z8 w-100"
-          matSort
-          matSortActive="titre"
-          matSortDirection="asc">
+          <mat-table
+            [dataSource]="dataSource"
+            class="mat-elevation-z8 w-100"
+            matSort
+            matSortActive="titre"
+            matSortDirection="asc">
 
-          <!-- ID Column -->
-          <ng-container matColumnDef="numero">
-            <mat-header-cell  *matHeaderCellDef #numero mat-sort-header  class=" mat-w-5 pl-2 "> {{ 'ID' | translate}} </mat-header-cell>
-            <mat-cell *matCellDef="let row" class=" mat-w-5 pl-2" > {{row.idRevue}} </mat-cell>
-          </ng-container>
+            <!-- Colonne ID -->
+            <ng-container matColumnDef="numero">
+              <mat-header-cell *matHeaderCellDef mat-sort-header class="mat-w-5 pl-2">
+                {{ 'ID' | translate }}
+              </mat-header-cell>
+              <mat-cell *matCellDef="let row" class="mat-w-5 pl-2">
+                {{ row.idRevue }}
+              </mat-cell>
+            </ng-container>
 
-          <!-- titre Column -->
-          <ng-container matColumnDef="titre">
-            <mat-header-cell  *matHeaderCellDef #titre mat-sort-header class="mat-w-15"> {{ 'titre' | translate}} </mat-header-cell>
-            <mat-cell  *matCellDef="let row" class="mat-w-15" > {{row.titre}} </mat-cell>
-          </ng-container>
+            <!-- Colonne Titre -->
+            <ng-container matColumnDef="titre">
+              <mat-header-cell *matHeaderCellDef mat-sort-header class="mat-w-15">
+                {{ 'titre' | translate }}
+              </mat-header-cell>
+              <mat-cell *matCellDef="let row" class="mat-w-15">
+                {{ row.titre }}
+              </mat-cell>
+            </ng-container>
 
-          <!-- modeAchat Column -->
-          <ng-container matColumnDef="modeAchat">
-            <mat-header-cell  *matHeaderCellDef #modeAchat mat-sort-header class="mat-w-10"> {{ 'modeAchat' | translate}} </mat-header-cell>
-            <mat-cell  *matCellDef="let row" class="mat-w-10" > {{row.modeAchat}} </mat-cell>
-          </ng-container>
+            <!-- Colonne Mode d'achat -->
+            <ng-container matColumnDef="modeAchat">
+              <mat-header-cell *matHeaderCellDef mat-sort-header class="mat-w-10">
+                {{ 'modeAchat' | translate }}
+              </mat-header-cell>
+              <mat-cell *matCellDef="let row" class="mat-w-10">
+                {{ row.modeAchat }}
+              </mat-cell>
+            </ng-container>
 
-          <!-- ISBN Column -->
-          <ng-container matColumnDef="ISBN">
-            <mat-header-cell  *matHeaderCellDef #ISBN mat-sort-header class="mat-w-10 "> ISBN </mat-header-cell>
-            <mat-cell  *matCellDef="let row" class="mat-w-10" > {{row.ISBN}} </mat-cell>
-          </ng-container>
+            <!-- Colonne ISBN -->
+            <ng-container matColumnDef="ISBN">
+              <mat-header-cell *matHeaderCellDef mat-sort-header class="mat-w-10">
+                ISBN
+              </mat-header-cell>
+              <mat-cell *matCellDef="let row" class="mat-w-10">
+                {{ row.ISBN }}
+              </mat-cell>
+            </ng-container>
 
-          <!-- EISBN Column -->
-          <ng-container matColumnDef="EISBN">
-            <mat-header-cell  *matHeaderCellDef #EISBN mat-sort-header class="mat-w-10"> EISBN </mat-header-cell>
-            <mat-cell  *matCellDef="let row" class="mat-w-10" > {{row.EISBN}} </mat-cell>
-          </ng-container>
+            <!-- Colonne EISBN -->
+            <ng-container matColumnDef="EISBN">
+              <mat-header-cell *matHeaderCellDef mat-sort-header class="mat-w-10">
+                EISBN
+              </mat-header-cell>
+              <mat-cell *matCellDef="let row" class="mat-w-10">
+                {{ row.EISBN }}
+              </mat-cell>
+            </ng-container>
 
-          <!-- fournisseur Column -->
-          <ng-container matColumnDef="fournisseur">
-            <mat-header-cell *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'fournisseur' | translate}} </mat-header-cell>
-            <mat-cell  *matCellDef="let row" class="mat-w-10"> {{row.fournisseur}} </mat-cell>
-          </ng-container>
+            <!-- Colonne Fournisseur -->
+            <ng-container matColumnDef="fournisseur">
+              <mat-header-cell *matHeaderCellDef mat-sort-header class="mat-w-10">
+                {{ 'fournisseur' | translate }}
+              </mat-header-cell>
+              <mat-cell *matCellDef="let row" class="mat-w-10">
+                {{ row.fournisseur }}
+              </mat-cell>
+            </ng-container>
 
-          <!-- editeur Column -->
-          <ng-container matColumnDef="editeur">
-            <mat-header-cell *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'editeur' | translate}} </mat-header-cell>
-            <mat-cell  *matCellDef="let row" class="mat-w-10"> {{row.editeur}} </mat-cell>
-          </ng-container>
+            <!-- Colonne Éditeur -->
+            <ng-container matColumnDef="editeur">
+              <mat-header-cell *matHeaderCellDef mat-sort-header class="mat-w-10">
+                {{ 'editeur' | translate }}
+              </mat-header-cell>
+              <mat-cell *matCellDef="let row" class="mat-w-10">
+                {{ row.editeur }}
+              </mat-cell>
+            </ng-container>
 
-          <!-- kanopyID Column -->
-          <ng-container matColumnDef="kanopyID">
-            <mat-header-cell  *matHeaderCellDef #kanopyID mat-sort-header class="mat-w-5"> {{ 'kanopyID' | translate}} </mat-header-cell>
-            <mat-cell  *matCellDef="let row" class="mat-w-5" > {{row.kanopyID}} </mat-cell>
-          </ng-container>
+            <!-- Colonne Kanopy ID -->
+            <ng-container matColumnDef="kanopyID">
+              <mat-header-cell *matHeaderCellDef mat-sort-header class="mat-w-5">
+                {{ 'kanopyID' | translate }}
+              </mat-header-cell>
+              <mat-cell *matCellDef="let row" class="mat-w-5">
+                {{ row.kanopyID }}
+              </mat-cell>
+            </ng-container>
 
-          <!-- typeAcquisition Column -->
-          <ng-container matColumnDef="typeAcquisition">
-            <mat-header-cell *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'typeAcquisition' | translate}} </mat-header-cell>
-            <mat-cell  *matCellDef="let row" class="mat-w-10"> {{row.typeAcquisition}} </mat-cell>
-          </ng-container>
+            <!-- Colonne Type d'acquisition -->
+            <ng-container matColumnDef="typeAcquisition">
+              <mat-header-cell *matHeaderCellDef mat-sort-header class="mat-w-10">
+                {{ 'typeAcquisition' | translate }}
+              </mat-header-cell>
+              <mat-cell *matCellDef="let row" class="mat-w-10">
+                {{ row.typeAcquisition }}
+              </mat-cell>
+            </ng-container>
 
-          <!-- Date dernière modification -->
-          <ng-container matColumnDef="dateDerniereModif">
-            <mat-header-cell *matHeaderCellDef mat-sort-header class="mat-w-10">
-              Dernière modif.
-            </mat-header-cell>
-            <mat-cell *matCellDef="let row" class="mat-w-10">
-              {{ (row.dateM ? row.dateM : row.dateA) | date:'short':'fr' }}
-            </mat-cell>
-          </ng-container>
-              <!-- Consulter Column -->
-              <ng-container matColumnDef="consulter" >
-                <mat-header-cell *matHeaderCellDef   class="mat-w-5 text-center"> {{ 'details' | translate}} </mat-header-cell>
-                <mat-cell  *matCellDef="let row" class="mat-w-5 text-center">
-                  <button type="button" class="btn btn-success btn-rounded btn-icon btn-sm" title="Consulter la fiche"  routerLink="/{{ row.forme+'/'+row.idRevue }}">
-                    <i class="icon-layers"></i>
-                  </button>
-                </mat-cell>
-              </ng-container>
-              <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
-              <mat-row *matRowDef="let row; columns: displayedColumns;">
-              </mat-row>
-            </mat-table>
-        <mat-paginator [pageSizeOptions]="[25, 50, 100, 200, 300]"></mat-paginator>
+            <!-- Colonne Dernière modification -->
+            <ng-container matColumnDef="dateDerniereModif">
+              <mat-header-cell *matHeaderCellDef mat-sort-header class="mat-w-10">
+                Dernière modif.
+              </mat-header-cell>
+              <mat-cell *matCellDef="let row" class="mat-w-10">
+                {{ (row.dateM ? row.dateM : row.dateA) | date:'short':'fr' }}
+              </mat-cell>
+            </ng-container>
+
+            <!-- Colonne Consulter -->
+            <ng-container matColumnDef="consulter">
+              <mat-header-cell *matHeaderCellDef class="mat-w-5 text-center">
+                {{ 'details' | translate }}
+              </mat-header-cell>
+              <mat-cell *matCellDef="let row" class="mat-w-5 text-center">
+                <button
+                  type="button"
+                  class="btn btn-success btn-rounded btn-icon btn-sm"
+                  title="Consulter la fiche"
+                  routerLink="/{{ row.forme + '/' + row.idRevue }}">
+                  <i class="icon-layers"></i>
+                </button>
+              </mat-cell>
+            </ng-container>
+
+            <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+
+            <!-- trackBy : Angular réutilise les lignes existantes au lieu de les recréer -->
+            <mat-row *matRowDef="let row; columns: displayedColumns; trackBy: trackById"></mat-row>
+
+          </mat-table>
+
+          <mat-paginator [length]="totalItems" [pageSizeOptions]="[50, 100, 200, 500]" [pageSize]="50"></mat-paginator>
+
         </div>
       </div>
     </div>
-    <!-- Animation de chargement -->
+
+    <!-- Spinner de chargement -->
     <div *ngIf="isLoading" class="loading-container">
       <div class="spinner">
         <svg viewBox="0 0 100 100">
@@ -116,8 +183,7 @@
         </svg>
       </div>
     </div>
-    <!-- Contenu footer -->
+
     <app-footer></app-footer>
   </div>
 </div>
-

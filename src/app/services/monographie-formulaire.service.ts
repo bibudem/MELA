@@ -24,14 +24,20 @@ export class MonographieFormulaireService {
   ) {}
 
 
-//chercher toute la liste
-  fetchAll(): Observable<any[]> {
+//chercher toute la liste avec pagination, filtrage et tri
+  fetchAll(page: number = 1, pageSize: number = 50, search: string = '', sortBy: string = 'id', sortDir: string = 'asc'): Observable<any> {
+    let url = `${this.url}/all?page=${page}&pageSize=${pageSize}`;
+    if (search) {
+      url += `&search=${encodeURIComponent(search)}`;
+    }
+    url += `&sortBy=${encodeURIComponent(sortBy)}&sortDir=${sortDir.toLowerCase()}`;
+    
     return this.http
-      .get<any[]>(this.url+'/all', { responseType: "json" })
+      .get<any>(url, { responseType: "json" })
       .pipe(
-        tap((_) => console.log("fetched monographies")),
+        tap((_) => console.log("fetched monographies page " + page + (search ? " search: " + search : '') + ` sort: ${sortBy} ${sortDir}`)),
         catchError(
-          this.errorHandlerService.handleError<any[]>("fetchAll", [])
+          this.errorHandlerService.handleError<any>("fetchAll", { data: [], totalItems: 0 })
         )
       );
   }
