@@ -3,12 +3,14 @@ import {Observable} from "rxjs";
 import {MatTableDataSource} from "@angular/material/table";
 import {MatPaginator} from "@angular/material/paginator";
 import {MatSort} from "@angular/material/sort";
+import {MatDialog} from "@angular/material/dialog";
 import {MethodesGlobal} from "../../../lib/MethodesGlobal";
 import {ProcessusService} from "../../../services/processus.service";
 import {TranslateService} from "@ngx-translate/core";
 import {tap} from "rxjs/operators";
 import * as XLSX from "xlsx";
 import {ActivatedRoute, Router} from "@angular/router";
+import {ConfirmDialogComponent} from "../../shared/confirm-dialog.component";
 
 @Component({
   selector: 'app-liste-processus-details',
@@ -22,7 +24,7 @@ export class ListeProcessusDelailsComponent implements OnInit {
   codes:any=[]
 
   //les entêts du tableau
-  displayedColumns = ['numero','id','titre','dateA','fiche','supprimer'];
+  displayedColumns = ['numero','id','titre','dateA','actions'];
   listeProcessus: any = [];
   // @ts-ignore
   dataSource: MatTableDataSource<any>;
@@ -47,9 +49,10 @@ export class ListeProcessusDelailsComponent implements OnInit {
   idProcessus: string = '';
 
   constructor(private processusService: ProcessusService,
-              private translate:TranslateService,
+              private translate: TranslateService,
               private route: ActivatedRoute,
-              private router: Router) { }
+              private router: Router,
+              private dialog: MatDialog) { }
 
   //appliquer filtre
   applyFilter(filterValue: string) {
@@ -105,6 +108,18 @@ export class ListeProcessusDelailsComponent implements OnInit {
     } catch(err) {
       console.error(`Error : ${err.Message}`);
     }
+  }
+
+  confirmerSuppression(id_details: string): void {
+    const ref = this.dialog.open(ConfirmDialogComponent, {
+      data: {
+        titre: this.translate.instant('message.supprimer-titre'),
+        message: this.translate.instant('message.supprimer-text')
+      }
+    });
+    ref.afterClosed().subscribe(confirme => {
+      if (confirme) this.deleteProcessusDetails(id_details);
+    });
   }
 
   async deleteProcessusDetails(id:string){

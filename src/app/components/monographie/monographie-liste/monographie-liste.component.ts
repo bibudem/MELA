@@ -1,127 +1,132 @@
 import {
   Component,
   OnInit,
+  AfterViewInit,
   OnDestroy,
   ViewChild
 } from '@angular/core';
-import { Observable, Subject } from 'rxjs';
+import { Router } from '@angular/router';
+import { Subject } from 'rxjs';
 import { takeUntil, debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatSort } from '@angular/material/sort';
-import { MatPaginator } from '@angular/material/paginator';
+import { MatDialog } from '@angular/material/dialog';
 import { MonographieFormulaireService } from '../../../services/monographie-formulaire.service';
+import { RevueFormulaireService } from '../../../services/revue-formulaire.service';
+import { ConfirmDialogComponent } from '../../shared/confirm-dialog.component';
 
 @Component({
   selector: 'app-periodique-liste',
   templateUrl: './monographie-liste.component.html',
   styleUrls: ['./monographie-liste.component.css']
 })
-export class MonographieListeComponent implements OnInit, OnDestroy {
+export class MonographieListeComponent implements OnInit, AfterViewInit, OnDestroy {
 
-  // Colonnes affichées dans le tableau
   displayedColumns: string[] = [
     'numero', 'titre', 'modeAchat', 'ISBN', 'EISBN',
     'fournisseur', 'editeur', 'kanopyID', 'typeAcquisition',
-    'dateDerniereModif', 'consulter'
+    'dateDerniereModif', 'actions'
   ];
 
   dataSource = new MatTableDataSource<any>([]);
-  isLoading = true;
-  textRechercher = '';
+  isLoading  = true;
   totalItems = 0;
-  currentPage = 1;
-  pageSize = 50;
-  sortBy = 'id';       // Colonne de tri par défaut
-  sortDir = 'asc';     // Direction de tri (asc/desc)
 
-  // Évite les memory leaks — désinscrit tous les observables au destroy
-  private destroy$ = new Subject<void>();
+  textRechercher = '';
+  currentPage    = 1;
+  pageSize       = 30;
+  sortBy  = 'titre';
+  sortDir: 'asc' | 'desc' | '' = 'asc';
 
-  // Debounce sur la saisie du filtre (300ms)
+  readonly pageSizes = [30, 50, 100, 200, 500];
+
+  private readonly STORAGE_KEY = 'monographie-liste-etat';
+  private destroy$      = new Subject<void>();
   private filterSubject = new Subject<string>();
 
-  // Injection du paginator via setter pour pagination SERVEUR
-  @ViewChild(MatPaginator, { static: false }) set paginator(p: MatPaginator) {
-    if (p) {
-      // ⚠️ NE PAS attacher le paginator au dataSource !
-      // Cela forcerait la pagination côté client (conflit avec serveur)
-      // À la place, on écoute les changements de page
-      p.page.pipe(takeUntil(this.destroy$)).subscribe(event => {
-        this.currentPage = event.pageIndex + 1;
-        this.pageSize = event.pageSize;
-        this.chargerDonnees();
-      });
-    }
+  @ViewChild(MatSort) private sortRef!: MatSort;
+
+  constructor(
+    private monographieListeService: MonographieFormulaireService,
+    private revueService:            RevueFormulaireService,
+    private dialog:                  MatDialog,
+    private router:                  Router
+  ) {}
+
+  // ── Getters pour la pagination ─────────────────────────────────
+
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.totalItems / this.pageSize));
   }
 
-  // Injection du sort via setter pour TRI SERVEUR
-  @ViewChild(MatSort, { static: false }) set sort(s: MatSort) {
-    if (s) {
-      // ⚠️ NE PAS attacher le sort au dataSource !
-      // À la place, écouter les changements de tri et recharger depuis serveur
-      s.sortChange.pipe(takeUntil(this.destroy$)).subscribe(event => {
-        this.sortBy = event.active;
-        this.sortDir = event.direction === 'desc' ? 'desc' : 'asc';
-        this.currentPage = 1; // Réinitialiser à page 1
-        this.chargerDonnees();
-      });
-    }
+  get rangeDebut(): number {
+    return this.totalItems === 0 ? 0 : (this.currentPage - 1) * this.pageSize + 1;
   }
 
-  constructor(private monographieListeService: MonographieFormulaireService) {}
+  get rangeFin(): number {
+    return Math.min(this.currentPage * this.pageSize, this.totalItems);
+  }
+
+  // ── Cycle de vie ───────────────────────────────────────────────
 
   ngOnInit(): void {
-    // Debounce : attend 300ms après la dernière frappe avant de filtrer
-    // Envoie le filtre au SERVEUR (pagination serveur)
+    this.restaurerEtat();
+
     this.filterSubject.pipe(
       debounceTime(300),
       distinctUntilChanged(),
       takeUntil(this.destroy$)
-    ).subscribe(search => {
-      this.textRechercher = search.trim();
-      this.currentPage = 1; // Réinitialiser à page 1 lors du filtre
+    ).subscribe(texte => {
+      this.textRechercher = texte.trim();
+      this.currentPage    = 1;
       this.chargerDonnees();
     });
+  }
 
-    // Lecture unique du localStorage au démarrage
-    this.textRechercher = localStorage.getItem('textFiltre') ?? '';
+  ngAfterViewInit(): void {
+    this.sortRef.sortChange.pipe(takeUntil(this.destroy$)).subscribe(event => {
+      this.sortBy      = event.active;
+      this.sortDir     = event.direction || 'asc';
+      this.currentPage = 1;
+      this.chargerDonnees();
+    });
 
     this.chargerDonnees();
   }
 
   ngOnDestroy(): void {
-    // Compléter le subject pour désinscrire tous les observables
+    this.sauvegarderEtat();
     this.destroy$.next();
     this.destroy$.complete();
   }
 
-  // Observable direct sans async/await ni .toPromise() imbriqués
+  // ── Chargement des données ─────────────────────────────────────
+
   chargerDonnees(): void {
     this.isLoading = true;
-    this.monographieListeService.fetchAll(this.currentPage, this.pageSize, this.textRechercher, this.sortBy, this.sortDir)
+    this.monographieListeService
+      .fetchAll(this.currentPage, this.pageSize, this.textRechercher, this.sortBy, this.sortDir)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (res: any) => {
-          // .map() natif au lieu d'une boucle for manuelle
           this.dataSource.data = res.data.map((item: any) => ({
-            numero:           item.id,
-            idRevue:          item.id,
-            modeAchat:        item.modeAchatNom,
-            titre:            item.titre,
-            ISBN:             item.ISBN,
-            EISBN:            item.EISBN,
-            kanopyID:         item.kanopyID,
-            forme:            item.forme,
-            fournisseur:      item.fournisseur,
-            editeur:          item.editeur,
-            typeAcquisition:  item.typeAcquisition,
-            dateA:            item.dateAj,
-            dateM:            item.dateMod,
+            numero:          item.id,
+            idRevue:         item.id,
+            modeAchat:       item.modeAchatNom,
+            titre:           item.titre,
+            ISBN:            item.ISBN,
+            EISBN:           item.EISBN,
+            kanopyID:        item.kanopyID,
+            forme:           item.forme,
+            fournisseur:     item.fournisseur,
+            editeur:         item.editeur,
+            typeAcquisition: item.typeAcquisition,
+            dateA:           item.dateAj,
+            dateM:           item.dateMod,
           }));
-
-          // Récupérer le total pour le paginator
           this.totalItems = res.totalItems;
-          this.isLoading = false;
+          this.isLoading  = false;
+          this.sauvegarderEtat();
         },
         error: (err: any) => {
           console.error('Erreur lors du chargement des monographies :', err);
@@ -130,27 +135,96 @@ export class MonographieListeComponent implements OnInit, OnDestroy {
       });
   }
 
-  //  Filtre envoyé au SERVEUR via Subject debounced
-  applyFilter(value: string): void {
-    this.filterSubject.next(value);
+  // ── Pagination manuelle ────────────────────────────────────────
+
+  allerPage(page: number): void {
+    if (page < 1 || page > this.totalPages || page === this.currentPage) { return; }
+    this.currentPage = page;
+    this.chargerDonnees();
   }
 
-  //  Vide le filtre et recharge depuis le serveur
-  viderFiltre(): void {
-    this.textRechercher = '';
-    localStorage.removeItem('textFiltre');
+  changerTaille(event: Event): void {
+    this.pageSize    = +(event.target as HTMLSelectElement).value;
     this.currentPage = 1;
     this.chargerDonnees();
   }
 
-  // trackBy pour éviter de re-rendre toutes les lignes du tableau
-  // Angular réutilise les lignes existantes au lieu de les recréer
-  trackById(_index: number, row: any): number {
-    return row.idRevue;
+  // ── Filtre ─────────────────────────────────────────────────────
+
+  applyFilter(value: string): void {
+    this.filterSubject.next(value);
   }
 
-  // Conservé pour rétrocompatibilité si utilisé ailleurs dans le template
+  viderFiltre(): void {
+    this.textRechercher = '';
+    this.currentPage    = 1;
+    localStorage.removeItem(this.STORAGE_KEY);
+    this.chargerDonnees();
+  }
+
+  // ── Navigation ────────────────────────────────────────────────
+
+  voirFiche(row: any): void {
+    this.sauvegarderEtat();
+    this.router.navigate(['/monographie', row.idRevue]);
+  }
+
+  modifierFiche(row: any): void {
+    this.sauvegarderEtat();
+    this.router.navigate(['/monographie/edit', row.idRevue]);
+  }
+
+  // ── Suppression ───────────────────────────────────────────────
+
+  supprimerItem(row: any): void {
+    const ref = this.dialog.open(ConfirmDialogComponent, {
+      width: '440px',
+      data: {
+        titre:   'Confirmer la suppression',
+        message: `Voulez-vous vraiment supprimer « ${row.titre} » ?`
+      }
+    });
+    ref.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((confirme: boolean) => {
+      if (!confirme) { return; }
+      this.revueService.delete(row.idRevue)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next:  () => this.chargerDonnees(),
+          error: (err: any) => console.error('Erreur suppression :', err)
+        });
+    });
+  }
+
+  // ── Utilitaires ───────────────────────────────────────────────
+
+  trackById(_index: number, row: any): number { return row.idRevue; }
+
   afficherForme(forme: string): string {
     return forme === 'revue' ? 'Monographie' : 'Film';
+  }
+
+  // ── État (localStorage) ───────────────────────────────────────
+
+  private sauvegarderEtat(): void {
+    localStorage.setItem(this.STORAGE_KEY, JSON.stringify({
+      textRechercher: this.textRechercher,
+      currentPage:    this.currentPage,
+      pageSize:       this.pageSize,
+      sortBy:         this.sortBy,
+      sortDir:        this.sortDir
+    }));
+  }
+
+  private restaurerEtat(): void {
+    const json = localStorage.getItem(this.STORAGE_KEY);
+    if (!json) { return; }
+    try {
+      const s = JSON.parse(json);
+      this.textRechercher = s.textRechercher ?? '';
+      this.currentPage    = s.currentPage    ?? 1;
+      this.pageSize       = s.pageSize       ?? 30;
+      this.sortBy         = s.sortBy         ?? 'titre';
+      this.sortDir        = s.sortDir        ?? 'asc';
+    } catch { /* données corrompues */ }
   }
 }

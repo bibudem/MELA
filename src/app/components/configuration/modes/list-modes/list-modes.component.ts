@@ -1,6 +1,7 @@
 import {Component, OnInit, ViewChild} from '@angular/core';
 import {Observable} from "rxjs";
 import {MatPaginator} from "@angular/material/paginator";
+import {MatDialog} from "@angular/material/dialog";
 import {MethodesGlobal} from "../../../../lib/MethodesGlobal";
 import {OutilsService} from "../../../../services/outils.service";
 import {TranslateService} from "@ngx-translate/core";
@@ -8,6 +9,7 @@ import {MatTableDataSource} from "@angular/material/table";
 import {tap} from "rxjs/operators";
 import {Router} from "@angular/router";
 import {MatSort} from "@angular/material/sort";
+import {ConfirmDialogComponent} from "../../../shared/confirm-dialog.component";
 
 @Component({
   selector: 'app-list-modes',
@@ -22,7 +24,7 @@ export class ListModesComponent implements OnInit {
   //creation d'objet avec la liste des periodiques
   id: string | null | undefined ;
   //les entêts du tableau
-  displayedColumns = ['numero', 'nom','dateM','modiffier','supprimer'];
+  displayedColumns = ['numero', 'nom', 'dateM', 'actions'];
   liste: any = [];
   // @ts-ignore
   dataSource: MatTableDataSource<listeFournisseurs>;
@@ -36,21 +38,17 @@ export class ListModesComponent implements OnInit {
 
   //definir le text pour les boutons
   bouttonAction='';
+  isEditing = false;
 
 
   constructor(private router: Router,
               private outilsService: OutilsService,
-              private translate: TranslateService) { }
+              private translate: TranslateService,
+              private dialog: MatDialog) { }
 
   ngOnInit(): void {
-    //recouperer courriel d'admin
     this.creerListe();
-    //console.log( this.listeFonds)
-    //afficher le bon bouton
-    this.methodesGlobal.afficher('add-boutton');
-    this.methodesGlobal.nonAfficher('save-boutton');
-    //cacher div notification
-    this.methodesGlobal.nonAfficher('alert-add');
+    this.isEditing = false;
 
     //ajout de niveau de securité
     if(!this.methodesGlobal.ifAdminFunction()){
@@ -95,11 +93,32 @@ export class ListModesComponent implements OnInit {
     }
   }
 
+  confirmerEnregistrement(nom: string, note: string, id: string): void {
+    const nomVal = this.methodesGlobal.getValue(nom);
+    if (!nomVal) return;
+    const ref = this.dialog.open(ConfirmDialogComponent, {
+      data: {
+        titre: this.translate.instant('message.confirmer-titre'),
+        message: this.translate.instant('message.confirmer-text'),
+        btnLabel: this.isEditing ? this.translate.instant('btn-enregistrer') : this.translate.instant('btn-ajouter'),
+        btnIcon: 'fa fa-save',
+        btnColor: 'primary',
+        hideWarning: true
+      }
+    });
+    ref.afterClosed().subscribe(confirme => {
+      if (!confirme) return;
+      if (this.isEditing) {
+        this.update(this.methodesGlobal.convertNumber(this.methodesGlobal.getValue(id)), nomVal, '', this.methodesGlobal.getValue(note));
+      } else {
+        this.post(nomVal, '', this.methodesGlobal.getValue(note));
+      }
+    });
+  }
+
   //appliquer modifier fiche
   async apliquerModifier(id:number) {
-    //cacher le boutton add
-    this.methodesGlobal.nonAfficher('add-boutton');
-    this.methodesGlobal.afficher('save-boutton');
+    this.isEditing = true;
 
     this.modes$ = await this.consulter(id);
     // @ts-ignore
@@ -150,32 +169,28 @@ export class ListModesComponent implements OnInit {
       programme: newProgramme,
       note: newNote
     };
-    this.methodesGlobal.afficher('add-boutton');
-    //cacher le bouton
-    this.methodesGlobal.nonAfficher('save-boutton');
 
     this.modes$ = this.outilsService
       .updateMode(this.modes)
       .pipe(tap(() => (this.rechargeInterface())));
   }
 
-  delete(id: number): void {
-    let textAlert:string='';
-    //changer le texte pour le boutton
-    this.translate.get('message.supprimer-text').subscribe((res: string) => {
-      textAlert=res;
+  confirmerSuppression(id: number): void {
+    const ref = this.dialog.open(ConfirmDialogComponent, {
+      data: {
+        titre: this.translate.instant('message.supprimer-titre'),
+        message: this.translate.instant('message.supprimer-text')
+      }
     });
-    if(window.confirm(textAlert)) {
-      this.modes$ = this.outilsService
-        .deleteMode(id)
-        .pipe(tap(() => (this.rechargeInterface())));
-      //afficher notification
-      this.methodesGlobal.afficher('alert-sup-note');
-      let that=this;
-      setTimeout(function(){
-        that.methodesGlobal.nonAfficher('alert-sup-note');
-      }, 1500);
-    }
+    ref.afterClosed().subscribe(confirme => {
+      if (confirme) this.delete(id);
+    });
+  }
+
+  delete(id: number): void {
+    this.modes$ = this.outilsService
+      .deleteMode(id)
+      .pipe(tap(() => this.rechargeInterface(true)));
   }
 
   //consulter fiche
@@ -188,16 +203,24 @@ export class ListModesComponent implements OnInit {
     return this.outilsService.allMode();
   }
   //recharge page
-  rechargeInterface(){
-    let that=this;
-    setTimeout(function(){
-      that.methodesGlobal.nonAfficher('alert-add');
-    }, 2000);
-    this.reload('/list-modes');
-  }
-  async reload(url: string): Promise<boolean> {
-    await this.router.navigateByUrl('.', { skipLocationChange: true });
-    return this.router.navigateByUrl(url);
+  rechargeInterface(isDelete = false){
+    this.modes = [];
+    if (isDelete) {
+      this.methodesGlobal.afficher('alert-sup-note');
+      setTimeout(() => this.methodesGlobal.nonAfficher('alert-sup-note'), 2000);
+    } else {
+      this.methodesGlobal.afficher('alert-add-note');
+      setTimeout(() => this.methodesGlobal.nonAfficher('alert-add-note'), 2000);
+    }
+    this.creerListe();
+    // @ts-ignore
+    document.getElementById('id').value = '';
+    // @ts-ignore
+    document.getElementById('nom').value = '';
+    // @ts-ignore
+    document.getElementById('note').value = '';
+    this.isEditing = false;
+    this.translate.get('btn-ajouter').subscribe((res: string) => { this.bouttonAction = res; });
   }
 
 }

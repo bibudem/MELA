@@ -1,13 +1,13 @@
 import {Component, OnInit, ViewChild} from '@angular/core';
-import {Observable} from "rxjs";
 import {MatTableDataSource} from "@angular/material/table";
 import {MatPaginator} from "@angular/material/paginator";
+import {MatDialog} from "@angular/material/dialog";
 import {MethodesGlobal} from "../../lib/MethodesGlobal";
-import {tap} from "rxjs/operators";
 import {TranslateService} from "@ngx-translate/core";
 import {MatSort} from "@angular/material/sort";
 import * as XLSX from "xlsx";
 import {LogService} from "../../services/log.service";
+import {ConfirmDialogComponent} from "../shared/confirm-dialog.component";
 
 @Component({
   selector: 'app-logs',
@@ -15,8 +15,6 @@ import {LogService} from "../../services/log.service";
   styleUrls: ['./logs.component.css']
 })
 export class LogsComponent implements OnInit {
-
-  logs$: Observable<any[]> | undefined;
 
   codes:any=[]
 
@@ -36,7 +34,8 @@ export class LogsComponent implements OnInit {
   //importer les fonctions global
   methodesGlobal: MethodesGlobal = new MethodesGlobal()
   constructor(private logsService: LogService,
-              private translate:TranslateService) { }
+              private translate: TranslateService,
+              private dialog: MatDialog) { }
 
   //appliquer filtre
   applyFilter(filterValue: string) {
@@ -91,20 +90,20 @@ export class LogsComponent implements OnInit {
     }
   }
 
-  async deleteLog(id:string){
-    let idLog=Number(id)
-    this.logs$ = this.logsService
-      .deleteLog(idLog)
-      .pipe(tap(() => (this.getAllLogs())));
+  confirmerSuppression(idLog: any): void {
+    const ref = this.dialog.open(ConfirmDialogComponent, {
+      data: {
+        titre: this.translate.instant('message.supprimer-titre'),
+        message: this.translate.instant('message.supprimer-text')
+      }
+    });
+    ref.afterClosed().subscribe(confirme => {
+      if (confirme) this.deleteLog(idLog);
+    });
   }
 
-  //Ajouter la valeur pour l'input
-  addValue(val:string){
-    let idLog=document.getElementById('idLog')
-    if(idLog)
-       { // @ts-ignore
-         idLog.value=val
-       }
+  deleteLog(id: any): void {
+    this.logsService.deleteLog(Number(id)).subscribe(() => this.getAllLogs());
   }
 
   //exporter les données en format xlsx

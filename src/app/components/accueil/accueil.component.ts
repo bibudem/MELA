@@ -19,9 +19,11 @@ export class AccueilComponent implements OnInit {
   @ViewChild("chart") chart: ChartComponent;
 
 
-  totalRevues=0
-  totalFilms=0
-  lastDateM=''
+  totalRevues = '0'
+  totalFilms = '0'
+  totalPrets = '0'
+  totalRessources = '0'
+  lastDateM = ''
 
   counts$: Observable<any> | undefined;
 
@@ -54,9 +56,11 @@ export class AccueilComponent implements OnInit {
       // @ts-ignore
       await this.counts$.toPromise().then(res => {
         //console.log(res)
-        this.totalRevues=res.totalRevues.toLocaleString()
-        this.totalFilms=res.totalFilms.toLocaleString()
-        this.lastDateM=res.lastDateM.toLocaleString()
+        this.totalRevues = res.totalRevues.toLocaleString('fr-CA')
+        this.totalFilms = res.totalFilms.toLocaleString('fr-CA')
+        this.totalPrets = res.totalPrets.toLocaleString('fr-CA')
+        this.totalRessources = (res.totalRevues + res.totalFilms + res.totalPrets).toLocaleString('fr-CA')
+        this.lastDateM = res.lastDateM
       });
     } catch(err) {
       console.error(`Error : ${err.Message}`);

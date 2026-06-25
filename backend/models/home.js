@@ -9,28 +9,26 @@ module.exports = class Logs {
 
 
   static async fetchCountBoard() {
-    //creation de l'année
-    let totalRevues=0,totalFilms=0;
+    let totalRevues=0, totalFilms=0, totalPrets=0;
     let lastDateM=''
 
-    //afficher la requette
-    /*let sql = "SELECT SUM(Total_Item_Requests) as count FROM tbl_statistiques where annee=?"
-    console.log('sql: ', SqlString.format(sql,[annee]));*/
-
-    let count1= await  db.execute('SELECT COUNT(idRevue ) as count FROM tbl_monographies  ');
+    let count1= await db.execute('SELECT COUNT(idRevue) as count FROM tbl_monographies');
         if(count1[0]['0'].count)
            totalRevues=count1[0]['0'].count
 
-    let count2= await  db.execute('SELECT COUNT(idFilm) as count FROM  tbl_films   ');
+    let count2= await db.execute('SELECT COUNT(idFilm) as count FROM tbl_films');
         if(count2[0]['0'].count)
           totalFilms=count2[0]['0'].count
 
-    let lasdDateAll= await db.execute('SELECT dateM FROM `tbl_films` UNION SELECT dateM  FROM `tbl_monographies` order by dateM DESC LIMIT 0,1')
+    let count3= await db.execute('SELECT COUNT(idPret) as count FROM tbl_prets');
+        if(count3[0]['0'].count)
+          totalPrets=count3[0]['0'].count
+
+    let lasdDateAll= await db.execute('SELECT dateM FROM `tbl_films` UNION SELECT dateM FROM `tbl_monographies` order by dateM DESC LIMIT 0,1')
         if(lasdDateAll[0]['0'].dateM)
           lastDateM=lasdDateAll[0]['0'].dateM
 
-
-    let count={ 'totalRevues':totalRevues,'totalFilms':totalFilms,'lastDateM':lastDateM }
+    let count={ 'totalRevues':totalRevues,'totalFilms':totalFilms,'totalPrets':totalPrets,'lastDateM':lastDateM }
 
     return[count]
   }

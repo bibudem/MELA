@@ -19,10 +19,10 @@
             </span>
         </div>
       </div>
-      <div class="b-white p-3">
+      <div class="b-white pl-2">
             <!-- fin alert notification div -->
-            <form   #pretForm="ngForm" name="pretForm" id="pretForm"  (ngSubmit)="onSubmit(pretForm)">
-              <div class="row pt-2 pb-2">
+            <form #pretForm="ngForm" name="pretForm" id="pretForm" (ngSubmit)="onSubmit(pretForm)" class="form-card">
+              <div class="form-section row pt-2 pb-2">
                 <div class="col-md-3">
                   <div class="form-group">
                     <label>{{ 'titre' | translate}} <span class="text-danger">*</span></label>
@@ -50,7 +50,7 @@
                   </div>
                 </div>
               </div>
-              <div class="row">
+              <div class="form-section row">
                 <div class="col-md-3">
                   <div class="form-group">
                     <label for="modeAchat">{{ 'modeAchat' | translate}} <span class="text-danger">*</span></label>
@@ -87,7 +87,7 @@
                   </div>
                 </div>
               </div>
-              <div class="row pt-2 pb-2">
+              <div class="form-section row pt-2 pb-2">
                 <div class="col-md-3">
                   <div class="form-group">
                     <label >{{ 'dateAcquisition' | translate}} </label>
@@ -97,9 +97,9 @@
                              name="dateAcquisition" [readonly]="true"  [(ngModel)]="pret.dateAcquisition"
                              ngbDatepicker  #d1="ngbDatepicker" required>
                       <div class="input-group-append">
-                        <button
-                          class="btn btn-dark" (click)="d1.toggle()"
-                          type="button"><i class="fa fa-calendar"></i></button>
+                        <button class="btn-calendar" (click)="d1.toggle()" type="button">
+                          <i class="fa fa-calendar"></i>
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -113,9 +113,9 @@
                              name="dateExpiration" [readonly]="true"  [(ngModel)]="pret.dateExpiration"
                              ngbDatepicker  #d2="ngbDatepicker" required>
                       <div class="input-group-append">
-                        <button
-                          class="btn btn-dark" (click)="d2.toggle()"
-                          type="button"><i class="fa fa-calendar"></i></button>
+                        <button class="btn-calendar" (click)="d2.toggle()" type="button">
+                          <i class="fa fa-calendar"></i>
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -129,9 +129,9 @@
                              name="dateEpuisement" [readonly]="true"  [(ngModel)]="pret.dateEpuisement"
                              ngbDatepicker  #d3="ngbDatepicker" required>
                       <div class="input-group-append">
-                        <button
-                          class="btn btn-dark" (click)="d3.toggle()"
-                          type="button"><i class="fa fa-calendar"></i></button>
+                        <button class="btn-calendar" (click)="d3.toggle()" type="button">
+                          <i class="fa fa-calendar"></i>
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -143,7 +143,7 @@
                   </div>
                 </div>
               </div>
-              <div class="row">
+              <div class="form-section row">
                 <div class="col-md-2">
                   <div class="form-group">
                     <label>{{ 'statut' | translate}}</label>
@@ -155,13 +155,13 @@
                 <div class="col-md-10">
                   <div class="form-group">
                     <label>{{ 'note' | translate}}</label>
-                    <input  class="form-control" #note="ngModel" name="note" id="note"  [(ngModel)]="pret.note">
+                    <textarea class="form-control" #note="ngModel" name="note" id="note" rows="3" [(ngModel)]="pret.note"></textarea>
                   </div>
                 </div>
 
 
               </div>
-              <div *ngIf="ifAdmin" class="row mt-5 mb-5">
+              <div *ngIf="ifAdmin" class="action-row row">
                 <div class="col-md-6">
                   <button type="button" class="btn btn-success mr-2" data-toggle="modal" data-target="#modal-enregistrer"><i class="fa fa-save btn-icon-prepend"></i> {{bouttonAction}}</button>
                   <button type="button" class="btn btn-danger mr-2" data-toggle="modal" data-target="#modal-supprimer"><i class="fa fa-trash btn-icon-prepend"></i> {{'btn-supprimer'| translate}}</button>

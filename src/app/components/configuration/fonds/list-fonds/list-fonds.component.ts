@@ -1,6 +1,7 @@
 import {Component, OnInit, ViewChild} from '@angular/core';
 import {Observable} from "rxjs";
 import {MatPaginator} from "@angular/material/paginator";
+import {MatDialog} from "@angular/material/dialog";
 import {MethodesGlobal} from "../../../../lib/MethodesGlobal";
 import {OutilsService} from "../../../../services/outils.service";
 import {TranslateService} from "@ngx-translate/core";
@@ -8,6 +9,7 @@ import {MatTableDataSource} from "@angular/material/table";
 import {tap} from "rxjs/operators";
 import {Router} from "@angular/router";
 import {MatSort} from "@angular/material/sort";
+import {ConfirmDialogComponent} from "../../../shared/confirm-dialog.component";
 
 @Component({
   selector: 'app-list-fonds',
@@ -22,7 +24,7 @@ export class ListFondsComponent implements OnInit {
   //creation d'objet avec la liste des periodiques
   id: string | null | undefined ;
   //les entêts du tableau
-  displayedColumns = ['numero', 'titre','description','dateM','modiffier','supprimer'];
+  displayedColumns = ['numero', 'titre', 'description', 'dateM', 'actions'];
   listeFonds: any = [];
   // @ts-ignore
   dataSource: MatTableDataSource<listeFonds>;
@@ -35,22 +37,17 @@ export class ListFondsComponent implements OnInit {
 
   //definir le text pour les boutons
   bouttonAction='';
+  isEditing = false;
 
 
   constructor(private router: Router,
               private outilsService: OutilsService,
-              private translate: TranslateService) { }
+              private translate: TranslateService,
+              private dialog: MatDialog) { }
 
   ngOnInit(): void {
-    //recouperer courriel d'admin
     this.creerListeFonds();
-    //console.log( this.listeFonds)
-
-    //afficher le bon bouton
-    this.methodesGlobal.afficher('add-boutton');
-    this.methodesGlobal.nonAfficher('save-boutton');
-    //cacher div notification
-    this.methodesGlobal.nonAfficher('alert-add');
+    this.isEditing = false;
 
     //ajout de niveau de securité
     if(!this.methodesGlobal.ifAdminFunction()){
@@ -96,11 +93,32 @@ export class ListFondsComponent implements OnInit {
     }
   }
 
+  confirmerEnregistrement(titre: string, description: string, idFond: string): void {
+    const titreVal = this.methodesGlobal.getValue(titre);
+    if (!titreVal) return;
+    const ref = this.dialog.open(ConfirmDialogComponent, {
+      data: {
+        titre: this.translate.instant('message.confirmer-titre'),
+        message: this.translate.instant('message.confirmer-text'),
+        btnLabel: this.isEditing ? this.translate.instant('btn-enregistrer') : this.translate.instant('btn-ajouter'),
+        btnIcon: 'fa fa-save',
+        btnColor: 'primary',
+        hideWarning: true
+      }
+    });
+    ref.afterClosed().subscribe(confirme => {
+      if (!confirme) return;
+      if (this.isEditing) {
+        this.update(this.methodesGlobal.convertNumber(this.methodesGlobal.getValue(idFond)), titreVal, this.methodesGlobal.getValue(description));
+      } else {
+        this.postFond(titreVal, this.methodesGlobal.getValue(description));
+      }
+    });
+  }
+
   //appliquer modifier fiche
   async apliquerModifier(id:number) {
-    //cacher le boutton add
-    this.methodesGlobal.nonAfficher('add-boutton');
-    this.methodesGlobal.afficher('save-boutton');
+    this.isEditing = true;
 
     this.fonds$ = await this.consulterFond(id);
     this.fonds$.subscribe(res => {
@@ -152,9 +170,6 @@ export class ListFondsComponent implements OnInit {
       newdescription: newTitre,
       newtitre: newDescription
     };
-    this.methodesGlobal.afficher('add-boutton');
-    //cacher le bouton
-    this.methodesGlobal.nonAfficher('save-boutton');
 
     this.fonds$ = this.outilsService
       .updateFond(this.fond)
@@ -163,23 +178,22 @@ export class ListFondsComponent implements OnInit {
 
   }
 
-  deleteFond(id: number): void {
-    let textAlert:string='';
-    //changer le texte pour le boutton
-    this.translate.get('message.supprimer-text').subscribe((res: string) => {
-      textAlert=res;
+  confirmerSuppression(id: number): void {
+    const ref = this.dialog.open(ConfirmDialogComponent, {
+      data: {
+        titre: this.translate.instant('message.supprimer-titre'),
+        message: this.translate.instant('message.supprimer-text')
+      }
     });
-    if(window.confirm(textAlert)) {
-      this.fonds$ = this.outilsService
-        .deleteFond(id)
-        .pipe(tap(() => (this.rechargeInterface())));
-      //afficher notification
-      this.methodesGlobal.afficher('alert-sup-note');
-      let that=this;
-      setTimeout(function(){
-        that.methodesGlobal.nonAfficher('alert-sup-note');
-      }, 1500);
-    }
+    ref.afterClosed().subscribe(confirme => {
+      if (confirme) this.deleteFond(id);
+    });
+  }
+
+  deleteFond(id: number): void {
+    this.fonds$ = this.outilsService
+      .deleteFond(id)
+      .pipe(tap(() => this.rechargeInterface(true)));
   }
 
   //consulter fiche
@@ -193,25 +207,23 @@ export class ListFondsComponent implements OnInit {
     return this.outilsService.allFonds();
   }
   //recharge page
-  rechargeInterface(){
+  rechargeInterface(isDelete = false){
     this.listeFonds=[];
-    //afficher la notification
-    this.methodesGlobal.afficher('alert-add-note');
-    //recharger le tableau des données
+    if (isDelete) {
+      this.methodesGlobal.afficher('alert-sup-note');
+      setTimeout(() => this.methodesGlobal.nonAfficher('alert-sup-note'), 2000);
+    } else {
+      this.methodesGlobal.afficher('alert-add-note');
+      setTimeout(() => this.methodesGlobal.nonAfficher('alert-add-note'), 2000);
+    }
     this.creerListeFonds();
-    //videz les champs
     // @ts-ignore
     document.getElementById('idFond').value='';
     // @ts-ignore
     document.getElementById('titre').value='';
     // @ts-ignore
     document.getElementById('description').value='';
-    //cacher bouton save
-    this.methodesGlobal.nonAfficher('save-boutton');
-    let that=this;
-    setTimeout(function(){
-      that.methodesGlobal.nonAfficher('alert-add');
-    }, 2000);
+    this.isEditing = false;
   }
 
 

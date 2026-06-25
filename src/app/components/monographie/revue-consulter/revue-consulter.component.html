@@ -1,70 +1,139 @@
-<!-- Integrer le top de chaque page -->
 <app-header></app-header>
-<!-- Integrer le carcase de chaque page -->
 <div class="container-fluid page-body-wrapper">
   <app-menu></app-menu>
   <div class="main-panel">
     <div class="content-wrapper" *ngIf="idRevue">
-      <!-- Contenu de la page liste des periodiques -->
-      <div class="page-header mt-4">
-        <div  class="d-sm-flex align-items-baseline report-summary-header w-100">
-          <h4>{{ 'form-values' | translate}}
-            <span  > | {{ 'id' | translate}} = {{revue.idRevue}}</span>
-          </h4>
-          <span  class="ml-auto">
-              <button type="button" class="btn btn-secondary btn-sm mb-1 ml-1" (click)="backClicked()" >
-                <i class="icon-action-undo btn-icon-prepend"></i> {{ 'btn-return' | translate}} </button>
-              <button *ngIf="ifAdmin" type="button" class="btn btn-success btn-sm mb-1 ml-1" (click)="reload('/monographie/edit/'+idRevue)" >
-                <i class="icon-pencil btn-icon-prepend"></i> {{ 'btn-edit' | translate}} </button>
-            </span>
+
+      <div class="page-header mt-3">
+        <div class="d-sm-flex align-items-baseline report-summary-header w-100">
+          <h1 class="font-weight-semibold mt-2">{{ 'form-values' | translate }}</h1>
+          <span class="ml-auto">
+            <button type="button" class="btn btn-secondary btn-sm mb-1 ml-1" (click)="backClicked()">
+              <i class="icon-action-undo btn-icon-prepend"></i> {{ 'btn-return' | translate }}
+            </button>
+            <button *ngIf="ifAdmin" type="button" class="btn btn-success btn-sm mb-1 ml-1"
+              (click)="reload('/monographie/edit/' + idRevue)">
+              <i class="icon-pencil btn-icon-prepend"></i> {{ 'btn-edit' | translate }}
+            </button>
+          </span>
         </div>
       </div>
-      <div class="b-white p-3 mt-m-10">
-        <!-- Alert notification div -->
-        <div class="alert alert-success alert-dismissible fade show cacherVisible" role="alert" id="alert-periodique">
-          {{ 'message.action-text' | translate}}
-          <button type="button"  class="close" (click)="methodesGlobal.nonAfficher('alert-periodique')" >
-            <span aria-hidden="true">&times;</span>
-          </button>
+
+      <div class="alert alert-success alert-dismissible fade show cacherVisible" role="alert" id="alert-periodique">
+        {{ 'message.action-text' | translate }}
+        <button type="button" class="close" (click)="methodesGlobal.nonAfficher('alert-periodique')">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <div class="fiche-card">
+        <div class="fiche-header">
+          <i class="material-icons fiche-icone">library_books</i>
+          <span class="fiche-titre">{{ revue.titre }}</span>
+          <span class="fiche-id">n°&nbsp;{{ revue.idRevue }}</span>
         </div>
-        <div class="ListWrapper">
-          <div class="ListHeader">
-            <h3 class="titre-list"> <i class="material-icons icon-titre">library_books</i>{{revue.titre}}</h3>
+
+        <div class="fiche-body">
+          <div class="fiche-row" *ngIf="revue.modeAchat">
+            <span class="fiche-label">{{ 'modeAchat' | translate }}</span>
+            <span class="fiche-valeur">{{ nomMode }}</span>
           </div>
-          <div class="ListArea">
-            <div *ngIf="revue.modeAchat"><i class="material-icons">double_arrow</i>{{ 'modeAchat' | translate}} : {{nomMode}}</div>
-            <div *ngIf="revue.ISBN"><i class="material-icons">double_arrow</i>{{ 'ISBN' | translate}} : {{revue.ISBN}}</div>
-            <div *ngIf="revue.EISBN"><i class="material-icons">double_arrow</i>{{ 'EISBN' | translate}} : {{revue.EISBN}}</div>
-            <div *ngIf="revue.auteur"><i class="material-icons">double_arrow</i>{{ 'auteur' | translate}} : {{revue.auteur}}</div>
-            <div *ngIf="revue.editeur"><i class="material-icons">double_arrow</i>{{ 'editeur' | translate}} : {{revue.editeur}}</div>
-            <div *ngIf="revue.edition"><i class="material-icons">double_arrow</i>{{ 'edition' | translate}} : {{revue.edition}}</div>
-            <div *ngIf="revue.fournisseur"><i class="material-icons">double_arrow</i>{{ 'fournisseur' | translate}} : {{revue.fournisseur}}</div>
-            <div *ngIf="revue.sujet"><i class="material-icons">double_arrow</i>{{ 'sujet' | translate}} : {{revue.sujet}} </div>
-            <div *ngIf="revue.plateforme"><i class="material-icons">double_arrow</i>{{ 'plateforme' | translate}} : {{revue.plateforme}}</div>
-            <div *ngIf="revue.publicationEnLigne"><i class="material-icons">double_arrow</i>{{ 'publicationEnLigne' | translate}} : {{revue.publicationEnLigne}}</div>
-            <div *ngIf="revue.nbrExemplaire"><i class="material-icons">double_arrow</i>{{ 'nbrExemplaire' | translate}} : {{revue.nbrExemplaire}}</div>
-            <div *ngIf="revue.nbrUsagers"><i class="material-icons">double_arrow</i>{{ 'nbrUsagers' | translate}} : {{revue.nbrUsagers}}</div>
-            <div *ngIf="revue.DOI"><i class="material-icons">double_arrow</i>{{ 'DOI' | translate}} : {{revue.DOI}}</div>
-            <div *ngIf="revue.type"><i class="material-icons">double_arrow</i>{{ 'type' | translate}} : {{revue.type}}</div>
-            <div *ngIf="revue.responsabilite"><i class="material-icons">double_arrow</i>{{ 'responsabilite' | translate}} : {{revue.responsabilite}}</div>
-            <div *ngIf="revue.typeAcquisition"><i class="material-icons">double_arrow</i>{{ 'typeAcquisition' | translate}} : {{revue.typeAcquisition}}</div>
-            <div *ngIf="revue.prix"><i class="material-icons">double_arrow</i>{{ 'prix' | translate}} : {{revue.prix}} $</div>
-            <div *ngIf="revue.periodeBudgetaire"><i class="material-icons">double_arrow</i>{{ 'periodeBudgetaire' | translate}} : {{revue.periodeBudgetaire}}</div>
-            <div *ngIf="revue.dateAcquisition"><i class="material-icons">double_arrow</i>{{ 'dateAcquisition' | translate}} : {{revue.dateAcquisition}}</div>
-            <div *ngIf="revue.bibliotheque"><i class="material-icons">double_arrow</i>{{ 'bibliotheque' | translate}} : {{revue.bibliotheque}}</div>
-            <div *ngIf="revue.fond"><i class="material-icons">double_arrow</i>{{ 'fond' | translate}} : {{revue.fond}}</div>
-            <div *ngIf="revue.PO"><i class="material-icons">double_arrow</i>{{ 'PO' | translate}} : {{revue.PO}}</div>
-            <div *ngIf="revue.note"><i class="material-icons">double_arrow</i>{{ 'note' | translate}} : {{revue.note}}</div>
+          <div class="fiche-row" *ngIf="revue.typeAcquisition">
+            <span class="fiche-label">{{ 'typeAcquisition' | translate }}</span>
+            <span class="fiche-valeur">{{ revue.typeAcquisition }}</span>
           </div>
-          <!-- Affichage de la date de modification avec un style distinct si elle existe -->
-          <div *ngIf="this.dateM" class="date-modification">
-            <p>{{ 'dateDM' | translate }} : <span class="highlight">{{ this.dateM }}</span></p>
+          <div class="fiche-row" *ngIf="revue.ISBN">
+            <span class="fiche-label">{{ 'ISBN' | translate }}</span>
+            <span class="fiche-valeur">{{ revue.ISBN }}</span>
           </div>
+          <div class="fiche-row" *ngIf="revue.EISBN">
+            <span class="fiche-label">{{ 'EISBN' | translate }}</span>
+            <span class="fiche-valeur">{{ revue.EISBN }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="revue.auteur">
+            <span class="fiche-label">{{ 'auteur' | translate }}</span>
+            <span class="fiche-valeur">{{ revue.auteur }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="revue.editeur">
+            <span class="fiche-label">{{ 'editeur' | translate }}</span>
+            <span class="fiche-valeur">{{ revue.editeur }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="revue.edition">
+            <span class="fiche-label">{{ 'edition' | translate }}</span>
+            <span class="fiche-valeur">{{ revue.edition }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="revue.fournisseur">
+            <span class="fiche-label">{{ 'fournisseur' | translate }}</span>
+            <span class="fiche-valeur">{{ revue.fournisseur }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="revue.plateforme">
+            <span class="fiche-label">{{ 'plateforme' | translate }}</span>
+            <span class="fiche-valeur">{{ revue.plateforme }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="revue.publicationEnLigne">
+            <span class="fiche-label">{{ 'publicationEnLigne' | translate }}</span>
+            <span class="fiche-valeur">{{ revue.publicationEnLigne }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="revue.DOI">
+            <span class="fiche-label">{{ 'DOI' | translate }}</span>
+            <span class="fiche-valeur">{{ revue.DOI }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="revue.type">
+            <span class="fiche-label">{{ 'type' | translate }}</span>
+            <span class="fiche-valeur">{{ revue.type }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="revue.responsabilite">
+            <span class="fiche-label">{{ 'responsabilite' | translate }}</span>
+            <span class="fiche-valeur">{{ revue.responsabilite }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="revue.nbrExemplaire">
+            <span class="fiche-label">{{ 'nbrExemplaire' | translate }}</span>
+            <span class="fiche-valeur">{{ revue.nbrExemplaire }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="revue.nbrUsagers">
+            <span class="fiche-label">{{ 'nbrUsagers' | translate }}</span>
+            <span class="fiche-valeur">{{ revue.nbrUsagers }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="revue.prix">
+            <span class="fiche-label">{{ 'prix' | translate }}</span>
+            <span class="fiche-valeur">{{ revue.prix }}&nbsp;$</span>
+          </div>
+          <div class="fiche-row" *ngIf="revue.periodeBudgetaire">
+            <span class="fiche-label">{{ 'periodeBudgetaire' | translate }}</span>
+            <span class="fiche-valeur">{{ revue.periodeBudgetaire }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="revue.dateAcquisition">
+            <span class="fiche-label">{{ 'dateAcquisition' | translate }}</span>
+            <span class="fiche-valeur">{{ revue.dateAcquisition }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="revue.bibliotheque">
+            <span class="fiche-label">{{ 'bibliotheque' | translate }}</span>
+            <span class="fiche-valeur">{{ revue.bibliotheque }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="revue.fond">
+            <span class="fiche-label">{{ 'fond' | translate }}</span>
+            <span class="fiche-valeur">{{ revue.fond }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="revue.PO">
+            <span class="fiche-label">{{ 'PO' | translate }}</span>
+            <span class="fiche-valeur">{{ revue.PO }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="revue.sujet">
+            <span class="fiche-label">{{ 'sujet' | translate }}</span>
+            <span class="fiche-valeur">{{ revue.sujet }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="revue.note">
+            <span class="fiche-label">{{ 'note' | translate }}</span>
+            <span class="fiche-valeur">{{ revue.note }}</span>
+          </div>
+        </div>
+
+        <div class="fiche-footer" *ngIf="dateM">
+          {{ 'dateDM' | translate }}&nbsp;: <strong>{{ dateM }}</strong>
         </div>
       </div>
+
     </div>
-    <!-- fin contenu page -->
-    <!-- Contenu footer -->
     <app-footer></app-footer>
   </div>
 </div>

@@ -50,30 +50,7 @@
         </div>
         <div class="page-header mt-3">
           <h4 class="mt-3 text-uppercase"></h4>
-                <button type="button" class="btn btn-success mr-2" data-toggle="modal" data-target="#modal-enregistrer"><i class="fa fa-save btn-icon-prepend"></i> {{bouttonAction}}</button>
-
-                <!-- Modal pour modifier-->
-                <div class="modal fade" id="modal-enregistrer" tabindex="-1" role="dialog" aria-labelledby="modal-enregistrer" aria-hidden="true">
-                  <div class="modal-dialog" role="document">
-                    <div class="modal-content">
-                      <div class="modal-header">
-                        <h2 class="modal-title" id="exampleModalLabel">{{'message.confirmer-titre'| translate }}</h2>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                          <span aria-hidden="true">×</span>
-                        </button>
-                      </div>
-                      <div class="modal-body">
-                        {{'message.confirmer-text'| translate }}
-                      </div>
-                      <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal"> {{'btn-annuler'| translate}}</button>
-                        <button type="button" class="btn btn-primary btn-sm" data-dismiss="modal" id="add-boutton" (click)="postFond(this.methodesGlobal.getValue(titre.value),this.methodesGlobal.getValue(description.value));" > {{'btn-ajouter'| translate }}</button>
-                        <button type="button" class=" btn btn-primary btn-sm " id="save-boutton" data-dismiss="modal"
-                                (click)="update(this.methodesGlobal.convertNumber(this.methodesGlobal.getValue(idFond.value)),this.methodesGlobal.getValue(titre.value),this.methodesGlobal.getValue(description.value));"> {{'btn-enregistrer'| translate }}</button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <button type="button" class="btn btn-success mr-2" (click)="confirmerEnregistrement(titre.value, description.value, idFond.value)"><i class="fa fa-save btn-icon-prepend"></i> {{bouttonAction}}</button>
         </div>
       </form>
       <hr>
@@ -83,50 +60,44 @@
       <div class="noVisible" *ngFor="let fond of fonds$ | async"></div>
       <div class="table-responsive ml-3" *ngIf="listeFonds">
         <!-- Garder pour post action -->
-        <table  mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8 w-100"  >
-          <!-- ID Column -->
-          <ng-container matColumnDef="numero" >
-            <th *matHeaderCellDef mat-sort-header class="w-10 pl-2"> {{'numero'| translate }} </th>
-            <td *matCellDef="let row " class="w-10 p-3" > {{row.numero}} </td>
+        <table mat-table [dataSource]="dataSource" matSort class="mat-table-pro">
+          <!-- No Column -->
+          <ng-container matColumnDef="numero">
+            <th *matHeaderCellDef mat-sort-header class="mat-w-5"> {{'numero'| translate}} </th>
+            <td *matCellDef="let row" class="mat-w-5"> {{row.numero}} </td>
           </ng-container>
-          <!-- note Column -->
+          <!-- Titre Column -->
           <ng-container matColumnDef="titre">
-            <th *matHeaderCellDef mat-sort-header class="w-25" > {{'titre'| translate }} </th>
-            <td  *matCellDef="let row" class="w-25"> {{row.titre}} </td>
+            <th *matHeaderCellDef mat-sort-header class="mat-w-15"> {{'titre'| translate}} </th>
+            <td *matCellDef="let row" class="mat-w-15"> {{row.titre}} </td>
           </ng-container>
+          <!-- Description Column -->
           <ng-container matColumnDef="description">
-            <th *matHeaderCellDef mat-sort-header class="w-30" > {{'description'| translate }} </th>
-            <td  *matCellDef="let row" class="w-30"> {{row.description}} </td>
+            <th *matHeaderCellDef mat-sort-header class="mat-w-50"> {{'description'| translate}} </th>
+            <td *matCellDef="let row" class="mat-w-50"> {{row.description}} </td>
           </ng-container>
+          <!-- Date Column -->
           <ng-container matColumnDef="dateM">
-            <th *matHeaderCellDef mat-sort-header class="w-15" > {{'dateM'| translate }} </th>
-            <td  *matCellDef="let row" class="w-15"> {{row.dateM | date:'short': 'fr'}} </td>
+            <th *matHeaderCellDef mat-sort-header class="mat-w-20"> {{'dateM'| translate}} </th>
+            <td *matCellDef="let row" class="mat-w-20"> {{row.dateM | date:'short': 'fr'}} </td>
           </ng-container>
-
-          <!-- Consulter Column -->
-          <ng-container matColumnDef="modiffier" >
-            <th *matHeaderCellDef   class=" w-10 text-center"> {{'btn-modifier'| translate }} </th>
-            <td  *matCellDef="let row" class="w-10 text-center ">
-              <button type="button" class="btn btn-dark btn-rounded btn-icon btn-sm" title="{{'btn-modifier'| translate }}"  (click)="apliquerModifier(row.idFond)">
-                <i class="icon-note"></i>
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
+            <th *matHeaderCellDef class="mat-w-10" style="text-align:right;padding-right:16px;">Actions</th>
+            <td *matCellDef="let row" class="mat-w-10" style="text-align:right;padding-right:16px;">
+              <button type="button" class="btn-ico btn-ico-edit"
+                      title="{{'btn-modifier'| translate}}" (click)="apliquerModifier(row.idFond)">
+                <i class="icon-pencil"></i>
               </button>
-            </td>
-          </ng-container>
-          <!-- Supprimer Column -->
-          <ng-container matColumnDef="supprimer" >
-            <th *matHeaderCellDef   class=" w-10 text-center"> {{'btn-supprimer'| translate }} </th>
-            <td  *matCellDef="let row" class="w-10 text-center">
-              <button  mat-icon-button (click)="deleteFond(row.idFond)">
-                <mat-icon  color="warn">
-                  delete
-                </mat-icon>
+              <button type="button" class="btn-ico btn-ico-delete"
+                      title="{{'btn-supprimer'| translate}}" (click)="confirmerSuppression(row.idFond)">
+                <i class="icon-trash"></i>
               </button>
             </td>
           </ng-container>
 
           <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
-          <mat-row *matRowDef="let row; columns: displayedColumns;">
-          </mat-row>
+          <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
         </table>
 
         <mat-paginator [pageSizeOptions]="[15, 25, 50, 100]"></mat-paginator>

@@ -1,8 +1,78 @@
-/*champ a valider*/
-.error-class{
-  border: 1px solid #d5084c;
+/* ── Validation ─────────────────────────────────────────────── */
+.error-class { border: 1px solid #d5084c; }
+.valid-class  { border: 1px solid #aab2bd; }
+
+/* ── Wrapper général du formulaire ──────────────────────────── */
+.form-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 12px 28px 8px 16px;
 }
 
-.valid-class{
-  border: 1px solid #aab2bd;
+/* ── Regroupement de lignes (section) ───────────────────────── */
+.form-section {
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+}
+
+/* ── Labels uniformes ───────────────────────────────────────── */
+.form-group label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6c757d;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 4px;
+  display: block;
+}
+
+/* ── Inputs Bootstrap uniformes ─────────────────────────────── */
+.form-control {
+  font-size: 13px;
+  height: 36px;
+  border-radius: 5px;
+  border: 1px solid #ced4da;
+  padding: 6px 10px;
+  color: #212529;
+  background: #fff;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.form-control:focus {
+  border-color: #86b7fe;
+  box-shadow: 0 0 0 3px rgba(13,110,253,0.12);
+  outline: none;
+}
+select.form-control { padding-right: 28px; }
+
+/* ── Bouton calendrier — intégré visuellement ───────────────── */
+.input-group .form-control { border-right: none; border-radius: 5px 0 0 5px; }
+
+.btn-calendar {
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid #ced4da;
+  border-left: none;
+  border-radius: 0 5px 5px 0;
+  background: #f8f9fa;
+  color: #495057;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  display: flex;
+  align-items: center;
+}
+.btn-calendar:hover {
+  background: #e9ecef;
+  border-color: #adb5bd;
+  color: #212529;
+}
+.input-group:focus-within .btn-calendar {
+  border-color: #86b7fe;
+}
+
+/* ── Zone des boutons d'action ──────────────────────────────── */
+.action-row {
+  padding: 20px 0 12px;
+  border-top: 1px solid #f0f2f5;
+  margin-top: 8px;
 }

@@ -1,75 +1,151 @@
 <!-- Integrer le top de chaque page -->
 <app-header></app-header>
-<!-- Integrer le carcase de chaque page --->
 <div class="container-fluid page-body-wrapper">
   <app-menu></app-menu>
-  <div class="main-panel">
-    <div class="content-wrapper">
-      <!-- Contenu de la page d'accueil-->
-      <!-- Jumbotron -->
-      <div class="jumbotron jumbotron-billboard text-center bg-dark">
-        <div class="img"></div>
-        <div class="container pt ">
-          <div class="mt-2 text-color">
-            <h1 class="shadow-sm f-42">{{'home.titre'| translate }} </h1>
-            <span class="text-warning-2">{{'home.sous-titre-list'| translate}}</span>
-              <ul class="list-unstyled list-group-horizontal f-16 f-gray" >
-                <li>{{'home.sous-titre-list1'| translate}}</li>
-                <li>{{'home.sous-titre-list2'| translate}}</li>
-                <li>{{'home.sous-titre-list3'| translate}}</li>
-                <li>{{'home.sous-titre-list4'| translate}}</li>
-              </ul>
+  <div class="main-panel mt-5">
+    <div class="content-wrapper acc-wrapper">
+
+      <!-- ── HERO ─────────────────────────────────────── -->
+      <section class="acc-hero">
+        <div class="acc-hero__bg"></div>
+        <div class="acc-hero__inner">
+          <h1 class="acc-hero__title">{{ 'home.titre' | translate }}</h1>
+          <p class="acc-hero__desc">{{ 'home.sous-titre-list' | translate }}</p>
+          <div class="acc-hero__tags">
+            <span class="acc-tag">{{ 'home.sous-titre-list1' | translate }}</span>
+            <span class="acc-tag">{{ 'home.sous-titre-list2' | translate }}</span>
+            <span class="acc-tag">{{ 'home.sous-titre-list3' | translate }}</span>
           </div>
-            <form >
-              <div class="row">
-                <div class="col-md-7 offset-2">
-                   <input id="rechercher" type="text" class="form-control rounded-0" placeholder="{{'home.placeholder'| translate}}">
-                </div>
-                <div class="col-md-2">
-                   <button id = "getMessage" class = "btn btn-primary rounded-0 w-100" (click)="rechercherMotCle(methodesGlobal.returnValueInputId('rechercher'))">Rechercher</button>
-                </div>
-              </div>
-            </form>
+          <div class="acc-hero__search">
+            <input id="rechercher" type="text" class="acc-search-input"
+                   placeholder="{{ 'home.placeholder' | translate }}">
+            <button class="acc-search-btn"
+                    (click)="rechercherMotCle(methodesGlobal.returnValueInputId('rechercher'))">
+              <i class="fa fa-search"></i> Rechercher
+            </button>
+          </div>
         </div>
-      </div>
-      <!-- Jumbotron -->
-      <div class="mt-2">
-        <div class="container">
-          <div class="row">
-            <div class="col-md-12">
-              <div class="d-flex justify-content-between align-items-center activity">
-                <div><h2 class="text-success">{{'home.cards-list'| translate}} ({{listeMode.length}})</h2></div>
-              </div>
-              <div>
-                <ul class="list list-inline" *ngFor="let rep of this.listeMode">
-                  <li  class="d-flex justify-content-between bg-white p-2 mt-2 shadow-sm home-link" (click)="rechercherParMode(rep.nom)">
-                    <div class="d-flex flex-row align-items-center">
-                      <div class="ml-2">
-                        <h4 class="mb-0">{{rep.nom}}</h4>
-                        <div class="d-flex flex-row mt-1 text-black-50 date-time">
-                          <div *ngIf="rep.programmes"><i class="icon-folder-alt"></i><span class="ml-2">Programmes:</span></div>
-                          <div class="ml-3"><span class="ml-2">{{rep.programmes}}</span></div>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="d-flex flex-row align-items-center">
-                      <div class="d-flex flex-column mr-2 " >
-                        <small class="font-weight-bold">Dernière mise à jour :</small>
-                        <small *ngIf="!rep.dateM">{{rep.dateA | date:'short': 'fr'}}</small>
-                        <small *ngIf="rep.dateM">{{rep.dateM | date:'short': 'fr'}}</small>
-                      </div>
-                    </div>
-                  </li>
-                </ul>
-              </div>
+      </section>
+
+      <!-- ── STATISTIQUES ──────────────────────────────── -->
+      <section class="acc-stats">
+        <div class="acc-stats__grid">
+
+          <div class="acc-stat">
+            <div class="acc-stat__ico acc-stat__ico--blue">
+              <i class="fa fa-book"></i>
+            </div>
+            <div class="acc-stat__body">
+              <span class="acc-stat__num">{{ totalRevues }}</span>
+              <span class="acc-stat__lbl">Monographies électroniques</span>
+            </div>
+          </div>
+
+          <div class="acc-stat">
+            <div class="acc-stat__ico acc-stat__ico--violet">
+              <i class="fa fa-film"></i>
+            </div>
+            <div class="acc-stat__body">
+              <span class="acc-stat__num">{{ totalFilms }}</span>
+              <span class="acc-stat__lbl">Kanopy</span>
+            </div>
+          </div>
+
+          <div class="acc-stat">
+            <div class="acc-stat__ico acc-stat__ico--teal">
+              <i class="fa fa-exchange"></i>
+            </div>
+            <div class="acc-stat__body">
+              <span class="acc-stat__num">{{ totalPrets }}</span>
+              <span class="acc-stat__lbl">Prêt numérique</span>
+            </div>
+          </div>
+
+          <div class="acc-stat acc-stat--featured">
+            <div class="acc-stat__ico acc-stat__ico--green">
+              <i class="fa fa-database"></i>
+            </div>
+            <div class="acc-stat__body">
+              <span class="acc-stat__num">{{ totalRessources }}</span>
+              <span class="acc-stat__lbl">Total des ressources</span>
+            </div>
+          </div>
+
+          <div class="acc-stat">
+            <div class="acc-stat__ico acc-stat__ico--slate">
+              <i class="fa fa-refresh"></i>
+            </div>
+            <div class="acc-stat__body">
+              <span class="acc-stat__num acc-stat__num--date">{{ lastDateM | date:'dd MMM yyyy' }}</span>
+              <span class="acc-stat__lbl">Dernière mise à jour</span>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ── CONTENU PRINCIPAL ─────────────────────────── -->
+      <section class="acc-content">
+
+        <!-- Modes d'achat -->
+        <div class="acc-modes">
+          <div class="acc-panel-hd">
+            <div class="acc-panel-hd__left">
+              <i class="fa fa-tags acc-panel-hd__ico"></i>
+              <h2 class="acc-panel-hd__title">{{ 'home.cards-list' | translate }}</h2>
+              <span class="acc-count">{{ listeMode.length }}</span>
+            </div>
+          </div>
+
+          <div class="acc-chips">
+            <div class="acc-chip" *ngFor="let rep of listeMode" (click)="rechercherParMode(rep.nom)"
+                 title="{{ rep.programmes || rep.nom }}">
+              <span class="acc-chip__ico"><i class="fa fa-tag"></i></span>
+              <span>{{ rep.nom }}</span>
             </div>
           </div>
         </div>
-      </div>
+
+        <!-- À propos -->
+        <aside class="acc-aside">
+          <div class="acc-about">
+            <div class="acc-about__header">
+              <div class="acc-about__icons">
+                <span class="acc-about__ico acc-about__ico--blue"><i class="fa fa-book"></i></span>
+                <span class="acc-about__ico acc-about__ico--violet"><i class="fa fa-film"></i></span>
+              </div>
+              <h3 class="acc-about__title">À propos de MÉLA</h3>
+            </div>
+            <p class="acc-about__desc">
+              MÉLA centralise l'ensemble des monographies électroniques et des ressources vidéo
+              Kanopy acquises par l'Université de Montréal. Elle offre une vue unifiée des
+              acquisitions, des modes d'achat et de l'historique des collections numériques.
+            </p>
+            <ul class="acc-about__features">
+              <li>
+                <span class="acc-about__feat-ico"><i class="fa fa-check"></i></span>
+                <span>Recherche par titre, ISBN ou mode d'achat</span>
+              </li>
+              <li>
+                <span class="acc-about__feat-ico"><i class="fa fa-check"></i></span>
+                <span>Suivi des acquisitions EBA, PDA et consortiums</span>
+              </li>
+              <li>
+                <span class="acc-about__feat-ico"><i class="fa fa-check"></i></span>
+                <span>Export Excel des données filtrées</span>
+              </li>
+              <li>
+                <span class="acc-about__feat-ico"><i class="fa fa-check"></i></span>
+                <span>Intégration Kanopy et prêt numérique</span>
+              </li>
+            </ul>
+          </div>
+        </aside>
+
+      </section>
+
     </div>
     <!-- Contenu footer -->
     <app-footer></app-footer>
   </div>
 </div>
-
-

@@ -1,49 +1,78 @@
-<!-- Integrer le top de chaque page -->
 <app-header></app-header>
-<!-- Integrer le carcase de chaque page -->
 <div class="container-fluid page-body-wrapper">
   <app-menu></app-menu>
   <div class="main-panel">
     <div class="content-wrapper" *ngIf="idFilm">
-      <!-- Contenu de la page liste des periodiques -->
-      <div class="page-header mt-4">
-        <div  class="d-sm-flex align-items-baseline report-summary-header w-100 mt-2">
-          <h4> {{ 'form-values' | translate}}
-            <span  > | {{ 'idFilm' | translate}} = {{film.idFilm}}</span>
-          </h4>
-          <span  class="ml-auto">
-              <button type="button" class="btn btn-secondary btn-sm mb-1 ml-1" (click)="backClicked()" >
-                <i class="icon-action-undo btn-icon-prepend"></i> {{ 'btn-return' | translate}} </button>
-              <button *ngIf="ifAdmin" type="button" class="btn btn-success btn-sm mb-1 ml-1" (click)="reload('/film/edit/'+idFilm)" >
-                <i class="icon-pencil btn-icon-prepend"></i> {{ 'btn-edit' | translate}} </button>
+
+      <div class="page-header mt-3">
+        <div class="d-sm-flex align-items-baseline report-summary-header w-100">
+          <h1 class="font-weight-semibold mt-2">{{ 'form-values' | translate }}</h1>
+          <span class="ml-auto">
+            <button type="button" class="btn btn-secondary btn-sm mb-1 ml-1" (click)="backClicked()">
+              <i class="icon-action-undo btn-icon-prepend"></i> {{ 'btn-return' | translate }}
+            </button>
+            <button *ngIf="ifAdmin" type="button" class="btn btn-success btn-sm mb-1 ml-1"
+              (click)="reload('/film/edit/' + idFilm)">
+              <i class="icon-pencil btn-icon-prepend"></i> {{ 'btn-edit' | translate }}
+            </button>
           </span>
         </div>
       </div>
-      <div class="b-white p-3 mt-m-10">
-        <div class="ListWrapper">
-          <div class="ListHeader">
-            <h3 class="titre-list"> <i class="material-icons icon-titre">movie</i>{{film.titre}}</h3>
+
+      <div class="fiche-card">
+        <div class="fiche-header">
+          <i class="material-icons fiche-icone">movie</i>
+          <span class="fiche-titre">{{ film.titre }}</span>
+          <span class="fiche-id">n°&nbsp;{{ film.idFilm }}</span>
+        </div>
+
+        <div class="fiche-body">
+          <div class="fiche-row" *ngIf="film.modeAchat">
+            <span class="fiche-label">{{ 'modeAchat' | translate }}</span>
+            <span class="fiche-valeur">{{ nomMode }}</span>
           </div>
-          <div class="ListArea">
-            <div *ngIf="film.modeAchat"><i class="material-icons">double_arrow</i>{{ 'modeAchat' | translate}} : {{nomMode}}</div>
-            <div *ngIf="film.kanopyID"><i class="material-icons">double_arrow</i>{{ 'kanopyID' | translate}} : {{film.kanopyID}}</div>
-            <div *ngIf="film.realisateur"><i class="material-icons">double_arrow</i>{{ 'realisateur' | translate}} : {{film.realisateur}} </div>
-            <div *ngIf="film.production"><i class="material-icons">double_arrow</i>{{ 'production' | translate}} : {{film.production}}</div>
-            <div *ngIf="film.annee"><i class="material-icons">double_arrow</i>{{ 'annee' | translate}} : {{film.annee}}</div>
-            <div *ngIf="film.debutLicence"><i class="material-icons">double_arrow</i>{{ 'debutLicence' | translate}} : {{film.debutLicence}}</div>
-            <div *ngIf="film.finLicence" [ngClass]="expirer ? 'red' : ''"><i class="material-icons">double_arrow</i>{{ 'finLicence' | translate}} : {{film.finLicence}}</div>
-            <div *ngIf="film.statut"><i class="material-icons">double_arrow</i>{{ 'statut' | translate}} : {{film.statut}}</div>
-            <div *ngIf="film.note"><i class="material-icons">double_arrow</i>{{ 'note' | translate}} : {{film.note}}</div>
+          <div class="fiche-row" *ngIf="film.kanopyID">
+            <span class="fiche-label">{{ 'kanopyID' | translate }}</span>
+            <span class="fiche-valeur">{{ film.kanopyID }}</span>
           </div>
-          <!-- Affichage de la date de modification avec un style distinct si elle existe -->
-          <div *ngIf="this.dateM" class="date-modification">
-            <p>{{ 'dateDM' | translate }} : <span class="highlight">{{ this.dateM }}</span></p>
+          <div class="fiche-row" *ngIf="film.realisateur">
+            <span class="fiche-label">{{ 'realisateur' | translate }}</span>
+            <span class="fiche-valeur">{{ film.realisateur }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="film.production">
+            <span class="fiche-label">{{ 'production' | translate }}</span>
+            <span class="fiche-valeur">{{ film.production }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="film.annee">
+            <span class="fiche-label">{{ 'annee' | translate }}</span>
+            <span class="fiche-valeur">{{ film.annee }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="film.statut">
+            <span class="fiche-label">{{ 'statut' | translate }}</span>
+            <span class="fiche-valeur">{{ film.statut }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="film.debutLicence">
+            <span class="fiche-label">{{ 'debutLicence' | translate }}</span>
+            <span class="fiche-valeur">{{ film.debutLicence }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="film.finLicence">
+            <span class="fiche-label">{{ 'finLicence' | translate }}</span>
+            <span class="fiche-valeur" [class.fiche-valeur--expire]="expirer">
+              {{ film.finLicence }}<span *ngIf="expirer">&nbsp;— expirée</span>
+            </span>
+          </div>
+          <div class="fiche-row" *ngIf="film.note">
+            <span class="fiche-label">{{ 'note' | translate }}</span>
+            <span class="fiche-valeur">{{ film.note }}</span>
           </div>
         </div>
+
+        <div class="fiche-footer" *ngIf="dateM">
+          {{ 'dateDM' | translate }}&nbsp;: <strong>{{ dateM }}</strong>
+        </div>
       </div>
+
     </div>
-    <!-- fin contenu page -->
-    <!-- Contenu footer -->
     <app-footer></app-footer>
   </div>
 </div>

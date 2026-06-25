@@ -26,7 +26,7 @@
             </mat-form-field>
           </div>
           <div class="table-responsive w-100">
-            <table  mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8 w-100" id="table-logs-ang" >
+            <table  mat-table [dataSource]="dataSource" matSort class="mat-table-pro" id="table-logs-ang" >
 
               <!-- ID Column -->
               <ng-container matColumnDef="numero" >
@@ -75,11 +75,13 @@
                 <th *matHeaderCellDef mat-sort-header  class="font-weight-bold w-10"> {{ 'dateA' | translate}} </th>
                 <td  *matCellDef="let row" class="w-10"> {{row.dateA | date:'short': 'fr'}} </td>
               </ng-container>
-              <!-- Consulter Column -->
-              <ng-container matColumnDef="supprimer" >
-                <th *matHeaderCellDef   class="font-weight-bold w-10 pr-1 text-center"> {{ 'btn-supprimer' | translate}} </th>
-                <td  *matCellDef="let row" class="w-10 text-center pr-1">
-                  <button type="button" class="btn btn-danger btn-rounded btn-icon btn-sm" title="Supprimer la fiche" (click)="addValue(row.idLog)" data-toggle="modal" data-target="#modal-supprimer" >
+              <!-- Actions Column -->
+              <ng-container matColumnDef="supprimer">
+                <th *matHeaderCellDef style="text-align:right;padding-right:16px;">Actions</th>
+                <td *matCellDef="let row" style="text-align:right;padding-right:16px;">
+                  <button type="button" class="btn-ico btn-ico-delete"
+                          title="{{ 'btn-supprimer' | translate }}"
+                          (click)="confirmerSuppression(row.idLog)">
                     <i class="icon-trash"></i>
                   </button>
                 </td>
@@ -101,29 +103,6 @@
           </div>
         </div>
       </div>
-    <input type="hidden" id="idLog" name="idRevue" #idLog value="">
-    <!-- Modal pour supprimer-->
-    <div class="modal fade" id="modal-supprimer" tabindex="-1" role="dialog" aria-labelledby="modal-enregistrer" aria-hidden="true">
-      <div class="modal-dialog" role="document">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h4 class="modal-title" id="modal-supprimer-Label">{{'message.supprimer-titre'| translate}}</h4>
-            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-              <span aria-hidden="true">×</span>
-            </button>
-          </div>
-          <div class="modal-body">
-            {{'message.supprimer-text'| translate}}
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary btn-sm"  data-dismiss="modal"> <i class="icon-close btn-icon-prepend"></i> {{'btn-annuler'| translate}}</button>
-            <button type="button" class="btn btn-danger btn-sm" (click)="deleteLog(this.methodesGlobal.getValue(idLog.value))" data-dismiss="modal" ><i class="fa fa-trash btn-icon-prepend"></i> {{'btn-supprimer'| translate}}</button>
-          </div>
-        </div>
-      </div>
-    </div>
-    <!-- fin note -->
-    <div class="noVisible" *ngFor="let log of logs$ | async"></div>
     <!-- Contenu footer -->
     <app-footer></app-footer>
   </div>

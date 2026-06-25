@@ -1,61 +1,42 @@
-.loading-container{
+/* ── Spinner ────────────────────────────────────────────────── */
+.loading-container {
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.spinner {
-  width: 200px;
-  height: 200px;
-}
-
-.spinner svg {
-  animation: rotate 1.5s linear infinite;
-  height: 100%;
-  width: 100%;
-}
-
+.spinner { width: 200px; height: 200px; }
+.spinner svg { animation: rotate 1.5s linear infinite; height: 100%; width: 100%; }
 .spinner circle {
   stroke-dasharray: 1,200;
   stroke-dashoffset: 0;
-  animation:
-    dash 1.5s ease-in-out infinite 0s,
-    color 6s ease-in-out infinite -0.75s;
+  animation: dash 1.5s ease-in-out infinite 0s, color 6s ease-in-out infinite -0.75s;
   stroke-linecap: round;
   fill: none;
-  stroke-width:3;
+  stroke-width: 3;
 }
-
-@keyframes rotate {
-  100% {
-    -webkit-transform: rotate(360deg);
-    transform: rotate(360deg);
-  }
-}
+@keyframes rotate { 100% { transform: rotate(360deg); } }
 @keyframes dash {
-  0% {
-    stroke-dasharray: 1,200;
-    stroke-dashoffset: 0;
-  }
-  50% {
-    stroke-dasharray: 89,200;
-    stroke-dashoffset: -35;
-  }
-  100% {
-    stroke-dasharray: 89,200;
-    stroke-dashoffset: -124;
-  }
+  0%   { stroke-dasharray: 1,200;  stroke-dashoffset: 0; }
+  50%  { stroke-dasharray: 89,200; stroke-dashoffset: -35; }
+  100% { stroke-dasharray: 89,200; stroke-dashoffset: -124; }
 }
 @keyframes color {
-  100%, 0% {
-    stroke: #0057AC;
-  }
-  25% {
-    stroke: #024244;
-  }
-  50% {
-    stroke: #F04E24;
-  }
-  75% {
-    stroke: #52B782;
-  }
+  100%,0% { stroke: #0057AC; }
+  25%  { stroke: #024244; }
+  50%  { stroke: #F04E24; }
+  75%  { stroke: #52B782; }
 }
+
+/* ── Largeurs des colonnes (spécifique à la liste monographie) ─ */
+/* ID:4  Titre:22  Mode:7  ISBN:11  EISBN:10  Fourn:8  Édit:8  Kanopy:5  Type:9  Date:9  Actions:7 */
+.col-id          { flex: none; width: 4%;  padding: 0 4px 0 8px; }
+.col-titre       { flex: none; width: 22%; }
+.col-mode        { flex: none; width: 7%;  }
+.col-isbn        { flex: none; width: 11%; }
+.col-eisbn       { flex: none; width: 10%; }
+.col-fournisseur { flex: none; width: 8%;  }
+.col-editeur     { flex: none; width: 8%;  }
+.col-kanopy      { flex: none; width: 5%;  }
+.col-type        { flex: none; width: 9%;  }
+.col-date        { flex: none; width: 9%;  }
+.col-actions     { flex: none; width: 7%;  min-width: 90px; }

@@ -1,55 +1,97 @@
-<!-- Integrer le top de chaque page -->
 <app-header></app-header>
-<!-- Integrer le carcase de chaque page -->
 <div class="container-fluid page-body-wrapper">
   <app-menu></app-menu>
   <div class="main-panel">
     <div class="content-wrapper" *ngIf="idPret">
-      <!-- Contenu de la page liste des periodiques -->
-      <div class="page-header mt-4">
-        <div  class="d-sm-flex align-items-baseline report-summary-header w-100">
-          <h3  class="font-weight-semibold titre-initial">{{ 'form-values' | translate}}
-            <span  > | {{ 'idPret' | translate}} = {{pret.idPret}}</span>
-          </h3>
-          <span  class="ml-auto">
-              <button type="button" class="btn btn-secondary btn-sm mb-1 ml-1" (click)="backClicked()" >
-                <i class="icon-action-undo btn-icon-prepend"></i> {{ 'btn-return' | translate}} </button>
-              <button *ngIf="ifAdmin" type="button" class="btn btn-success btn-sm mb-1 ml-1" (click)="reload('/pret/edit/'+idPret)" >
-                <i class="icon-pencil btn-icon-prepend"></i> {{ 'btn-edit' | translate}} </button>
+
+      <div class="page-header mt-3">
+        <div class="d-sm-flex align-items-baseline report-summary-header w-100">
+          <h1 class="font-weight-semibold mt-2">{{ 'form-values' | translate }}</h1>
+          <span class="ml-auto">
+            <button type="button" class="btn btn-secondary btn-sm mb-1 ml-1" (click)="backClicked()">
+              <i class="icon-action-undo btn-icon-prepend"></i> {{ 'btn-return' | translate }}
+            </button>
+            <button *ngIf="ifAdmin" type="button" class="btn btn-success btn-sm mb-1 ml-1"
+              (click)="reload('/pret/edit/' + idPret)">
+              <i class="icon-pencil btn-icon-prepend"></i> {{ 'btn-edit' | translate }}
+            </button>
           </span>
         </div>
       </div>
-      <div class="b-white p-3 mt-m-10">
-        <div class="ListWrapper">
-          <div class="ListHeader">
-            <h3 class="titre-list"> <i class="material-icons icon-titre">devices</i>{{pret.titre}}</h3>
+
+      <div class="fiche-card">
+        <div class="fiche-header">
+          <i class="material-icons fiche-icone">devices</i>
+          <span class="fiche-titre">{{ pret.titre }}</span>
+          <span class="fiche-id">n°&nbsp;{{ pret.idPret }}</span>
+        </div>
+
+        <div class="fiche-body">
+          <div class="fiche-row" *ngIf="pret.modeAchat">
+            <span class="fiche-label">{{ 'modeAchat' | translate }}</span>
+            <span class="fiche-valeur">{{ nomMode }}</span>
           </div>
-          <div class="ListArea">
-            <div *ngIf="pret.modeAchat"><i class="material-icons">double_arrow</i>{{ 'modeAchat' | translate}} : {{nomMode}}</div>
-            <div *ngIf="pret.auteur"><i class="material-icons">double_arrow</i>{{ 'auteur' | translate}} : {{pret.auteur}}</div>
-            <div *ngIf="pret.editeur"><i class="material-icons">double_arrow</i>{{ 'editeur' | translate}} : {{pret.editeur}}</div>
-            <div *ngIf="pret.ISBN"><i class="material-icons">double_arrow</i>{{ 'ISBN' | translate}} : {{pret.ISBN}}</div>
-            <div *ngIf="pret.format"><i class="material-icons">double_arrow</i>{{ 'format' | translate}} : {{pret.format}}</div>
-            <div *ngIf="pret.prix"><i class="material-icons">double_arrow</i>{{ 'prix' | translate}} : {{pret.prix}} $</div>
-            <div *ngIf="pret.nombrePretAutorises"><i class="material-icons">double_arrow</i>{{ 'nombrePretAutorises' | translate}} : {{pret.nombrePretAutorises}}</div>
-            <div *ngIf="pret.nombrePretSimulAutorises"><i class="material-icons">double_arrow</i>{{ 'nombrePretSimulAutorises' | translate}} : {{pret.nombrePretSimulAutorises}}</div>
-            <div *ngIf="pret.dateAcquisition"><i class="material-icons">double_arrow</i>{{ 'dateAcquisition' | translate}} : {{pret.dateAcquisition}} </div>
-            <div *ngIf="pret.dateExpiration"><i class="material-icons">double_arrow</i>{{ 'dateExpiration' | translate}} : {{pret.dateExpiration}}</div>
-            <div *ngIf="pret.dateEpuisement"><i class="material-icons">double_arrow</i>{{ 'dateEpuisement' | translate}} : {{pret.dateEpuisement}}</div>
-            <div *ngIf="pret.exemplairesActifs"><i class="material-icons">double_arrow</i>{{ 'exemplairesActifs' | translate}} : {{pret.exemplairesActifs}}</div>
-            <div *ngIf="pret.statut"><i class="material-icons">double_arrow</i>{{ 'statut' | translate}} : {{pret.statut}}</div>
-            <div *ngIf="pret.note"><i class="material-icons">double_arrow</i>{{ 'note' | translate}} : {{pret.note}}</div>
+          <div class="fiche-row" *ngIf="pret.statut">
+            <span class="fiche-label">{{ 'statut' | translate }}</span>
+            <span class="fiche-valeur">{{ pret.statut }}</span>
           </div>
-          <!-- Affichage de la date de modification avec un style distinct si elle existe -->
-          <div *ngIf="this.dateM" class="date-modification">
-            <p>{{ 'dateDM' | translate }} : <span class="highlight">{{ this.dateM }}</span></p>
+          <div class="fiche-row" *ngIf="pret.auteur">
+            <span class="fiche-label">{{ 'auteur' | translate }}</span>
+            <span class="fiche-valeur">{{ pret.auteur }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="pret.editeur">
+            <span class="fiche-label">{{ 'editeur' | translate }}</span>
+            <span class="fiche-valeur">{{ pret.editeur }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="pret.ISBN">
+            <span class="fiche-label">{{ 'ISBN' | translate }}</span>
+            <span class="fiche-valeur">{{ pret.ISBN }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="pret.format">
+            <span class="fiche-label">{{ 'format' | translate }}</span>
+            <span class="fiche-valeur">{{ pret.format }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="pret.prix">
+            <span class="fiche-label">{{ 'prix' | translate }}</span>
+            <span class="fiche-valeur">{{ pret.prix }}&nbsp;$</span>
+          </div>
+          <div class="fiche-row" *ngIf="pret.nombrePretAutorises">
+            <span class="fiche-label">{{ 'nombrePretAutorises' | translate }}</span>
+            <span class="fiche-valeur">{{ pret.nombrePretAutorises }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="pret.nombrePretSimulAutorises">
+            <span class="fiche-label">{{ 'nombrePretSimulAutorises' | translate }}</span>
+            <span class="fiche-valeur">{{ pret.nombrePretSimulAutorises }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="pret.exemplairesActifs">
+            <span class="fiche-label">{{ 'exemplairesActifs' | translate }}</span>
+            <span class="fiche-valeur">{{ pret.exemplairesActifs }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="pret.dateAcquisition">
+            <span class="fiche-label">{{ 'dateAcquisition' | translate }}</span>
+            <span class="fiche-valeur">{{ pret.dateAcquisition }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="pret.dateExpiration">
+            <span class="fiche-label">{{ 'dateExpiration' | translate }}</span>
+            <span class="fiche-valeur">{{ pret.dateExpiration }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="pret.dateEpuisement">
+            <span class="fiche-label">{{ 'dateEpuisement' | translate }}</span>
+            <span class="fiche-valeur">{{ pret.dateEpuisement }}</span>
+          </div>
+          <div class="fiche-row" *ngIf="pret.note">
+            <span class="fiche-label">{{ 'note' | translate }}</span>
+            <span class="fiche-valeur">{{ pret.note }}</span>
           </div>
         </div>
+
+        <div class="fiche-footer" *ngIf="dateM">
+          {{ 'dateDM' | translate }}&nbsp;: <strong>{{ dateM }}</strong>
+        </div>
       </div>
+
     </div>
-    <!-- fin contenu page -->
-    <!-- Contenu footer -->
+    <div class="noVisible" *ngFor="let pret of prets$ | async"></div>
     <app-footer></app-footer>
   </div>
-  <!-- garder pour le post et essayer de changer -->
-  <div class="noVisible" *ngFor="let pret of prets$ | async"></div></div>
+</div>

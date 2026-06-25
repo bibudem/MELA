@@ -37,139 +37,159 @@
 
       <!-- Tableau -->
       <div class="example-container">
-        <div class="table-responsive">
+        <div class="table-wrapper">
 
           <mat-table
             [dataSource]="dataSource"
-            class="mat-elevation-z8 w-100"
+            class="mat-table-pro"
             matSort
-            matSortActive="titre"
-            matSortDirection="asc">
+            [matSortActive]="sortBy"
+            [matSortDirection]="sortDir">
 
             <!-- Colonne ID -->
             <ng-container matColumnDef="numero">
-              <mat-header-cell *matHeaderCellDef mat-sort-header class="mat-w-5 pl-2">
+              <mat-header-cell *matHeaderCellDef mat-sort-header class="col-id">
                 {{ 'ID' | translate }}
               </mat-header-cell>
-              <mat-cell *matCellDef="let row" class="mat-w-5 pl-2">
+              <mat-cell *matCellDef="let row" class="col-id">
                 {{ row.idRevue }}
               </mat-cell>
             </ng-container>
 
             <!-- Colonne Titre -->
             <ng-container matColumnDef="titre">
-              <mat-header-cell *matHeaderCellDef mat-sort-header class="mat-w-15">
+              <mat-header-cell *matHeaderCellDef mat-sort-header class="col-titre">
                 {{ 'titre' | translate }}
               </mat-header-cell>
-              <mat-cell *matCellDef="let row" class="mat-w-15">
+              <mat-cell *matCellDef="let row" class="col-titre">
                 {{ row.titre }}
               </mat-cell>
             </ng-container>
 
             <!-- Colonne Mode d'achat -->
             <ng-container matColumnDef="modeAchat">
-              <mat-header-cell *matHeaderCellDef mat-sort-header class="mat-w-10">
+              <mat-header-cell *matHeaderCellDef mat-sort-header class="col-mode">
                 {{ 'modeAchat' | translate }}
               </mat-header-cell>
-              <mat-cell *matCellDef="let row" class="mat-w-10">
+              <mat-cell *matCellDef="let row" class="col-mode">
                 {{ row.modeAchat }}
               </mat-cell>
             </ng-container>
 
             <!-- Colonne ISBN -->
             <ng-container matColumnDef="ISBN">
-              <mat-header-cell *matHeaderCellDef mat-sort-header class="mat-w-10">
+              <mat-header-cell *matHeaderCellDef mat-sort-header class="col-isbn">
                 ISBN
               </mat-header-cell>
-              <mat-cell *matCellDef="let row" class="mat-w-10">
+              <mat-cell *matCellDef="let row" class="col-isbn">
                 {{ row.ISBN }}
               </mat-cell>
             </ng-container>
 
             <!-- Colonne EISBN -->
             <ng-container matColumnDef="EISBN">
-              <mat-header-cell *matHeaderCellDef mat-sort-header class="mat-w-10">
+              <mat-header-cell *matHeaderCellDef mat-sort-header class="col-eisbn">
                 EISBN
               </mat-header-cell>
-              <mat-cell *matCellDef="let row" class="mat-w-10">
+              <mat-cell *matCellDef="let row" class="col-eisbn">
                 {{ row.EISBN }}
               </mat-cell>
             </ng-container>
 
             <!-- Colonne Fournisseur -->
             <ng-container matColumnDef="fournisseur">
-              <mat-header-cell *matHeaderCellDef mat-sort-header class="mat-w-10">
+              <mat-header-cell *matHeaderCellDef mat-sort-header class="col-fournisseur">
                 {{ 'fournisseur' | translate }}
               </mat-header-cell>
-              <mat-cell *matCellDef="let row" class="mat-w-10">
+              <mat-cell *matCellDef="let row" class="col-fournisseur">
                 {{ row.fournisseur }}
               </mat-cell>
             </ng-container>
 
             <!-- Colonne Éditeur -->
             <ng-container matColumnDef="editeur">
-              <mat-header-cell *matHeaderCellDef mat-sort-header class="mat-w-10">
+              <mat-header-cell *matHeaderCellDef mat-sort-header class="col-editeur">
                 {{ 'editeur' | translate }}
               </mat-header-cell>
-              <mat-cell *matCellDef="let row" class="mat-w-10">
+              <mat-cell *matCellDef="let row" class="col-editeur">
                 {{ row.editeur }}
               </mat-cell>
             </ng-container>
 
             <!-- Colonne Kanopy ID -->
             <ng-container matColumnDef="kanopyID">
-              <mat-header-cell *matHeaderCellDef mat-sort-header class="mat-w-5">
+              <mat-header-cell *matHeaderCellDef mat-sort-header class="col-kanopy">
                 {{ 'kanopyID' | translate }}
               </mat-header-cell>
-              <mat-cell *matCellDef="let row" class="mat-w-5">
+              <mat-cell *matCellDef="let row" class="col-kanopy">
                 {{ row.kanopyID }}
               </mat-cell>
             </ng-container>
 
             <!-- Colonne Type d'acquisition -->
             <ng-container matColumnDef="typeAcquisition">
-              <mat-header-cell *matHeaderCellDef mat-sort-header class="mat-w-10">
+              <mat-header-cell *matHeaderCellDef mat-sort-header class="col-type">
                 {{ 'typeAcquisition' | translate }}
               </mat-header-cell>
-              <mat-cell *matCellDef="let row" class="mat-w-10">
+              <mat-cell *matCellDef="let row" class="col-type">
                 {{ row.typeAcquisition }}
               </mat-cell>
             </ng-container>
 
             <!-- Colonne Dernière modification -->
             <ng-container matColumnDef="dateDerniereModif">
-              <mat-header-cell *matHeaderCellDef mat-sort-header class="mat-w-10">
+              <mat-header-cell *matHeaderCellDef mat-sort-header class="col-date">
                 Dernière modif.
               </mat-header-cell>
-              <mat-cell *matCellDef="let row" class="mat-w-10">
+              <mat-cell *matCellDef="let row" class="col-date">
                 {{ (row.dateM ? row.dateM : row.dateA) | date:'short':'fr' }}
               </mat-cell>
             </ng-container>
 
-            <!-- Colonne Consulter -->
-            <ng-container matColumnDef="consulter">
-              <mat-header-cell *matHeaderCellDef class="mat-w-5 text-center">
-                {{ 'details' | translate }}
+            <!-- Colonne Actions -->
+            <ng-container matColumnDef="actions">
+              <mat-header-cell *matHeaderCellDef class="col-actions justify-content-center">
+                Actions
               </mat-header-cell>
-              <mat-cell *matCellDef="let row" class="mat-w-5 text-center">
-                <button
-                  type="button"
-                  class="btn btn-success btn-rounded btn-icon btn-sm"
-                  title="Consulter la fiche"
-                  routerLink="/{{ row.forme + '/' + row.idRevue }}">
-                  <i class="icon-layers"></i>
+              <mat-cell *matCellDef="let row" class="col-actions justify-content-center">
+                <button type="button" class="btn-ico btn-ico-view" title="Voir" (click)="voirFiche(row)">
+                  <i class="icon-eye"></i>
+                </button>
+                <button type="button" class="btn-ico btn-ico-edit" title="Modifier" (click)="modifierFiche(row)">
+                  <i class="icon-pencil"></i>
+                </button>
+                <button type="button" class="btn-ico btn-ico-delete" title="Supprimer" (click)="supprimerItem(row)">
+                  <i class="icon-trash"></i>
                 </button>
               </mat-cell>
             </ng-container>
 
             <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
-
-            <!-- trackBy : Angular réutilise les lignes existantes au lieu de les recréer -->
             <mat-row *matRowDef="let row; columns: displayedColumns; trackBy: trackById"></mat-row>
 
           </mat-table>
 
-          <mat-paginator [length]="totalItems" [pageSizeOptions]="[50, 100, 200, 500]" [pageSize]="50"></mat-paginator>
+          <!-- Pagination manuelle — aucune dépendance à MatPaginator -->
+          <div class="pag-bar">
+            <span class="pag-info">
+              {{ rangeDebut }}&nbsp;–&nbsp;{{ rangeFin }}&nbsp;/&nbsp;{{ totalItems }}
+            </span>
+
+            <div class="pag-nav">
+              <button class="pag-btn" (click)="allerPage(1)"              [disabled]="currentPage === 1">«</button>
+              <button class="pag-btn" (click)="allerPage(currentPage - 1)" [disabled]="currentPage === 1">‹</button>
+              <span class="pag-page">Page&nbsp;{{ currentPage }}&nbsp;/&nbsp;{{ totalPages }}</span>
+              <button class="pag-btn" (click)="allerPage(currentPage + 1)" [disabled]="currentPage >= totalPages">›</button>
+              <button class="pag-btn" (click)="allerPage(totalPages)"      [disabled]="currentPage >= totalPages">»</button>
+            </div>
+
+            <div class="pag-size">
+              <label class="pag-size-label">Lignes&nbsp;:</label>
+              <select class="pag-select" (change)="changerTaille($event)">
+                <option *ngFor="let s of pageSizes" [value]="s" [selected]="s === pageSize">{{ s }}</option>
+              </select>
+            </div>
+          </div>
 
         </div>
       </div>

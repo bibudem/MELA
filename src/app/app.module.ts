@@ -66,6 +66,7 @@ import {MisePretsComponent} from "./components/processus/importation-prets/impor
 import {ListBoxModule} from "@syncfusion/ej2-angular-dropdowns";
 import { RouterModule } from '@angular/router';
 import {LogsComponent} from "./components/logs/logs.component";
+import {ConfirmDialogComponent} from "./components/shared/confirm-dialog.component";
 
 
 @NgModule({
@@ -93,7 +94,8 @@ import {LogsComponent} from "./components/logs/logs.component";
     MiseMonographiesComponent,
     MiseFilmsComponent,
     MisePretsComponent,
-    LogsComponent
+    LogsComponent,
+    ConfirmDialogComponent
   ],
     imports: [
         RouterModule,
