@@ -279,7 +279,7 @@ export class MiseMonographiesComponent implements OnInit {
       this.note = noteElement.value.toString();
     }
     this.processus = {'titre':'Mise à jour « Monographies »','type':'monographie','admin':this.admin,'note':this.note,'dateStart':dateStart,'fileName': this.fileName}
-    this.addProcessus$ = this.excelService.addProcessus(this.processus).pipe(tap(() => (this.finImportation())));
+    this.excelService.addProcessus(this.processus).subscribe(() => this.finImportation());
   }
 
   // Termine l'importation et redirige vers une nouvelle page

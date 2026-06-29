@@ -1,5 +1,5 @@
 import {Component, OnInit, ViewChild} from '@angular/core';
-import {Observable} from "rxjs";
+import { Observable, firstValueFrom } from "rxjs";
 import {MatTableDataSource} from "@angular/material/table";
 import {MatPaginator} from "@angular/material/paginator";
 import {MatSort} from "@angular/material/sort";
@@ -240,10 +240,8 @@ export class MisePretsComponent implements OnInit {
   }
 
   //fonction pour inserer
-  post( postLigne : any) {
-    this.inUpdatePrets$ = this.excelService
-      .updateLotPrets(postLigne)
-      //.toPromise(tap(() => (this.finImportation())));
+  async post(postLigne: any) {
+    await firstValueFrom(this.excelService.updateLotPrets(postLigne));
   }
 
   // Enregistre un log de l'importation en cas d'erreur ou de besoin de traçabilité
@@ -272,9 +270,7 @@ export class MisePretsComponent implements OnInit {
       this.note=document.getElementById('note').value.toString();
     }
     this.processus = {'titre':'Mise à jour « Prêts Numériques »','type':'pret','admin':this.admin,'note':this.note,'dateStart':dateStart,'fileName': this.fileName}
-    this.addProcessus$ = this.excelService
-      .addProcessus(this.processus)
-      .pipe(tap(() => (this.finImportation())));
+    this.excelService.addProcessus(this.processus).subscribe(() => this.finImportation());
   }
 
 //cacher l'animation pour la mise a jour des données

@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { Observable } from "rxjs";
+import { Observable, firstValueFrom } from "rxjs";
 import { MatTableDataSource } from "@angular/material/table";
 import { MatPaginator } from "@angular/material/paginator";
 import { MatSort } from "@angular/material/sort";
@@ -223,7 +223,7 @@ export class MiseFilmsComponent implements OnInit {
 
   // Envoie chaque ligne d'enregistrement au service de mise à jour
   async post(postLigne: any) {
-    this.inUpdateFilms$ = this.excelService.updateLotFilms(postLigne);
+    await firstValueFrom(this.excelService.updateLotFilms(postLigne));
   }
 
   // Enregistre un log de l'importation en cas d'erreur ou de besoin de traçabilité
@@ -249,7 +249,7 @@ export class MiseFilmsComponent implements OnInit {
       this.note = noteElement.value.toString();
     }
     this.processus = { 'titre': 'Mise à jour « Films »', 'type': 'film', 'admin': this.admin, 'note': this.note, 'dateStart': dateStart,'fileName': this.fileName}
-    this.addProcessus$ = this.excelService.addProcessus(this.processus).pipe(tap(() => (this.finImportation())));
+    this.excelService.addProcessus(this.processus).subscribe(() => this.finImportation());
   }
 
   // Termine l'importation et redirige vers une nouvelle page
