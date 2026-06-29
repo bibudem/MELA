@@ -68,12 +68,15 @@ export class AccueilComponent implements OnInit {
   }
 
 
-  rechercherMotCle(value:string){
-      localStorage.setItem('textFiltre',value.toString());
-      this.reload('/monographies/liste');
+  rechercherMotCle(value: string) {
+    const etat = { textRechercher: value.trim(), currentPage: 1, pageSize: 30, sortBy: 'titre', sortDir: 'asc' };
+    localStorage.setItem('monographie-liste-etat', JSON.stringify(etat));
+    this.reload('/monographies/liste');
   }
-  rechercherParMode(value:string){
-    localStorage.setItem('textFiltre',value.toString());
+
+  rechercherParMode(value: string) {
+    const etat = { textRechercher: value.trim(), currentPage: 1, pageSize: 30, sortBy: 'titre', sortDir: 'asc' };
+    localStorage.setItem('monographie-liste-etat', JSON.stringify(etat));
     this.reload('/monographies/liste');
   }
   async reload(url: string): Promise<boolean> {

@@ -12,13 +12,14 @@
           <h1 class="acc-hero__title">{{ 'home.titre' | translate }}</h1>
           <p class="acc-hero__desc">{{ 'home.sous-titre-list' | translate }}</p>
           <div class="acc-hero__tags">
-            <span class="acc-tag">{{ 'home.sous-titre-list1' | translate }}</span>
-            <span class="acc-tag">{{ 'home.sous-titre-list2' | translate }}</span>
-            <span class="acc-tag">{{ 'home.sous-titre-list3' | translate }}</span>
+            <span class="acc-tag"><i class="fa fa-credit-card"></i>{{ 'home.sous-titre-list1' | translate }}</span>
+            <span class="acc-tag"><i class="fa fa-film"></i>{{ 'home.sous-titre-list2' | translate }}</span>
+            <span class="acc-tag"><i class="fa fa-users"></i>{{ 'home.sous-titre-list3' | translate }}</span>
           </div>
           <div class="acc-hero__search">
             <input id="rechercher" type="text" class="acc-search-input"
-                   placeholder="{{ 'home.placeholder' | translate }}">
+                   placeholder="{{ 'home.placeholder' | translate }}"
+                   (keyup.enter)="rechercherMotCle(methodesGlobal.returnValueInputId('rechercher'))">
             <button class="acc-search-btn"
                     (click)="rechercherMotCle(methodesGlobal.returnValueInputId('rechercher'))">
               <i class="fa fa-search"></i> Rechercher
@@ -31,7 +32,7 @@
       <section class="acc-stats">
         <div class="acc-stats__grid">
 
-          <div class="acc-stat">
+          <div class="acc-stat acc-stat--blue">
             <div class="acc-stat__ico acc-stat__ico--blue">
               <i class="fa fa-book"></i>
             </div>
@@ -41,7 +42,7 @@
             </div>
           </div>
 
-          <div class="acc-stat">
+          <div class="acc-stat acc-stat--violet">
             <div class="acc-stat__ico acc-stat__ico--violet">
               <i class="fa fa-film"></i>
             </div>
@@ -51,7 +52,7 @@
             </div>
           </div>
 
-          <div class="acc-stat">
+          <div class="acc-stat acc-stat--teal">
             <div class="acc-stat__ico acc-stat__ico--teal">
               <i class="fa fa-exchange"></i>
             </div>
@@ -61,7 +62,7 @@
             </div>
           </div>
 
-          <div class="acc-stat acc-stat--featured">
+          <div class="acc-stat acc-stat--green">
             <div class="acc-stat__ico acc-stat__ico--green">
               <i class="fa fa-database"></i>
             </div>
@@ -71,17 +72,10 @@
             </div>
           </div>
 
-          <div class="acc-stat">
-            <div class="acc-stat__ico acc-stat__ico--slate">
-              <i class="fa fa-refresh"></i>
-            </div>
-            <div class="acc-stat__body">
-              <span class="acc-stat__num acc-stat__num--date">{{ lastDateM | date:'dd MMM yyyy' }}</span>
-              <span class="acc-stat__lbl">Dernière mise à jour</span>
-            </div>
-          </div>
-
         </div>
+        <p class="acc-stats__date">
+          <i class="fa fa-clock-o"></i> Dernière mise à jour : {{ lastDateM | date:'d MMMM yyyy' }}
+        </p>
       </section>
 
       <!-- ── CONTENU PRINCIPAL ─────────────────────────── -->
@@ -110,10 +104,7 @@
         <aside class="acc-aside">
           <div class="acc-about">
             <div class="acc-about__header">
-              <div class="acc-about__icons">
-                <span class="acc-about__ico acc-about__ico--blue"><i class="fa fa-book"></i></span>
-                <span class="acc-about__ico acc-about__ico--violet"><i class="fa fa-film"></i></span>
-              </div>
+              <i class="fa fa-info-circle acc-about__info-ico"></i>
               <h3 class="acc-about__title">À propos de MÉLA</h3>
             </div>
             <p class="acc-about__desc">
