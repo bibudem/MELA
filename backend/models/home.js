@@ -24,7 +24,15 @@ module.exports = class Logs {
         if(count3[0]['0'].count)
           totalPrets=count3[0]['0'].count
 
-    let lasdDateAll= await db.execute('SELECT dateM FROM `tbl_films` UNION SELECT dateM FROM `tbl_monographies` order by dateM DESC LIMIT 0,1')
+    let lasdDateAll= await db.execute(
+      `SELECT MAX(lastDate) AS dateM FROM (
+         SELECT GREATEST(COALESCE(dateM,'1970-01-01'), COALESCE(dateA,'1970-01-01')) AS lastDate FROM tbl_films
+         UNION ALL
+         SELECT GREATEST(COALESCE(dateM,'1970-01-01'), COALESCE(dateA,'1970-01-01')) AS lastDate FROM tbl_monographies
+         UNION ALL
+         SELECT GREATEST(COALESCE(dateM,'1970-01-01'), COALESCE(dateA,'1970-01-01')) AS lastDate FROM tbl_prets
+       ) AS t`
+    )
         if(lasdDateAll[0]['0'].dateM)
           lastDateM=lasdDateAll[0]['0'].dateM
 

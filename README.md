@@ -1,27 +1,108 @@
-# ProjetMela
+# MELA — Gestion des acquisitions
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 15.2.5.
+Auteure : Natalia Jabinschi  
+Direction des bibliothèques, Université de Montréal
 
-## Development server
+Application web de gestion des ressources documentaires : monographies, films Kanopy et prêts numériques. Elle permet de consulter, ajouter et modifier des fiches, d'importer des lots depuis des fichiers Excel et de suivre l'historique des processus d'importation.
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+## Structure du projet
 
-## Code scaffolding
+```
+projet-mela/
+├── src/          Interface Angular (frontend)
+└── backend/      API REST Express.js (backend)
+```
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+## Prérequis
 
-## Build
+- Node.js 18 ou plus récent
+- Angular CLI 15
+- MySQL — base de données `mela`
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+## Installation
 
-## Running unit tests
+**Frontend**
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+```bash
+npm install
+```
 
-## Running end-to-end tests
+**Backend**
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+```bash
+cd backend
+npm install
+```
 
-## Further help
+Copier ou modifier `backend/config/config.json` avec les informations de connexion à la base de données :
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+```json
+{
+  "host": "localhost",
+  "user": "nom_utilisateur",
+  "database": "mela",
+  "password": "mot_de_passe"
+}
+```
+
+## Démarrage
+
+Lancer les deux serveurs dans des terminaux séparés.
+
+**Backend** (port 3000 par défaut)
+
+```bash
+cd backend
+npm start
+```
+
+**Frontend** (port 4200)
+
+```bash
+ng serve
+```
+
+L'application est ensuite accessible à `http://localhost:4200`.
+
+## Fonctionnalités principales
+
+**Catalogue**
+- Consultation, ajout et modification de monographies, films Kanopy et prêts numériques
+- Recherche par mot-clé avec pagination côté serveur
+- Filtrage par type de ressource et tri sur toutes les colonnes
+
+**Importation en masse**
+- Chargement de fichiers Excel pour mettre à jour des lots de monographies, films ou prêts
+- Aperçu des données avant confirmation
+- Enregistrement des erreurs ligne par ligne dans les logs
+
+**Processus**
+- Historique de chaque importation : date, responsable, statut, fichier source
+- Détail des enregistrements traités par processus
+
+**Configuration**
+- Gestion des modes d'achat et des fonds documentaires
+
+**Tableau de bord**
+- Compteurs globaux par type de ressource
+- Date de la dernière mise à jour du catalogue
+
+## Technologies
+
+| Couche | Technologie |
+|--------|-------------|
+| Frontend | Angular 15, Angular Material, Bootstrap |
+| Backend | Express.js, Node.js |
+| Base de données | MySQL |
+| Authentification | Passport (SAML / OAuth2) |
+| Traitement Excel | SheetJS (xlsx) |
+| Internationalisation | ngx-translate |
+
+## Commandes Angular utiles
+
+```bash
+ng serve                  # Serveur de développement
+ng build                  # Compilation de production (dist/)
+ng generate component X   # Générer un nouveau composant
+ng test                   # Tests unitaires (Karma)
+```
