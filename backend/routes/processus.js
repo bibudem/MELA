@@ -10,6 +10,8 @@ router.get('/all', authMiddleware, processusController.getAllProcessus);
 
 router.get('/liste-details/:id', authMiddleware, processusController.getAllDetailsProcessus);
 
+router.get('/liste-details-paginees/:id', authMiddleware, processusController.getAllDetailsProcessusPagines);
+
 router.get('/last-processus', authMiddleware, processusController.getLastIdProcessus);
 
 router.put('/lot-monographies', authMiddleware, processusController.postLotMonographies);

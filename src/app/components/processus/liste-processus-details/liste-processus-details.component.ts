@@ -1,151 +1,170 @@
-import {Component, OnInit, ViewChild} from '@angular/core';
-import {Observable} from "rxjs";
-import {MatTableDataSource} from "@angular/material/table";
-import {MatPaginator} from "@angular/material/paginator";
-import {MatSort} from "@angular/material/sort";
-import {MatDialog} from "@angular/material/dialog";
-import {MethodesGlobal} from "../../../lib/MethodesGlobal";
-import {ProcessusService} from "../../../services/processus.service";
-import {TranslateService} from "@ngx-translate/core";
-import {tap} from "rxjs/operators";
-import * as XLSX from "xlsx";
-import {ActivatedRoute, Router} from "@angular/router";
-import {ConfirmDialogComponent} from "../../shared/confirm-dialog.component";
+import { Component, OnInit, AfterViewInit, OnDestroy, ViewChild } from '@angular/core';
+import { Subject } from 'rxjs';
+import { takeUntil, debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { MatTableDataSource } from '@angular/material/table';
+import { MatSort } from '@angular/material/sort';
+import { MatDialog } from '@angular/material/dialog';
+import { MethodesGlobal } from '../../../lib/MethodesGlobal';
+import { ProcessusService } from '../../../services/processus.service';
+import { TranslateService } from '@ngx-translate/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ConfirmDialogComponent } from '../../shared/confirm-dialog.component';
+import * as XLSX from 'xlsx';
 
 @Component({
   selector: 'app-liste-processus-details',
   templateUrl: './liste-processus-details.component.html',
   styleUrls: ['./liste-processus-details.component.css']
 })
-export class ListeProcessusDelailsComponent implements OnInit {
+export class ListeProcessusDelailsComponent implements OnInit, AfterViewInit, OnDestroy {
 
-  processus$: Observable<any[]> | undefined;
+  displayedColumns = ['numero', 'id', 'titre', 'dateA', 'actions'];
+  dataSource = new MatTableDataSource<any>([]);
 
-  codes:any=[]
+  isLoading  = true;
+  totalItems = 0;
 
-  //les entêts du tableau
-  displayedColumns = ['numero','id','titre','dateA','actions'];
-  listeProcessus: any = [];
-  // @ts-ignore
-  dataSource: MatTableDataSource<any>;
+  textRechercher = '';
+  currentPage    = 1;
+  pageSize       = 50;
+  sortBy         = 'id_details';
+  sortDir: 'asc' | 'desc' | '' = 'desc';
 
-  selectedProcessus: string | undefined;
+  readonly pageSizes = [25, 50, 100, 200];
 
-  @ViewChild(MatPaginator) paginator:  any;
+  idProcessus = '';
+  fileName    = 'liste-processus.xlsx';
 
-  @ViewChild(MatSort)  matSort : MatSort | any;
-
-  // @ts-ignore
-  @ViewChild('closebutton') closebutton:any;
-
-  //importer les fonctions global
   methodesGlobal: MethodesGlobal = new MethodesGlobal();
 
-  /*name of the excel-file which will be downloaded. */
-  fileName= 'liste-processus.xlsx';
+  private destroy$      = new Subject<void>();
+  private filterSubject = new Subject<string>();
 
-  routerChek :string = ''
+  @ViewChild(MatSort) private sortRef!: MatSort;
 
-  idProcessus: string = '';
+  constructor(
+    private processusService: ProcessusService,
+    private translate: TranslateService,
+    private route: ActivatedRoute,
+    private router: Router,
+    private dialog: MatDialog
+  ) {}
 
-  constructor(private processusService: ProcessusService,
-              private translate: TranslateService,
-              private route: ActivatedRoute,
-              private router: Router,
-              private dialog: MatDialog) { }
-
-  //appliquer filtre
-  applyFilter(filterValue: string) {
-    filterValue = filterValue.trim(); // Remove whitespace
-    filterValue = filterValue.toLowerCase(); // Datasource defaults to lowercase matches
-    // @ts-ignore
-    this.dataSource.filter = filterValue;
-  }
+  get totalPages(): number  { return Math.max(1, Math.ceil(this.totalItems / this.pageSize)); }
+  get rangeDebut(): number  { return this.totalItems === 0 ? 0 : (this.currentPage - 1) * this.pageSize + 1; }
+  get rangeFin(): number    { return Math.min(this.currentPage * this.pageSize, this.totalItems); }
 
   ngOnInit(): void {
-    //lire l'url
-    this.routerChek = this. router.url.toString();
-
-    // @ts-ignore
-    this.idProcessus = this.route.snapshot.paramMap.get("id");
-    //console.log(this.idProcessus);
-    //prendre la fiche
-    if(this.idProcessus!=null){
-      this.getAllProcessusDelails(this.idProcessus);
-      }
-    //ajout de niveau de securité
-    if(!this.methodesGlobal.ifAdminFunction()){
+    if (!this.methodesGlobal.ifAdminFunction()) {
       this.router.navigate(['/not-acces']);
+      return;
     }
-    }
-  async getAllProcessusDelails(id:string) {
-    try {
-      let titre  ='';
-      this.listeProcessus=[];
-      this.processus$ = this.processusService.fetchAllDetails(id);
-      // @ts-ignore
-      await this.processus$.toPromise().then(res => {
-        //console.log(res);
-        if(res!== undefined){
-          for (let i = 0; i < res.length; i++) {
-            this.listeProcessus[i]={
-              "numero":i+1,
-              "id_details":res[i].id_details,
-              "id":res[i].id,
-              "forme":res[i].forme,
-              "titre":res[i].titre,
-              "dateA":res[i].dateA
-            }
-          }
-        }
 
-        // Redéfinir le contenu de la table avec la pagination est la recherche une fois que le resultat de la bd est returné
-        this.dataSource = new MatTableDataSource(this.listeProcessus);
-        this.dataSource.paginator = this.paginator;
-        this.dataSource.sort = this.matSort;
-        //console.log(this.dataSource);
-      });
-    } catch(err) {
-      console.error(`Error : ${err.Message}`);
+    this.idProcessus = this.route.snapshot.paramMap.get('id') ?? '';
+
+    this.filterSubject.pipe(
+      debounceTime(300),
+      distinctUntilChanged(),
+      takeUntil(this.destroy$)
+    ).subscribe(texte => {
+      this.textRechercher = texte.trim();
+      this.currentPage    = 1;
+      this.chargerDonnees();
+    });
+  }
+
+  ngAfterViewInit(): void {
+    this.sortRef.sortChange.pipe(takeUntil(this.destroy$)).subscribe(event => {
+      this.sortBy      = event.active;
+      this.sortDir     = (event.direction as 'asc' | 'desc' | '') || 'desc';
+      this.currentPage = 1;
+      this.chargerDonnees();
+    });
+
+    if (this.idProcessus) {
+      this.chargerDonnees();
     }
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  chargerDonnees(): void {
+    this.isLoading = true;
+    this.processusService
+      .fetchAllDetailsPagines(this.idProcessus, this.currentPage, this.pageSize, this.textRechercher, this.sortBy, this.sortDir)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (res: any) => {
+          this.dataSource.data = (res.data || []).map((item: any, index: number) => ({
+            numero:     (this.currentPage - 1) * this.pageSize + index + 1,
+            id_details: item.id_details,
+            id:         item.id,
+            forme:      item.forme,
+            titre:      item.titre,
+            dateA:      item.dateA
+          }));
+          this.totalItems = res.totalItems;
+          this.isLoading  = false;
+        },
+        error: (err: any) => {
+          console.error('Erreur chargement détails processus :', err);
+          this.isLoading = false;
+        }
+      });
+  }
+
+  allerPage(page: number): void {
+    if (page < 1 || page > this.totalPages || page === this.currentPage) { return; }
+    this.currentPage = page;
+    this.chargerDonnees();
+  }
+
+  changerTaille(event: Event): void {
+    this.pageSize    = +(event.target as HTMLSelectElement).value;
+    this.currentPage = 1;
+    this.chargerDonnees();
+  }
+
+  applyFilter(value: string): void {
+    this.filterSubject.next(value);
   }
 
   confirmerSuppression(id_details: string): void {
     const ref = this.dialog.open(ConfirmDialogComponent, {
       data: {
-        titre: this.translate.instant('message.supprimer-titre'),
+        titre:   this.translate.instant('message.supprimer-titre'),
         message: this.translate.instant('message.supprimer-text')
       }
     });
-    ref.afterClosed().subscribe(confirme => {
-      if (confirme) this.deleteProcessusDetails(id_details);
+    ref.afterClosed().pipe(takeUntil(this.destroy$)).subscribe(confirme => {
+      if (confirme) { this.deleteProcessusDetails(id_details); }
     });
   }
 
-  async deleteProcessusDetails(id:string){
-    let idP=Number(id)
-    this.processus$ = this.processusService
-      .deleteDetails(idP)
-      .pipe(tap(() => (this.getAllProcessusDelails(this.idProcessus))));
+  deleteProcessusDetails(id: string): void {
+    this.processusService.deleteDetails(Number(id))
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next:  () => this.chargerDonnees(),
+        error: (err: any) => console.error('Erreur suppression :', err)
+      });
   }
 
-  //exporter les données en format xlsx
-  async exportToExcel() {
+  async exportToExcel(): Promise<void> {
     try {
       const dateNow = new Date().getUTCDate();
       const element = document.getElementById('tableau-processus');
-
       if (element) {
         const ws: XLSX.WorkSheet = XLSX.utils.table_to_sheet(element);
         const wb: XLSX.WorkBook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, 'details-processus-' + dateNow);
         XLSX.writeFile(wb, this.fileName);
-      } else {
-        console.error('Element with id "tableau-processus" not found.');
       }
-    } catch (err) {
-      console.error(`Error exporting to Excel: ${err.message || err}`);
+    } catch (err: any) {
+      console.error('Erreur export Excel :', err.message || err);
     }
   }
-
 }

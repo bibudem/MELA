@@ -62,6 +62,13 @@ export class ProcessusService {
       );
   }
 
+  fetchAllDetailsPagines(id: string, page: number, limit: number, recherche: string, sortBy: string, sortDir: string): Observable<any> {
+    const url = `${this.url}/liste-details-paginees/${id}?page=${page}&limit=${limit}&recherche=${encodeURIComponent(recherche)}&sortBy=${encodeURIComponent(sortBy)}&sortDir=${sortDir}`;
+    return this.http
+      .get<any>(url, { responseType: 'json' })
+      .pipe(catchError(this.errorHandlerService.handleError<any>('fetchAllDetailsPagines', { data: [], totalItems: 0 })));
+  }
+
   /******************Section mise a jour des monographies*******************/
   updateLotMonographies(values: any): Observable<any[]> {
     const url = this.url+'/lot-monographies';

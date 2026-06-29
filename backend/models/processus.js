@@ -18,6 +18,33 @@ module.exports = class Processus {
     return db.execute('SELECT * FROM lst_processus_details where id_processus = ? order by id_details DESC',[id]);
   }
 
+  static async getAllDetailsProcessusPagines(id, page, limit, recherche, sortBy, sortDir) {
+    const offset = (page - 1) * limit;
+    const validCols = { 'id_details': 'id_details', 'id': 'id', 'titre': 'titre', 'dateA': 'dateA' };
+    const col = validCols[sortBy] || 'id_details';
+    const dir = sortDir === 'asc' ? 'ASC' : 'DESC';
+
+    const whereParams = [id];
+    let whereClause = 'WHERE id_processus = ?';
+
+    if (recherche) {
+      whereClause += ' AND (titre LIKE ? OR CAST(id AS CHAR) LIKE ?)';
+      whereParams.push(`%${recherche}%`, `%${recherche}%`);
+    }
+
+    const [countRows] = await db.execute(
+      `SELECT COUNT(*) AS total FROM lst_processus_details ${whereClause}`,
+      whereParams
+    );
+
+    const [dataRows] = await db.execute(
+      `SELECT * FROM lst_processus_details ${whereClause} ORDER BY ${col} ${dir} LIMIT ? OFFSET ?`,
+      [...whereParams, limit, offset]
+    );
+
+    return { data: dataRows, totalItems: countRows[0].total };
+  }
+
   static getLastIdProcessus() {
     return db.execute("SELECT MAX(id_processus) AS max FROM lst_processus  ");
   }

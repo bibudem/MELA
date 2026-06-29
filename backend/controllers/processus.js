@@ -24,6 +24,23 @@ exports.getAllDetailsProcessus = async (req, res, next) => {
     next(err);
   }
 };
+
+exports.getAllDetailsProcessusPagines = async (req, res, next) => {
+  try {
+    const id       = req.params.id;
+    const page     = Math.max(1, parseInt(req.query.page)  || 1);
+    const limit    = Math.max(1, parseInt(req.query.limit) || 25);
+    const recherche = (req.query.recherche || '').trim();
+    const sortBy   = req.query.sortBy  || 'id_details';
+    const sortDir  = req.query.sortDir || 'desc';
+
+    const result = await Processus.getAllDetailsProcessusPagines(id, page, limit, recherche, sortBy, sortDir);
+    res.status(200).json(result);
+  } catch (err) {
+    if (!err.statusCode) err.statusCode = 500;
+    next(err);
+  }
+};
 exports.getLastIdProcessus = async (req, res, next) => {
   try {
     const [lastIdProcessus] = await Processus.getLastIdProcessus();

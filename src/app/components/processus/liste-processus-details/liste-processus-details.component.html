@@ -5,57 +5,68 @@
   <app-menu></app-menu>
   <div class="main-panel">
     <div class="content-wrapper b-white">
-      <!-- Contenu de la page liste des periodiques -->
-      <!-- Quick Action Toolbar Ends-->
       <div class="page-header pt-3">
-        <div  class="d-sm-flex align-items-baseline report-summary-header w-100 mt-3">
-          <h4 class="font-weight-semibold text-initial ">{{ 'processus.titre-processus-details' | translate}}  </h4>
-          <span  class="ml-auto ">
+        <div class="d-sm-flex align-items-baseline report-summary-header w-100 mt-3">
+          <h4 class="font-weight-semibold text-initial">{{ 'processus.titre-processus-details' | translate }}</h4>
+          <span class="ml-auto">
             <button type="button" class="btn btn-secondary btn-sm mb-1" routerLink="/processus">
-                <i class="icon-action-undo btn-icon-prepend"></i> {{ 'btn-return' | translate}} </button>
-            <button class="btn btn-info btn-sm ml-1 mb-1" (click)="exportToExcel();"><i class="fa fa-file-excel-o"></i> {{'btn-export'| translate }}</button>
-              </span>
+              <i class="icon-action-undo btn-icon-prepend"></i> {{ 'btn-return' | translate }}
+            </button>
+            <button class="btn btn-info btn-sm ml-1 mb-1" (click)="exportToExcel()">
+              <i class="fa fa-file-excel-o"></i> {{ 'btn-export' | translate }}
+            </button>
+          </span>
         </div>
       </div>
+
       <div class="row">
         <div class="example-container w-100 p-3">
-          <div class=" b-white mb-5">
+
+          <!-- Barre de filtres -->
+          <div class="b-white mb-3">
             <mat-form-field class="w-75">
-              <input (keyup)="applyFilter(methodesGlobal.getValue(texteFiltre.value))"
-                     matInput placeholder="{{ 'filtre-text' | translate}}" id="textFiltre" name="textFiltre" #texteFiltre >
+              <input matInput
+                     [(ngModel)]="textRechercher"
+                     (ngModelChange)="applyFilter($event)"
+                     placeholder="{{ 'filtre-text' | translate }}"
+                     id="textFiltre" name="textFiltre">
             </mat-form-field>
           </div>
+
+          <!-- Tableau -->
           <div class="table-responsive w-100">
-            <table mat-table [dataSource]="dataSource" matSort class="mat-table-pro">
+            <table mat-table [dataSource]="dataSource" matSort
+                   [matSortActive]="sortBy" [matSortDirection]="sortDir"
+                   class="mat-table-pro">
 
               <!-- No Column -->
               <ng-container matColumnDef="numero">
-                <th *matHeaderCellDef mat-sort-header class="mat-w-5"> {{ 'numero' | translate}} </th>
-                <td *matCellDef="let row" class="mat-w-5"> {{row.numero}} </td>
+                <th *matHeaderCellDef mat-sort-header class="mat-w-5"> {{ 'numero' | translate }} </th>
+                <td *matCellDef="let row" class="mat-w-5"> {{ row.numero }} </td>
               </ng-container>
 
-              <!-- ID monographie Column -->
+              <!-- ID Column -->
               <ng-container matColumnDef="id">
                 <th *matHeaderCellDef mat-sort-header class="mat-w-10"> ID </th>
                 <td *matCellDef="let row" class="mat-w-10">
-                  <span class="text-danger" *ngIf="row.id==-1">!!!</span>
-                  <span *ngIf="row.id!=-1">{{row.id}}</span>
+                  <span class="text-danger" *ngIf="row.id == -1">!!!</span>
+                  <span *ngIf="row.id != -1">{{ row.id }}</span>
                 </td>
               </ng-container>
 
               <!-- Titre Column -->
               <ng-container matColumnDef="titre">
-                <th *matHeaderCellDef mat-sort-header class="mat-w-50"> {{ 'titre' | translate}} </th>
+                <th *matHeaderCellDef mat-sort-header class="mat-w-50"> {{ 'titre' | translate }} </th>
                 <td *matCellDef="let row" class="mat-w-50">
-                  <span class="text-danger" *ngIf="row.id==-1">{{'non-match' | translate}}</span>
-                  <span *ngIf="row.id!=-1">{{row.titre}}</span>
+                  <span class="text-danger" *ngIf="row.id == -1">{{ 'non-match' | translate }}</span>
+                  <span *ngIf="row.id != -1">{{ row.titre }}</span>
                 </td>
               </ng-container>
 
               <!-- Date Column -->
               <ng-container matColumnDef="dateA">
-                <th *matHeaderCellDef mat-sort-header class="mat-w-20"> {{ 'dateA' | translate}} </th>
-                <td *matCellDef="let row" class="mat-w-20"> {{row.dateA | date:'short': 'fr'}} </td>
+                <th *matHeaderCellDef mat-sort-header class="mat-w-20"> {{ 'dateA' | translate }} </th>
+                <td *matCellDef="let row" class="mat-w-20"> {{ row.dateA | date:'short':'fr' }} </td>
               </ng-container>
 
               <!-- Actions Column -->
@@ -75,23 +86,51 @@
               </ng-container>
 
               <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
-              <mat-row *matRowDef="let row; columns: displayedColumns;">
-              </mat-row>
+              <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
             </table>
 
-            <mat-paginator [pageSizeOptions]="[25, 50, 100, 200, 300]"></mat-paginator>
+            <!-- Pagination manuelle côté serveur -->
+            <div class="pag-bar">
+              <span class="pag-info">
+                {{ rangeDebut }}&nbsp;–&nbsp;{{ rangeFin }}&nbsp;/&nbsp;{{ totalItems }}
+              </span>
+              <div class="pag-nav">
+                <button class="pag-btn" (click)="allerPage(1)"               [disabled]="currentPage === 1">«</button>
+                <button class="pag-btn" (click)="allerPage(currentPage - 1)" [disabled]="currentPage === 1">‹</button>
+                <span class="pag-page">Page&nbsp;{{ currentPage }}&nbsp;/&nbsp;{{ totalPages }}</span>
+                <button class="pag-btn" (click)="allerPage(currentPage + 1)" [disabled]="currentPage >= totalPages">›</button>
+                <button class="pag-btn" (click)="allerPage(totalPages)"      [disabled]="currentPage >= totalPages">»</button>
+              </div>
+              <div class="pag-size">
+                <label class="pag-size-label">Lignes&nbsp;:</label>
+                <select class="pag-select" (change)="changerTaille($event)">
+                  <option *ngFor="let s of pageSizes" [value]="s" [selected]="s === pageSize">{{ s }}</option>
+                </select>
+              </div>
+            </div>
           </div>
+
         </div>
       </div>
     </div>
-    <div class="noVisible" *ngFor="let proces of processus$ | async"></div>
-    <!-- creation  du tableau pour export-->
-    <table  class="table table-bordered cacherVisible"  id="tableau-processus" >
-      <tr><th *ngFor="let th of displayedColumns ">{{th}}</th></tr>
-      <tr *ngFor="let col of listeProcessus">
-        <td *ngFor="let rep of displayedColumns">{{col[rep]}}</td></tr>
+
+    <!-- Spinner de chargement -->
+    <div *ngIf="isLoading" class="loading-container">
+      <div class="spinner">
+        <svg viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="20" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Tableau caché pour export Excel (page courante) -->
+    <table class="table table-bordered cacherVisible" id="tableau-processus">
+      <tr><th *ngFor="let th of displayedColumns">{{ th }}</th></tr>
+      <tr *ngFor="let col of dataSource.data">
+        <td *ngFor="let rep of displayedColumns">{{ col[rep] }}</td>
+      </tr>
     </table>
-    <!-- Contenu footer -->
+
     <app-footer></app-footer>
   </div>
 </div>
