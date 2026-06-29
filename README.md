@@ -1,8 +1,5 @@
 # MELA — Gestion des acquisitions
 
-Auteure : Natalia Jabinschi  
-Direction des bibliothèques, Université de Montréal
-
 Application web de gestion des ressources documentaires : monographies, films Kanopy et prêts numériques. Elle permet de consulter, ajouter et modifier des fiches, d'importer des lots depuis des fichiers Excel et de suivre l'historique des processus d'importation.
 
 ## Structure du projet
@@ -106,3 +103,8 @@ ng build                  # Compilation de production (dist/)
 ng generate component X   # Générer un nouveau composant
 ng test                   # Tests unitaires (Karma)
 ```
+
+---
+
+Conçu et développé par **Natalia Jabinschi**  
+Direction des bibliothèques — Université de Montréal
