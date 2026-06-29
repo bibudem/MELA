@@ -13,6 +13,8 @@ import { MatSort } from '@angular/material/sort';
 import { MatDialog } from '@angular/material/dialog';
 import { MonographieFormulaireService } from '../../../services/monographie-formulaire.service';
 import { RevueFormulaireService } from '../../../services/revue-formulaire.service';
+import { FilmFormulaireService } from '../../../services/film-formulaire.service';
+import { PretFormulaireService } from '../../../services/pret-formulaire.service';
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog.component';
 
 @Component({
@@ -32,9 +34,10 @@ export class MonographieListeComponent implements OnInit, AfterViewInit, OnDestr
   isLoading  = true;
   totalItems = 0;
 
-  textRechercher = '';
-  currentPage    = 1;
-  pageSize       = 30;
+  textRechercher  = '';
+  typeRessource   = '';
+  currentPage     = 1;
+  pageSize        = 30;
   sortBy  = 'titre';
   sortDir: 'asc' | 'desc' | '' = 'asc';
 
@@ -49,6 +52,8 @@ export class MonographieListeComponent implements OnInit, AfterViewInit, OnDestr
   constructor(
     private monographieListeService: MonographieFormulaireService,
     private revueService:            RevueFormulaireService,
+    private filmService:             FilmFormulaireService,
+    private pretService:             PretFormulaireService,
     private dialog:                  MatDialog,
     private router:                  Router
   ) {}
@@ -105,7 +110,7 @@ export class MonographieListeComponent implements OnInit, AfterViewInit, OnDestr
   chargerDonnees(): void {
     this.isLoading = true;
     this.monographieListeService
-      .fetchAll(this.currentPage, this.pageSize, this.textRechercher, this.sortBy, this.sortDir)
+      .fetchAll(this.currentPage, this.pageSize, this.textRechercher, this.sortBy, this.sortDir, this.typeRessource)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (res: any) => {
@@ -121,8 +126,12 @@ export class MonographieListeComponent implements OnInit, AfterViewInit, OnDestr
             fournisseur:     item.fournisseur,
             editeur:         item.editeur,
             typeAcquisition: item.typeAcquisition,
+            source:          item.source,
             dateA:           item.dateAj,
             dateM:           item.dateMod,
+            dateDerniere:    (item.dateMod && (!item.dateAj || item.dateMod > item.dateAj))
+                               ? item.dateMod
+                               : (item.dateAj || null),
           }));
           this.totalItems = res.totalItems;
           this.isLoading  = false;
@@ -162,16 +171,30 @@ export class MonographieListeComponent implements OnInit, AfterViewInit, OnDestr
     this.chargerDonnees();
   }
 
+  changerTypeRessource(type: string): void {
+    this.typeRessource = type;
+    this.currentPage   = 1;
+    this.chargerDonnees();
+  }
+
   // ── Navigation ────────────────────────────────────────────────
 
   voirFiche(row: any): void {
     this.sauvegarderEtat();
-    this.router.navigate(['/monographie', row.idRevue]);
+    const base = this.routeBase(row.source);
+    this.router.navigate([`/${base}`, row.idRevue]);
   }
 
   modifierFiche(row: any): void {
     this.sauvegarderEtat();
-    this.router.navigate(['/monographie/edit', row.idRevue]);
+    const base = this.routeBase(row.source);
+    this.router.navigate([`/${base}/edit`, row.idRevue]);
+  }
+
+  private routeBase(source: string): string {
+    if (source === 'film') { return 'film'; }
+    if (source === 'pret') { return 'pret'; }
+    return 'monographie';
   }
 
   // ── Suppression ───────────────────────────────────────────────
@@ -186,7 +209,10 @@ export class MonographieListeComponent implements OnInit, AfterViewInit, OnDestr
     });
     ref.afterClosed().pipe(takeUntil(this.destroy$)).subscribe((confirme: boolean) => {
       if (!confirme) { return; }
-      this.revueService.delete(row.idRevue)
+      const svc = row.source === 'film' ? this.filmService
+                : row.source === 'pret' ? this.pretService
+                : this.revueService;
+      svc.delete(row.idRevue)
         .pipe(takeUntil(this.destroy$))
         .subscribe({
           next:  () => this.chargerDonnees(),
@@ -208,6 +234,7 @@ export class MonographieListeComponent implements OnInit, AfterViewInit, OnDestr
   private sauvegarderEtat(): void {
     localStorage.setItem(this.STORAGE_KEY, JSON.stringify({
       textRechercher: this.textRechercher,
+      typeRessource:  this.typeRessource,
       currentPage:    this.currentPage,
       pageSize:       this.pageSize,
       sortBy:         this.sortBy,
@@ -221,6 +248,7 @@ export class MonographieListeComponent implements OnInit, AfterViewInit, OnDestr
     try {
       const s = JSON.parse(json);
       this.textRechercher = s.textRechercher ?? '';
+      this.typeRessource  = s.typeRessource  ?? '';
       this.currentPage    = s.currentPage    ?? 1;
       this.pageSize       = s.pageSize       ?? 30;
       this.sortBy         = s.sortBy         ?? 'titre';

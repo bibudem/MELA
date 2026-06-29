@@ -84,6 +84,12 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
 
 .fiche-footer strong { color: #495057; }
 
+/* ── Barre d'actions des fiches de consultation ──────────────── */
+.fiche-actions {
+  display: flex;
+  align-items: center;
+}
+
 /* ═══════════════════════════════════════════════════════════════
    Tableaux Material (classe .mat-table-pro)
    ═══════════════════════════════════════════════════════════════ */

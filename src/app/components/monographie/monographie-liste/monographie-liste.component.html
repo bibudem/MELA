@@ -20,20 +20,39 @@
         </div>
       </div>
 
-      <!-- Champ de recherche : liaison [(ngModel)] — plus de document.getElementById -->
-      <mat-form-field class="w-50 mt-2">
-        <input
-          matInput
-          id="textFiltre"
-          [(ngModel)]="textRechercher"
-          (ngModelChange)="applyFilter($event)"
-          placeholder="{{ 'filtre-text' | translate }}" />
-      </mat-form-field>
+      <!-- Barre de filtres -->
+      <div class="liste-filtres-bar">
 
-      <!-- Bouton vider le filtre — conditionnel sur textRechercher (variable Angular, pas valeur DOM) -->
-      <a href="javascript:;" *ngIf="textRechercher">
-        <span aria-hidden="true" (click)="viderFiltre()">&times;</span>
-      </a>
+        <div class="liste-filtres-left">
+          <mat-form-field class="filtre-recherche">
+            <input
+              matInput
+              id="textFiltre"
+              [(ngModel)]="textRechercher"
+              (ngModelChange)="applyFilter($event)"
+              placeholder="{{ 'filtre-text' | translate }}" />
+          </mat-form-field>
+          <a href="javascript:;" class="filtre-clear" *ngIf="textRechercher" title="Vider la recherche">
+            <span aria-hidden="true" (click)="viderFiltre()">&times;</span>
+          </a>
+        </div>
+
+        <div class="filtre-type-groupe">
+          <button class="filtre-type-btn" [class.actif]="typeRessource === ''" (click)="changerTypeRessource('')">
+            <i class="fa fa-th-list"></i> Tous
+          </button>
+          <button class="filtre-type-btn" [class.actif]="typeRessource === 'monographie'" (click)="changerTypeRessource('monographie')">
+            <i class="fa fa-book"></i> Monographies
+          </button>
+          <button class="filtre-type-btn" [class.actif]="typeRessource === 'film'" (click)="changerTypeRessource('film')">
+            <i class="fa fa-film"></i> Kanopy
+          </button>
+          <button class="filtre-type-btn" [class.actif]="typeRessource === 'pret'" (click)="changerTypeRessource('pret')">
+            <i class="fa fa-exchange"></i> Prêt numérique
+          </button>
+        </div>
+
+      </div>
 
       <!-- Tableau -->
       <div class="example-container">
@@ -142,7 +161,7 @@
                 Dernière modif.
               </mat-header-cell>
               <mat-cell *matCellDef="let row" class="col-date">
-                {{ (row.dateM ? row.dateM : row.dateA) | date:'short':'fr' }}
+                {{ row.dateDerniere | date:'short':'fr' }}
               </mat-cell>
             </ng-container>
 

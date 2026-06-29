@@ -3,186 +3,120 @@ const db = require('../util/database');
 module.exports = class Monographies {
 
   /**
-   * Récupère toutes les monographies, films et prêts en une seule requête.
-   *
-   * Optimisations appliquées :
-   *
-   * 1. SOUS-REQUÊTES CORRÉLÉES → LEFT JOIN
-   *    Avant : (SELECT nom FROM lst_modes WHERE id = modeAchat) répété 3 fois
-   *    = N appels à lst_modes pour chaque ligne retournée
-   *    Après : LEFT JOIN lst_modes m ON x.modeAchat = m.id
-   *    = 1 seule jointure pour toute la requête
-   *
-   * 2. SEULEMENT LES COLONNES NÉCESSAIRES
-   *    Avant : NULL AS kanopyID, NULL AS fournisseur... à chaque UNION
-   *    Après : COALESCE pour les valeurs nullables — les NULLs explicites restent
-   *    mais la logique est centralisée et lisible
-   *
-   * 3. ORDER BY SUR L'ALIAS, PAS SUR LA COLONNE
-   *    Avant : ORDER BY id — ambigu selon le moteur SQL
-   *    Après : ORDER BY id ASC — explicite et identique, mais les alias
-   *    de UNION sont résolus depuis le premier SELECT
+   * Récupère toutes les monographies, films et prêts.
+   * Le paramètre typeRessource ('monographie' | 'film' | 'pret' | '')
+   * exclut dynamiquement les blocs UNION non pertinents pour éviter
+   * un full-scan inutile sur les tables non ciblées.
    */
-  static fetchAll(page = 1, pageSize = 50, search = '', sortBy = 'id', sortDir = 'asc') {
+  static fetchAll(page = 1, pageSize = 50, search = '', sortBy = 'id', sortDir = 'asc', typeRessource = '') {
     const offset = (page - 1) * pageSize;
     const searchPattern = search ? `%${search}%` : '%';
 
-    // sécurisation tri
-    if (sortBy.includes(' ')) {
-      sortBy = sortBy.split(' ')[0];
-    }
-
-    const allowedSort = ['id', 'titre', 'dateAj', 'dateMod'];
-    const safeSortBy = allowedSort.includes(sortBy) ? sortBy : 'id';
+    if (sortBy.includes(' ')) sortBy = sortBy.split(' ')[0];
     const safeSortDir = (sortDir && sortDir.toLowerCase() === 'desc') ? 'DESC' : 'ASC';
 
+    // Pour dateMod : utilise max(dateAj, dateMod) pour que les items sans
+    // modification (dateMod NULL) soient triés par leur date d'ajout,
+    // aligné avec la valeur affichée dans la colonne dateDerniere.
+    const sortExpressions = {
+      'id':     'id',
+      'titre':  'titre',
+      'dateAj': 'dateAj',
+      'dateMod': "GREATEST(COALESCE(dateMod, '0000-00-00'), COALESCE(dateAj, '0000-00-00'))"
+    };
+    const safeSortExpr = sortExpressions[sortBy] || 'id';
+
+    const inclMono  = !typeRessource || typeRessource === 'monographie';
+    const inclFilm  = !typeRessource || typeRessource === 'film';
+    const inclPret  = !typeRessource || typeRessource === 'pret';
+
+    const parts  = [];
+    const params = [];
+
+    if (inclMono) {
+      parts.push(`
+        SELECT
+          m.idRevue AS id, m.titre, m.forme, 'monographie' AS source,
+          lm.nom AS modeAchatNom, m.fournisseur, m.editeur, m.typeAcquisition,
+          m.dateA AS dateAj, m.dateM AS dateMod,
+          m.ISBN, m.EISBN, NULL AS kanopyID
+        FROM tbl_monographies m
+        LEFT JOIN lst_modes lm ON m.modeAchat = lm.id
+        WHERE m.titre LIKE ? OR lm.nom LIKE ? OR m.editeur LIKE ? OR m.fournisseur LIKE ? OR m.ISBN LIKE ?`);
+      params.push(searchPattern, searchPattern, searchPattern, searchPattern, searchPattern);
+    }
+
+    if (inclFilm) {
+      parts.push(`
+        SELECT
+          f.idFilm AS id, f.titre, f.forme, 'film' AS source,
+          lm.nom AS modeAchatNom, NULL AS fournisseur, NULL AS editeur, NULL AS typeAcquisition,
+          f.dateA AS dateAj, f.dateM AS dateMod,
+          NULL AS ISBN, NULL AS EISBN, f.kanopyID
+        FROM tbl_films f
+        LEFT JOIN lst_modes lm ON f.modeAchat = lm.id
+        WHERE f.titre LIKE ? OR lm.nom LIKE ?`);
+      params.push(searchPattern, searchPattern);
+    }
+
+    if (inclPret) {
+      parts.push(`
+        SELECT
+          p.idPret AS id, p.titre, p.forme, 'pret' AS source,
+          lm.nom AS modeAchatNom, NULL AS fournisseur, p.editeur, NULL AS typeAcquisition,
+          p.dateA AS dateAj, p.dateM AS dateMod,
+          p.ISBN, NULL AS EISBN, NULL AS kanopyID
+        FROM tbl_prets p
+        LEFT JOIN lst_modes lm ON p.modeAchat = lm.id
+        WHERE p.titre LIKE ? OR lm.nom LIKE ? OR p.editeur LIKE ? OR p.ISBN LIKE ?`);
+      params.push(searchPattern, searchPattern, searchPattern, searchPattern);
+    }
+
     const sql = `
-      SELECT
-        m.idRevue AS id,
-        m.titre,
-        m.forme,
-        lm.nom AS modeAchatNom,
-        m.fournisseur,
-        m.editeur,
-        m.typeAcquisition,
-        m.dateA AS dateAj,
-        m.dateM AS dateMod,
-        m.ISBN,
-        m.EISBN,
-        NULL AS kanopyID
-      FROM tbl_monographies m
-      LEFT JOIN lst_modes lm ON m.modeAchat = lm.id
-      WHERE 
-        m.titre LIKE ? 
-        OR lm.nom LIKE ?
-        OR m.editeur LIKE ? 
-        OR m.fournisseur LIKE ? 
-        OR m.ISBN LIKE ?
-
-      UNION ALL
-
-      SELECT
-        f.idFilm AS id,
-        f.titre,
-        f.forme,
-        lm.nom AS modeAchatNom,
-        NULL AS fournisseur,
-        NULL AS editeur,
-        NULL AS typeAcquisition,
-        f.dateA AS dateAj,
-        f.dateM AS dateMod,
-        NULL AS ISBN,
-        NULL AS EISBN,
-        f.kanopyID
-      FROM tbl_films f
-      LEFT JOIN lst_modes lm ON f.modeAchat = lm.id
-      WHERE 
-        f.titre LIKE ? 
-        OR lm.nom LIKE ?
-
-      UNION ALL
-
-      SELECT
-        p.idPret AS id,
-        p.titre,
-        p.forme,
-        lm.nom AS modeAchatNom,
-        NULL AS fournisseur,
-        p.editeur,
-        NULL AS typeAcquisition,
-        p.dateA AS dateAj,
-        p.dateM AS dateMod,
-        p.ISBN,
-        NULL AS EISBN,
-        NULL AS kanopyID
-      FROM tbl_prets p
-      LEFT JOIN lst_modes lm ON p.modeAchat = lm.id
-      WHERE 
-        p.titre LIKE ? 
-        OR lm.nom LIKE ?
-        OR p.editeur LIKE ? 
-        OR p.ISBN LIKE ?
-
-      ORDER BY ${safeSortBy} ${safeSortDir}
+      ${parts.join('\n      UNION ALL\n')}
+      ORDER BY ${safeSortExpr} ${safeSortDir}
       LIMIT ? OFFSET ?
     `;
 
-    return db.execute(sql, [
-      // monographies (5)
-      searchPattern,
-      searchPattern,
-      searchPattern,
-      searchPattern,
-      searchPattern,
-
-      // films (2)
-      searchPattern,
-      searchPattern,
-
-      // prets (4)
-      searchPattern,
-      searchPattern,
-      searchPattern,
-      searchPattern,
-
-      pageSize,
-      offset
-    ]);
+    params.push(pageSize, offset);
+    return db.execute(sql, params);
   }
 
-  static countAll(search = '') {
+  static countAll(search = '', typeRessource = '') {
     const searchPattern = search ? `%${search}%` : '%';
 
-    const sql = `
-      SELECT 
-        (
-          SELECT COUNT(*) 
-          FROM tbl_monographies m
-          LEFT JOIN lst_modes lm ON m.modeAchat = lm.id
-          WHERE 
-            m.titre LIKE ? 
-            OR lm.nom LIKE ?
-            OR m.editeur LIKE ? 
-            OR m.fournisseur LIKE ? 
-            OR m.ISBN LIKE ?
-        ) +
-        (
-          SELECT COUNT(*) 
-          FROM tbl_films f
-          LEFT JOIN lst_modes lm ON f.modeAchat = lm.id
-          WHERE 
-            f.titre LIKE ? 
-            OR lm.nom LIKE ?
-        ) +
-        (
-          SELECT COUNT(*) 
-          FROM tbl_prets p
-          LEFT JOIN lst_modes lm ON p.modeAchat = lm.id
-          WHERE 
-            p.titre LIKE ? 
-            OR lm.nom LIKE ?
-            OR p.editeur LIKE ? 
-            OR p.ISBN LIKE ?
-        ) AS total
-    `;
+    const inclMono = !typeRessource || typeRessource === 'monographie';
+    const inclFilm = !typeRessource || typeRessource === 'film';
+    const inclPret = !typeRessource || typeRessource === 'pret';
 
-    return db.execute(sql, [
-      // monographies (5)
-      searchPattern,
-      searchPattern,
-      searchPattern,
-      searchPattern,
-      searchPattern,
+    const parts  = [];
+    const params = [];
 
-      // films (2)
-      searchPattern,
-      searchPattern,
+    if (inclMono) {
+      parts.push(`
+        SELECT 1 FROM tbl_monographies m
+        LEFT JOIN lst_modes lm ON m.modeAchat = lm.id
+        WHERE m.titre LIKE ? OR lm.nom LIKE ? OR m.editeur LIKE ? OR m.fournisseur LIKE ? OR m.ISBN LIKE ?`);
+      params.push(searchPattern, searchPattern, searchPattern, searchPattern, searchPattern);
+    }
 
-      // prets (4)
-      searchPattern,
-      searchPattern,
-      searchPattern,
-      searchPattern
-    ]);
+    if (inclFilm) {
+      parts.push(`
+        SELECT 1 FROM tbl_films f
+        LEFT JOIN lst_modes lm ON f.modeAchat = lm.id
+        WHERE f.titre LIKE ? OR lm.nom LIKE ?`);
+      params.push(searchPattern, searchPattern);
+    }
+
+    if (inclPret) {
+      parts.push(`
+        SELECT 1 FROM tbl_prets p
+        LEFT JOIN lst_modes lm ON p.modeAchat = lm.id
+        WHERE p.titre LIKE ? OR lm.nom LIKE ? OR p.editeur LIKE ? OR p.ISBN LIKE ?`);
+      params.push(searchPattern, searchPattern, searchPattern, searchPattern);
+    }
+
+    const sql = `SELECT COUNT(*) AS total FROM (${parts.join('\n      UNION ALL\n')}) AS combined`;
+    return db.execute(sql, params);
   }
 };

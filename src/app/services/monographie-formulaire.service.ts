@@ -25,12 +25,15 @@ export class MonographieFormulaireService {
 
 
 //chercher toute la liste avec pagination, filtrage et tri
-  fetchAll(page: number = 1, pageSize: number = 50, search: string = '', sortBy: string = 'id', sortDir: string = 'asc'): Observable<any> {
+  fetchAll(page: number = 1, pageSize: number = 50, search: string = '', sortBy: string = 'id', sortDir: string = 'asc', typeRessource: string = ''): Observable<any> {
     let url = `${this.url}/all?page=${page}&pageSize=${pageSize}`;
     if (search) {
       url += `&search=${encodeURIComponent(search)}`;
     }
     url += `&sortBy=${encodeURIComponent(sortBy)}&sortDir=${sortDir.toLowerCase()}`;
+    if (typeRessource) {
+      url += `&typeRessource=${encodeURIComponent(typeRessource)}`;
+    }
     
     return this.http
       .get<any>(url, { responseType: "json" })

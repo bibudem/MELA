@@ -7,7 +7,10 @@
       <div class="page-header mt-3">
         <div class="d-sm-flex align-items-baseline report-summary-header w-100">
           <h1 class="font-weight-semibold mt-2">{{ 'form-values' | translate }}</h1>
-          <span class="ml-auto">
+          <span class="ml-auto fiche-actions">
+            <a routerLink="/monographies/liste" class="btn btn-secondary btn-sm mb-1 ml-1">
+              <i class="fa fa-th-list btn-icon-prepend"></i> Liste
+            </a>
             <button type="button" class="btn btn-secondary btn-sm mb-1 ml-1" (click)="backClicked()">
               <i class="icon-action-undo btn-icon-prepend"></i> {{ 'btn-return' | translate }}
             </button>

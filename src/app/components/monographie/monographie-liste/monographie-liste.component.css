@@ -27,6 +27,72 @@
   75%  { stroke: #52B782; }
 }
 
+/* ── Barre de filtres ────────────────────────────────────────── */
+.liste-filtres-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 10px 0 6px;
+}
+
+.liste-filtres-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.filtre-recherche {
+  width: 280px;
+  margin-top: 0 !important;
+}
+
+.filtre-clear {
+  font-size: 18px;
+  color: #64748B;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.filtre-type-groupe {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.filtre-type-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #475569;
+  background: #F0F4F9;
+  border: 1.5px solid #E2E8F0;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+
+.filtre-type-btn:hover {
+  background: #DBEAFE;
+  border-color: #93C5FD;
+  color: #1A56DB;
+}
+
+.filtre-type-btn.actif {
+  background: #1A56DB;
+  border-color: #1A56DB;
+  color: #fff;
+}
+
+.filtre-type-btn i {
+  font-size: 11px;
+  opacity: 0.85;
+}
+
 /* ── Largeurs des colonnes (spécifique à la liste monographie) ─ */
 /* ID:4  Titre:22  Mode:7  ISBN:11  EISBN:10  Fourn:8  Édit:8  Kanopy:5  Type:9  Date:9  Actions:7 */
 .col-id          { flex: none; width: 4%;  padding: 0 4px 0 8px; }

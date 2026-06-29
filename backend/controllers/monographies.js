@@ -28,8 +28,12 @@ exports.getAll = async (req, res, next) => {
     // Valider sortDir (asc/desc) - par défaut 'asc'
     const sortDir = req.query.sortDir && req.query.sortDir.toLowerCase() === 'desc' ? 'desc' : 'asc';
 
-    const [data] = await Monographies.fetchAll(page, pageSize, search, sortBy, sortDir);
-    const [countResult] = await Monographies.countAll(search);
+    // Valider typeRessource (whitelist)
+    const allowedTypes = ['monographie', 'film', 'pret'];
+    const typeRessource = allowedTypes.includes(req.query.typeRessource) ? req.query.typeRessource : '';
+
+    const [data] = await Monographies.fetchAll(page, pageSize, search, sortBy, sortDir, typeRessource);
+    const [countResult] = await Monographies.countAll(search, typeRessource);
     const totalItems = countResult[0].total;
 
     res.status(200).json({
