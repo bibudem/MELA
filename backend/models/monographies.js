@@ -42,8 +42,17 @@ module.exports = class Monographies {
           m.ISBN, m.EISBN, NULL AS kanopyID
         FROM tbl_monographies m
         LEFT JOIN lst_modes lm ON m.modeAchat = lm.id
-        WHERE m.titre LIKE ? OR lm.nom LIKE ? OR m.editeur LIKE ? OR m.fournisseur LIKE ? OR m.ISBN LIKE ?`);
-      params.push(searchPattern, searchPattern, searchPattern, searchPattern, searchPattern);
+        WHERE m.idRevue LIKE ?
+          OR m.titre LIKE ?
+          OR lm.nom LIKE ?
+          OR m.editeur LIKE ?
+          OR m.fournisseur LIKE ?
+          OR m.ISBN LIKE ?
+          OR DATE_FORMAT(m.dateA, '%d/%m/%Y') LIKE ?
+          OR DATE_FORMAT(m.dateM, '%d/%m/%Y') LIKE ?
+          OR DATE_FORMAT(m.dateA, '%Y-%m-%d') LIKE ?
+          OR DATE_FORMAT(m.dateM, '%Y-%m-%d') LIKE ?`);
+      params.push(searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern);
     }
 
     if (inclFilm) {
@@ -55,8 +64,14 @@ module.exports = class Monographies {
           NULL AS ISBN, NULL AS EISBN, f.kanopyID
         FROM tbl_films f
         LEFT JOIN lst_modes lm ON f.modeAchat = lm.id
-        WHERE f.titre LIKE ? OR lm.nom LIKE ?`);
-      params.push(searchPattern, searchPattern);
+        WHERE f.idFilm LIKE ?
+          OR f.titre LIKE ?
+          OR lm.nom LIKE ?
+          OR DATE_FORMAT(f.dateA, '%d/%m/%Y') LIKE ?
+          OR DATE_FORMAT(f.dateM, '%d/%m/%Y') LIKE ?
+          OR DATE_FORMAT(f.dateA, '%Y-%m-%d') LIKE ?
+          OR DATE_FORMAT(f.dateM, '%Y-%m-%d') LIKE ?`);
+      params.push(searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern);
     }
 
     if (inclPret) {
@@ -68,8 +83,16 @@ module.exports = class Monographies {
           p.ISBN, NULL AS EISBN, NULL AS kanopyID
         FROM tbl_prets p
         LEFT JOIN lst_modes lm ON p.modeAchat = lm.id
-        WHERE p.titre LIKE ? OR lm.nom LIKE ? OR p.editeur LIKE ? OR p.ISBN LIKE ?`);
-      params.push(searchPattern, searchPattern, searchPattern, searchPattern);
+        WHERE p.idPret LIKE ?
+          OR p.titre LIKE ?
+          OR lm.nom LIKE ?
+          OR p.editeur LIKE ?
+          OR p.ISBN LIKE ?
+          OR DATE_FORMAT(p.dateA, '%d/%m/%Y') LIKE ?
+          OR DATE_FORMAT(p.dateM, '%d/%m/%Y') LIKE ?
+          OR DATE_FORMAT(p.dateA, '%Y-%m-%d') LIKE ?
+          OR DATE_FORMAT(p.dateM, '%Y-%m-%d') LIKE ?`);
+      params.push(searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern);
     }
 
     const sql = `
@@ -96,24 +119,47 @@ module.exports = class Monographies {
       parts.push(`
         SELECT 1 FROM tbl_monographies m
         LEFT JOIN lst_modes lm ON m.modeAchat = lm.id
-        WHERE m.titre LIKE ? OR lm.nom LIKE ? OR m.editeur LIKE ? OR m.fournisseur LIKE ? OR m.ISBN LIKE ?`);
-      params.push(searchPattern, searchPattern, searchPattern, searchPattern, searchPattern);
+        WHERE m.idRevue LIKE ?
+          OR m.titre LIKE ?
+          OR lm.nom LIKE ?
+          OR m.editeur LIKE ?
+          OR m.fournisseur LIKE ?
+          OR m.ISBN LIKE ?
+          OR DATE_FORMAT(m.dateA, '%d/%m/%Y') LIKE ?
+          OR DATE_FORMAT(m.dateM, '%d/%m/%Y') LIKE ?
+          OR DATE_FORMAT(m.dateA, '%Y-%m-%d') LIKE ?
+          OR DATE_FORMAT(m.dateM, '%Y-%m-%d') LIKE ?`);
+      params.push(searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern);
     }
 
     if (inclFilm) {
       parts.push(`
         SELECT 1 FROM tbl_films f
         LEFT JOIN lst_modes lm ON f.modeAchat = lm.id
-        WHERE f.titre LIKE ? OR lm.nom LIKE ?`);
-      params.push(searchPattern, searchPattern);
+        WHERE f.idFilm LIKE ?
+          OR f.titre LIKE ?
+          OR lm.nom LIKE ?
+          OR DATE_FORMAT(f.dateA, '%d/%m/%Y') LIKE ?
+          OR DATE_FORMAT(f.dateM, '%d/%m/%Y') LIKE ?
+          OR DATE_FORMAT(f.dateA, '%Y-%m-%d') LIKE ?
+          OR DATE_FORMAT(f.dateM, '%Y-%m-%d') LIKE ?`);
+      params.push(searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern);
     }
 
     if (inclPret) {
       parts.push(`
         SELECT 1 FROM tbl_prets p
         LEFT JOIN lst_modes lm ON p.modeAchat = lm.id
-        WHERE p.titre LIKE ? OR lm.nom LIKE ? OR p.editeur LIKE ? OR p.ISBN LIKE ?`);
-      params.push(searchPattern, searchPattern, searchPattern, searchPattern);
+        WHERE p.idPret LIKE ?
+          OR p.titre LIKE ?
+          OR lm.nom LIKE ?
+          OR p.editeur LIKE ?
+          OR p.ISBN LIKE ?
+          OR DATE_FORMAT(p.dateA, '%d/%m/%Y') LIKE ?
+          OR DATE_FORMAT(p.dateM, '%d/%m/%Y') LIKE ?
+          OR DATE_FORMAT(p.dateA, '%Y-%m-%d') LIKE ?
+          OR DATE_FORMAT(p.dateM, '%Y-%m-%d') LIKE ?`);
+      params.push(searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern);
     }
 
     const sql = `SELECT COUNT(*) AS total FROM (${parts.join('\n      UNION ALL\n')}) AS combined`;

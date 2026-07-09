@@ -50,121 +50,133 @@ module.exports = class Processus {
   }
 
 
+  static normalizeValues(values, fieldNames) {
+    if (Array.isArray(values)) {
+      return values;
+    }
+
+    const record = values || {};
+    return fieldNames.map((field) => {
+      const value = record[field];
+      return value === undefined || value === null ? '-' : value;
+    });
+  }
+
 //procedure pour la mise a jour manuellement des monographies
   static async postMonographies(values) {
     //creation de la date
     let dt = datetime.create();
     let date = dt.format('Y-m-d H:M:S');
     //ajouter la date dans le tableau des données
-    //console.log(values);
+    const normalizedValues = this.normalizeValues(values, ['modeAchat','titre','ISBN','EISBN','auteur','editeur','edition','fournisseur','sujet','plateforme','publicationEnLigne','nbrExemplaire','nbrUsagers','DOI','type','responsabilite','typeAcquisition','prix','periodeBudgetaire','dateAcquisition','bibliotheque','fond','PO','note']);
     const tabValue = [];
     let condSql = '';
-    if(values[1]=='-' && values[2]=='-'){
+    if(normalizedValues[1]=='-' && normalizedValues[2]=='-'){
       return [];
     }
-    tabValue['titre'] = values[1];
-    tabValue['ISBN'] = values[2];
-    tabValue['EISBN'] = values[3];
+    tabValue['titre'] = normalizedValues[1];
+    tabValue['ISBN'] = normalizedValues[2];
+    tabValue['EISBN'] = normalizedValues[3];
 
-    if(values[0]!='-'){
-      let modeAchat = await this.selectIdModeAchat(values[0]);
+    if(normalizedValues[0]!='-'){
+      let modeAchat = await this.selectIdModeAchat(normalizedValues[0]);
       condSql += ', modeAchat = ?';
       tabValue.push(modeAchat);
     }
-    if(values[1]!='-'){
+    if(normalizedValues[1]!='-'){
       condSql += ', titre = ?';
-      tabValue.push(values[1]);
+      tabValue.push(normalizedValues[1]);
     }
-    if(values[2]!='-'){
+    if(normalizedValues[2]!='-'){
       condSql += ', ISBN = ?';
-      tabValue.push(values[2]);
+      tabValue.push(normalizedValues[2]);
     }
-    if(values[3]!='-'){
+    if(normalizedValues[3]!='-'){
       condSql += ', EISBN = ?';
-      tabValue.push(values[3]);
+      tabValue.push(normalizedValues[3]);
     }
     // verifier les champs sur lequels on doit faire la mise a jour
-    if(values[4]!='-'){
+    if(normalizedValues[4]!='-'){
       condSql += ', auteur = ?';
-      tabValue.push(values[4]);
+      tabValue.push(normalizedValues[4]);
     }
-    if(values[5]!='-'){
+    if(normalizedValues[5]!='-'){
       condSql += ', editeur = ?';
-      tabValue.push(values[5]);
+      tabValue.push(normalizedValues[5]);
     }
-    if(values[6]!='-'){
+    if(normalizedValues[6]!='-'){
       condSql += ', edition = ?';
-      tabValue.push(values[6]);
+      tabValue.push(normalizedValues[6]);
     }
-    if(values[7]!='-'){
+    if(normalizedValues[7]!='-'){
       condSql += ', fournisseur = ?';
-      tabValue.push(values[7]);
+      tabValue.push(normalizedValues[7]);
     }
-    if(values[8]!='-'){
+    if(normalizedValues[8]!='-'){
       condSql += ', sujet = ?';
-      tabValue.push(values[8]);
+      tabValue.push(normalizedValues[8]);
     }
-    if(values[9]!='-'){
+    if(normalizedValues[9]!='-'){
       condSql += ', plateforme = ?';
-      tabValue.push(values[9]);
+      tabValue.push(normalizedValues[9]);
     }
-    if(values[10]!='-'){
+    if(normalizedValues[10]!='-'){
       condSql += ', publicationEnLigne = ?';
-      tabValue.push(values[10]);
+      tabValue.push(normalizedValues[10]);
     }
-    if(values[11]!='-'){
+    if(normalizedValues[11]!='-'){
       condSql += ', nbrExemplaire = ?';
-      tabValue.push(values[11]);
+      tabValue.push(normalizedValues[11]);
     }
     //Chercher l'id de la plateforme
-    if(values[12]!='-'){
+    if(normalizedValues[12]!='-'){
       condSql += ', nbrUsagers = ?';
-      tabValue.push(values[12]);
+      tabValue.push(normalizedValues[12]);
     }
     //Chercher les id des autres plateforme
-    if(values[13]!='-'){
+    if(normalizedValues[13]!='-'){
       condSql += ', DOI = ?';
-      tabValue.push(values[13]);
+      tabValue.push(normalizedValues[13]);
     }
-    if(values[14]!='-'){
+    if(normalizedValues[14]!='-'){
       condSql += ', type = ?';
-      tabValue.push(values[14]);
+      tabValue.push(normalizedValues[14]);
     }
-    if(values[15]!='-'){
+    if(normalizedValues[15]!='-'){
       condSql += ', responsabilite = ?';
-      tabValue.push(values[15]);
+      tabValue.push(normalizedValues[15]);
     }
-    if(values[16]!='-'){
+    if(normalizedValues[16]!='-'){
       condSql += ', typeAcquisition = ?';
-      tabValue.push(values[16]);
+      tabValue.push(normalizedValues[16]);
     }
-    if(values[17]!='-'){
+    if(normalizedValues[17]!='-'){
       condSql += ', prix = ?';
-      tabValue.push(values[17]);
+      tabValue.push(normalizedValues[17]);
     }
-    if(values[18]!='-'){
+    if(normalizedValues[18]!='-'){
       condSql += ', periodeBudgetaire = ?';
-      tabValue.push(values[18]);
+      tabValue.push(normalizedValues[18]);
     }
-    if(values[19]!='-'){
+    if(normalizedValues[19]!='-'){
       condSql += ', dateAcquisition = ?';
-      tabValue.push(values[19]);
+      tabValue.push(normalizedValues[19]);
     }
-    if(values[20]!='-'){
+    if(normalizedValues[20]!='-'){
       condSql += ', bibliotheque = ?';
-      tabValue.push(values[20]);
+      tabValue.push(normalizedValues[20]);
     }
-    if(values[21]!='-'){
+    if(normalizedValues[21]!='-'){
       condSql += ', fond = ?';
-      tabValue.push(values[21]);
+      tabValue.push(normalizedValues[21]);
     }
-    if(values[22]!='-'){
+    if(normalizedValues[22]!='-'){
       condSql += ', PO = ?';
-      tabValue.push(values[22]);
+      tabValue.push(normalizedValues[22]);
     }
-    if(values[23]!='-'){
+    if(normalizedValues[23]!='-'){
       condSql += ', note = ?';
-      tabValue.push(values[23]);
+      tabValue.push(normalizedValues[23]);
     }
 
     // si tous les champs sont '-'
@@ -210,59 +222,59 @@ module.exports = class Processus {
     let dt = datetime.create();
     let date = dt.format('Y-m-d H:M:S');
     //ajouter la date dans le tableau des données
-    //console.log(values);
+    const normalizedValues = this.normalizeValues(values, ['modeAchat','titre','kanopyID','realisateur','production','annee','debutLicence','finLicence','statut','note']);
     const tabValue = [];
     let condSql = '';
-    if(values[0]=='-' && values[1]=='-' ){
+    if(normalizedValues[0]=='-' && normalizedValues[1]=='-' ){
       return [];
     }
-    tabValue['modeAchat'] = values[0];
-    tabValue['titre'] = values[1];
-    tabValue['kanopyID'] = values[2];
+    tabValue['modeAchat'] = normalizedValues[0];
+    tabValue['titre'] = normalizedValues[1];
+    tabValue['kanopyID'] = normalizedValues[2];
 
-    if(values[0]!='-'){
-      let modeAchat = await this.selectIdModeAchat(values[0]);
+    if(normalizedValues[0]!='-'){
+      let modeAchat = await this.selectIdModeAchat(normalizedValues[0]);
       condSql += ', modeAchat = ?';
       tabValue.push(modeAchat);
     }
 
-    if(values[1]!='-'){
+    if(normalizedValues[1]!='-'){
       condSql += ', titre = ?';
-      tabValue.push(values[1]);
+      tabValue.push(normalizedValues[1]);
     }
 
-    if(values[2]!='-'){
+    if(normalizedValues[2]!='-'){
       condSql += ', kanopyID = ?';
-      tabValue.push(values[2]);
+      tabValue.push(normalizedValues[2]);
     }
 
-    if(values[3]!='-'){
+    if(normalizedValues[3]!='-'){
       condSql += ', realisateur = ?';
-      tabValue.push(values[3]);
+      tabValue.push(normalizedValues[3]);
     }
-    if(values[4]!='-'){
+    if(normalizedValues[4]!='-'){
       condSql += ', production = ?';
-      tabValue.push(values[4]);
+      tabValue.push(normalizedValues[4]);
     }
-    if(values[5]!='-'){
+    if(normalizedValues[5]!='-'){
       condSql += ', annee = ?';
-      tabValue.push(values[5]);
+      tabValue.push(normalizedValues[5]);
     }
-    if(values[6]!='-'){
+    if(normalizedValues[6]!='-'){
       condSql += ', debutLicence = ?';
-      tabValue.push(values[6]);
+      tabValue.push(normalizedValues[6]);
     }
-    if(values[7]!='-'){
+    if(normalizedValues[7]!='-'){
       condSql += ', finLicence = ?';
-      tabValue.push(values[7]);
+      tabValue.push(normalizedValues[7]);
     }
-    if(values[8]!='-'){
+    if(normalizedValues[8]!='-'){
       condSql += ', statut = ?';
-      tabValue.push(values[8]);
+      tabValue.push(normalizedValues[8]);
     }
-    if(values[9]!='-'){
+    if(normalizedValues[9]!='-'){
       condSql += ', note = ?';
-      tabValue.push(values[9]);
+      tabValue.push(normalizedValues[9]);
     }
     // si tous les champs sont '-'
     if(condSql==''){
@@ -289,7 +301,7 @@ module.exports = class Processus {
         await  db.execute('UPDATE  tbl_films  SET ' + condSql + ' ,dateM =? WHERE idFilm=? ', tabValue );
       }
       /** Ajout details processus*/
-      await this.ajoutProcessusDetails(tabValue['id'],values[1],'film');
+      await this.ajoutProcessusDetails(tabValue['id'], tabValue['titre'], 'film');
     } catch (error) {
       console.error("Erreur dans postFilm :", error.message);
       await this.insertLog(error.message, "postFilm");
@@ -305,82 +317,82 @@ module.exports = class Processus {
     let dt = datetime.create();
     let date = dt.format('Y-m-d H:M:S');
     //ajouter la date dans le tableau des données
-    //console.log(values);
+    const normalizedValues = this.normalizeValues(values, ['modeAchat','titre','auteur','editeur','ISBN','format','prix','nombrePretAutorises','nombrePretSimulAutorises','dateAcquisition','dateExpiration','dateEpuisement','exemplairesActifs','statut','note']);
     const tabValue = [];
     let condSql = '';
-    if(values[0]=='-'){
+    if(normalizedValues[0]=='-' && normalizedValues[1]=='-'){
       return [];
     }
-    tabValue['titre'] = values[1];
+    tabValue['titre'] = normalizedValues[1];
 
-    if(values[0]!='-'){
-      let modeAchat = await this.selectIdModeAchat(values[0]);
+    if(normalizedValues[0]!='-'){
+      let modeAchat = await this.selectIdModeAchat(normalizedValues[0]);
       condSql += ', modeAchat = ?';
       tabValue.push(modeAchat);
     }
     // verifier les champs sur lequels on doit faire la mise a jour
-    if(values[1]!='-'){
+    if(normalizedValues[1]!='-'){
       condSql += ', titre = ?';
-      tabValue.push(values[1]);
+      tabValue.push(normalizedValues[1]);
     }
-    if(values[2]!='-'){
+    if(normalizedValues[2]!='-'){
       condSql += ', auteur = ?';
-      tabValue.push(values[2]);
+      tabValue.push(normalizedValues[2]);
     }
-    if(values[3]!='-'){
+    if(normalizedValues[3]!='-'){
       condSql += ', editeur = ?';
-      tabValue.push(values[3]);
+      tabValue.push(normalizedValues[3]);
     }
-    if(values[4]!='-'){
+    if(normalizedValues[4]!='-'){
       condSql += ', ISBN = ?';
-      tabValue.push(values[4]);
+      tabValue.push(normalizedValues[4]);
     }
-    if(values[5]!='-'){
+    if(normalizedValues[5]!='-'){
       condSql += ', format = ?';
-      tabValue.push(values[5]);
+      tabValue.push(normalizedValues[5]);
     }
-    if(values[6]!='-'){
+    if(normalizedValues[6]!='-'){
       condSql += ', prix = ?';
-      tabValue.push(values[6]);
+      tabValue.push(normalizedValues[6]);
     }
-    if(values[7]!='-'){
+    if(normalizedValues[7]!='-'){
       condSql += ', nombrePretAutorises = ?';
-      tabValue.push(values[7]);
+      tabValue.push(normalizedValues[7]);
     }
 
-    if(values[8]!='-'){
+    if(normalizedValues[8]!='-'){
       condSql += ', nombrePretSimulAutorises = ?';
-      tabValue.push(values[8]);
+      tabValue.push(normalizedValues[8]);
     }
 
-    if(values[9]!='-'){
+    if(normalizedValues[9]!='-'){
       condSql += ', dateAcquisition = ?';
-      tabValue.push(values[9]);
+      tabValue.push(normalizedValues[9]);
     }
 
-    if(values[10]!='-'){
+    if(normalizedValues[10]!='-'){
       condSql += ', dateExpiration = ?';
-      tabValue.push(values[10]);
+      tabValue.push(normalizedValues[10]);
     }
 
-    if(values[11]!='-'){
+    if(normalizedValues[11]!='-'){
       condSql += ', dateEpuisement = ?';
-      tabValue.push(values[11]);
+      tabValue.push(normalizedValues[11]);
     }
 
-    if(values[12]!='-'){
+    if(normalizedValues[12]!='-'){
       condSql += ', exemplairesActifs = ?';
-      tabValue.push(values[12]);
+      tabValue.push(normalizedValues[12]);
     }
 
-    if(values[13]!='-'){
+    if(normalizedValues[13]!='-'){
       condSql += ', statut = ?';
-      tabValue.push(values[13]);
+      tabValue.push(normalizedValues[13]);
     }
 
-    if(values[14]!='-'){
+    if(normalizedValues[14]!='-'){
       condSql += ', note = ?';
-      tabValue.push(values[14]);
+      tabValue.push(normalizedValues[14]);
     }
     // si tous les champs sont '-'
     if(condSql==''){
@@ -405,7 +417,7 @@ module.exports = class Processus {
         await  db.execute('UPDATE  tbl_prets  SET ' + condSql + ' ,dateM =? WHERE idPret=? ', tabValue );
       }
       /** Ajout details processus*/
-      await this.ajoutProcessusDetails(tabValue['id'],values[1],'pret');
+      await this.ajoutProcessusDetails(tabValue['id'], tabValue['titre'], 'pret');
     } catch (error) {
       console.error("Erreur dans postPret :", error.message);
       await this.insertLog(error.message, "postPret");

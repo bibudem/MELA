@@ -6,11 +6,14 @@ import { MatSort } from "@angular/material/sort";
 import { MethodesGlobal } from "../../../lib/MethodesGlobal";
 import { Router } from "@angular/router";
 import { TranslateService } from "@ngx-translate/core";
-import { tap } from "rxjs/operators";
+import { tap, timeout } from "rxjs/operators";
 import { ProcessusService } from "../../../services/processus.service";
 import { MonographieFormulaireService } from "../../../services/monographie-formulaire.service";
 import { LogService } from "../../../services/log.service";
 import * as XLSX from 'xlsx';
+
+const BATCH_TIMEOUT_MS = 120000;
+const ADD_PROCESSUS_TIMEOUT_MS = 30000;
 
 @Component({
   selector: 'app-importation-films',
@@ -162,68 +165,74 @@ export class MiseFilmsComponent implements OnInit {
 
   // Envoie un tableau d'enregistrements au service de mise à jour
   async postArray(records: any) {
+    if (!records || records.length === 0) return;
+
     this.processousEnCours();
-    if (records.length == 0) return;
-    let i = 0;
     this.dateStart = this.methodesGlobal.dateCreator();
+
+    const batchSize = 250;
     let processedRecords = 0;
     const totalRecords = records.length;
-    for (let i = 0; i < totalRecords; i++) {
+
+    for (let offset = 0; offset < totalRecords; offset += batchSize) {
+      const batch = records.slice(offset, offset + batchSize);
+      const payload = batch.map((val: any) => ({
+        modeAchat: val.modeAchat,
+        titre: val.titre,
+        kanopyID: val.kanopyID,
+        realisateur: val.realisateur,
+        production: val.production,
+        annee: val.annee,
+        debutLicence: val.debutLicence,
+        finLicence: val.finLicence,
+        statut: val.statut,
+        note: val.note,
+      }));
+
       try {
-        const val = records[i];
-        const postLigne = {
-          modeAchat: val.modeAchat,
-          titre: val.titre,
-          kanopyID: val.kanopyID,
-          realisateur: val.realisateur,
-          production: val.production,
-          annee: val.annee,
-          debutLicence: val.debutLicence,
-          finLicence: val.finLicence,
-          statut: val.statut,
-          note: val.note,
-        };
+        const response = await this.post(payload);
+        processedRecords += response?.processed ?? batch.length;
 
-        await this.post(postLigne);
-        processedRecords++;
-
-      } catch (error) {
+        if (response?.failed?.length) {
+          for (const failure of response.failed) {
+            this.rejectedRecords.push({
+              'type': 'Mise à jour « Film Kanopy »',
+              'ligne': `${offset + failure.index + 1}`,
+              'titre': failure.titre || batch[failure.index]?.titre || '',
+              'ISBN': batch[failure.index]?.ISBN || '',
+              'EISBN': batch[failure.index]?.EISBN || '',
+              'contenu': failure.message || 'Erreur inconnue'
+            });
+          }
+        }
+      } catch (error: any) {
         const ligneLog = {
           'type': 'Mise à jour « Film Kanopy »',
-          'ligne': `${i + 1}`,
-          'titre': records[i]?.titre || '',
-          'ISBN': records[i]?.ISBN || '',
-          'EISBN': records[i]?.EISBN || '',
+          'ligne': `${offset + 1}`,
+          'titre': batch[0]?.titre || '',
+          'ISBN': batch[0]?.ISBN || '',
+          'EISBN': batch[0]?.EISBN || '',
           'contenu': error.message || 'Erreur inconnue'
         };
 
         this.rejectedRecords.push(ligneLog);
       }
-
-      if (i < totalRecords - 1) {
-        await this.methodesGlobal.delay(100);
-      }
-      if(i===totalRecords -1){
-        await this.methodesGlobal.delay(1000);
-        //console.log(records.length);
-        console.log('fin processus');
-        this.addProcessus(this.dateStart);
-      }
     }
 
     console.log(`Total de lignes traitées : ${processedRecords} / ${totalRecords}`);
+    this.addProcessus(this.dateStart);
+
     if (this.rejectedRecords.length > 0) {
       console.error('Lignes rejetées :', this.rejectedRecords);
-      // Poster tous les logs en une fois après traitement
-      for( let i=0; i< this.rejectedRecords.length;i++){
+      for (let i = 0; i < this.rejectedRecords.length; i++) {
         this.postLog(this.rejectedRecords[i]);
       }
     }
   }
 
   // Envoie chaque ligne d'enregistrement au service de mise à jour
-  async post(postLigne: any) {
-    await firstValueFrom(this.excelService.updateLotFilms(postLigne));
+  async post(postLigne: any): Promise<any> {
+    return await firstValueFrom(this.excelService.updateLotFilms(postLigne).pipe(timeout(BATCH_TIMEOUT_MS)));
   }
 
   // Enregistre un log de l'importation en cas d'erreur ou de besoin de traçabilité
@@ -249,7 +258,15 @@ export class MiseFilmsComponent implements OnInit {
       this.note = noteElement.value.toString();
     }
     this.processus = { 'titre': 'Mise à jour « Films »', 'type': 'film', 'admin': this.admin, 'note': this.note, 'dateStart': dateStart,'fileName': this.fileName}
-    this.excelService.addProcessus(this.processus).subscribe(() => this.finImportation());
+    this.excelService.addProcessus(this.processus)
+      .pipe(timeout(ADD_PROCESSUS_TIMEOUT_MS))
+      .subscribe({
+        next: () => this.finImportation(),
+        error: (error: any) => {
+          console.error('Erreur ou délai dépassé lors de la finalisation du processus :', error);
+          this.finImportation();
+        }
+      });
   }
 
   // Termine l'importation et redirige vers une nouvelle page

@@ -55,12 +55,36 @@ exports.getLastIdProcessus = async (req, res, next) => {
 
 
 
+function normalizeInput(values, fields) {
+  if (Array.isArray(values)) {
+    return values;
+  }
+
+  const record = values || {};
+  return fields.map((field) => {
+    const value = record[field];
+    return value === undefined || value === null ? '-' : value;
+  });
+}
+
 exports.postLotMonographies= async (req, res, next) => {
   try {
-    let values=Object.values(req.body);
-    //console.log(values);
-    const postResponse = await Processus.postMonographies(values);
-    res.status(201).json(postResponse);
+    const payload = Array.isArray(req.body) ? req.body : [req.body];
+    let processed = 0;
+    const failed = [];
+
+    for (let index = 0; index < payload.length; index++) {
+      const item = payload[index];
+      try {
+        const values = normalizeInput(item, ['modeAchat','titre','ISBN','EISBN','auteur','editeur','edition','fournisseur','sujet','plateforme','publicationEnLigne','nbrExemplaire','nbrUsagers','DOI','type','responsabilite','typeAcquisition','prix','periodeBudgetaire','dateAcquisition','bibliotheque','fond','PO','note']);
+        await Processus.postMonographies(values);
+        processed++;
+      } catch (itemErr) {
+        failed.push({ index, titre: item?.titre, ISBN: item?.ISBN, EISBN: item?.EISBN, message: itemErr.message });
+      }
+    }
+
+    res.status(201).json({ processed, failed });
   } catch (err) {
     if (!err.statusCode) {
       err.statusCode = 500;
@@ -71,9 +95,22 @@ exports.postLotMonographies= async (req, res, next) => {
 
 exports.postLotFilms= async (req, res, next) => {
   try {
-    let values=Object.values(req.body);
-    const postResponse = await Processus.postFilms(values);
-    res.status(201).json(postResponse);
+    const payload = Array.isArray(req.body) ? req.body : [req.body];
+    let processed = 0;
+    const failed = [];
+
+    for (let index = 0; index < payload.length; index++) {
+      const item = payload[index];
+      try {
+        const values = normalizeInput(item, ['modeAchat','titre','kanopyID','realisateur','production','annee','debutLicence','finLicence','statut','note']);
+        await Processus.postFilms(values);
+        processed++;
+      } catch (itemErr) {
+        failed.push({ index, titre: item?.titre, kanopyID: item?.kanopyID, message: itemErr.message });
+      }
+    }
+
+    res.status(201).json({ processed, failed });
   } catch (err) {
     if (!err.statusCode) {
       err.statusCode = 500;
@@ -84,9 +121,22 @@ exports.postLotFilms= async (req, res, next) => {
 
 exports.postLotPrets= async (req, res, next) => {
   try {
-    let values=Object.values(req.body);
-    const postResponse = await Processus.postPrets(values);
-    res.status(201).json(postResponse);
+    const payload = Array.isArray(req.body) ? req.body : [req.body];
+    let processed = 0;
+    const failed = [];
+
+    for (let index = 0; index < payload.length; index++) {
+      const item = payload[index];
+      try {
+        const values = normalizeInput(item, ['modeAchat','titre','auteur','editeur','ISBN','format','prix','nombrePretAutorises','nombrePretSimulAutorises','dateAcquisition','dateExpiration','dateEpuisement','exemplairesActifs','statut','note']);
+        await Processus.postPrets(values);
+        processed++;
+      } catch (itemErr) {
+        failed.push({ index, titre: item?.titre, ISBN: item?.ISBN, message: itemErr.message });
+      }
+    }
+
+    res.status(201).json({ processed, failed });
   } catch (err) {
     if (!err.statusCode) {
       err.statusCode = 500;
