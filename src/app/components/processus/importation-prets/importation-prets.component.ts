@@ -67,8 +67,8 @@ export class MisePretsComponent implements OnInit {
   // Gère le chargement et la lecture d'un fichier Excel lors de l'importation
   uploadListener($event: any): void {
     let files = $event.srcElement.files;
-      if (files[0].size > 20 * 1024 * 1024) {
-        alert("Le fichier Excel est trop volumineux pour être traité. La limite maximale est 20Mo");
+      if (files[0].size > 10 * 1024 * 1024) {
+        alert("Le fichier Excel est trop volumineux pour être traité. La limite maximale est 10Mo");
         this.fileReset();
         return;
       }
