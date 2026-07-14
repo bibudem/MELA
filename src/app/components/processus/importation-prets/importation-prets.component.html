@@ -81,104 +81,104 @@
           <h4 class=" text-danger"> <i class="icon-bell"></i> {{ 'importation.csv-import-provisoire' | translate}}</h4>
           <table  mat-table
                   [dataSource]="dataSource"
-                  class="mat-table mt-3 table-mat-100"
+                  class="mat-table-pro"
                   matSort >
 
             <!-- Nr Column -->
             <ng-container matColumnDef="Nr" >
               <th *matHeaderCellDef mat-sort-header  class="mat-w-5"> {{ 'Nr' | translate}} </th>
-              <td *matCellDef="let row" class="mat-w-5" > {{row.nr}} </td>
+              <td *matCellDef="let row" class="mat-w-5" [title]="row.nr"> {{row.nr}} </td>
             </ng-container>
 
             <!-- modeAchat Column -->
             <ng-container matColumnDef="modeAchat" >
-              <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'modeAchat' | translate}} </th>
-              <td *matCellDef="let row" class="mat-w-10" > {{row.modeAchat}} </td>
+              <th *matHeaderCellDef mat-sort-header  class="mat-w-5"> {{ 'modeAchat' | translate}} </th>
+              <td *matCellDef="let row" class="mat-w-5" [title]="row.modeAchat"> {{row.modeAchat}} </td>
             </ng-container>
 
             <!-- titre Column -->
             <ng-container matColumnDef="titre" >
               <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'titre' | translate}} </th>
-              <td *matCellDef="let row" class="mat-w-10" > {{row.titre}} </td>
+              <td *matCellDef="let row" class="mat-w-10" [title]="row.titre"> {{row.titre}} </td>
             </ng-container>
 
             <!-- auteur Column -->
             <ng-container matColumnDef="auteur">
               <th *matHeaderCellDef mat-sort-header class="mat-w-10"> {{ 'auteur' | translate}} </th>
-              <td  *matCellDef="let row" class="mat-w-10" > {{row.auteur}} </td>
+              <td  *matCellDef="let row" class="mat-w-10" [title]="row.auteur"> {{row.auteur}} </td>
             </ng-container>
 
 
             <!-- editeur Column -->
             <ng-container matColumnDef="editeur">
               <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'editeur' | translate}} </th>
-              <td  *matCellDef="let row" class="mat-w-10"> {{row.editeur }} </td>
+              <td  *matCellDef="let row" class="mat-w-10" [title]="row.editeur"> {{row.editeur }} </td>
             </ng-container>
 
             <!-- ISBN Column -->
             <ng-container matColumnDef="ISBN">
-              <th *matHeaderCellDef mat-sort-header class="mat-w-10"> {{ 'ISBN' | translate}} </th>
-              <td  *matCellDef="let row" class="mat-w-10" > {{row.ISBN}} </td>
+              <th *matHeaderCellDef mat-sort-header class="mat-w-5"> {{ 'ISBN' | translate}} </th>
+              <td  *matCellDef="let row" class="mat-w-5" [title]="row.ISBN"> {{row.ISBN}} </td>
             </ng-container>
 
             <!-- format Column -->
             <ng-container matColumnDef="format">
-              <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'format' | translate}} </th>
-              <td  *matCellDef="let row" class="mat-w-10"> {{row.format }} </td>
+              <th *matHeaderCellDef mat-sort-header  class="mat-w-5"> {{ 'format' | translate}} </th>
+              <td  *matCellDef="let row" class="mat-w-5" [title]="row.format"> {{row.format }} </td>
             </ng-container>
 
             <!-- prix Column -->
             <ng-container matColumnDef="prix">
-              <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'prix' | translate}} </th>
-              <td  *matCellDef="let row" class="mat-w-10"> {{row.prix }} </td>
+              <th *matHeaderCellDef mat-sort-header  class="mat-w-5"> {{ 'prix' | translate}} </th>
+              <td  *matCellDef="let row" class="mat-w-5" [title]="row.prix"> {{row.prix }} </td>
             </ng-container>
 
             <!-- nombrePretAutorises Column -->
             <ng-container matColumnDef="nombrePretAutorises">
-              <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'nombrePretAutorises' | translate}} </th>
-              <td  *matCellDef="let row" class="mat-w-10"> {{row.nombrePretAutorises }} </td>
+              <th *matHeaderCellDef mat-sort-header  class="mat-w-5"> {{ 'nombrePretAutorises' | translate}} </th>
+              <td  *matCellDef="let row" class="mat-w-5" [title]="row.nombrePretAutorises"> {{row.nombrePretAutorises }} </td>
             </ng-container>
 
             <!-- nombrePretSimulAutorises Column -->
             <ng-container matColumnDef="nombrePretSimulAutorises">
-              <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'nombrePretSimulAutorises' | translate}} </th>
-              <td  *matCellDef="let row" class="mat-w-10"> {{row.nombrePretSimulAutorises }} </td>
+              <th *matHeaderCellDef mat-sort-header  class="mat-w-5"> {{ 'nombrePretSimulAutorises' | translate}} </th>
+              <td  *matCellDef="let row" class="mat-w-5" [title]="row.nombrePretSimulAutorises"> {{row.nombrePretSimulAutorises }} </td>
             </ng-container>
 
             <!-- dateAcquisition Column -->
             <ng-container matColumnDef="dateAcquisition">
-              <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'dateAcquisition' | translate}} </th>
-              <td  *matCellDef="let row" class="mat-w-10"> {{row.dateAcquisition }} </td>
+              <th *matHeaderCellDef mat-sort-header  class="mat-w-5"> {{ 'dateAcquisition' | translate}} </th>
+              <td  *matCellDef="let row" class="mat-w-5" [title]="row.dateAcquisition"> {{row.dateAcquisition }} </td>
             </ng-container>
 
             <!-- dateExpiration Column -->
             <ng-container matColumnDef="dateExpiration">
-              <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'dateExpiration' | translate}} </th>
-              <td  *matCellDef="let row" class="mat-w-10"> {{row.dateExpiration }} </td>
+              <th *matHeaderCellDef mat-sort-header  class="mat-w-5"> {{ 'dateExpiration' | translate}} </th>
+              <td  *matCellDef="let row" class="mat-w-5" [title]="row.dateExpiration"> {{row.dateExpiration }} </td>
             </ng-container>
 
             <!-- dateEpuisement Column -->
             <ng-container matColumnDef="dateEpuisement">
-              <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'dateEpuisement' | translate}} </th>
-              <td  *matCellDef="let row" class="mat-w-10"> {{row.dateEpuisement }} </td>
+              <th *matHeaderCellDef mat-sort-header  class="mat-w-5"> {{ 'dateEpuisement' | translate}} </th>
+              <td  *matCellDef="let row" class="mat-w-5" [title]="row.dateEpuisement"> {{row.dateEpuisement }} </td>
             </ng-container>
 
             <!-- exemplairesActifs Column -->
             <ng-container matColumnDef="exemplairesActifs">
-              <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'exemplairesActifs' | translate}} </th>
-              <td  *matCellDef="let row" class="mat-w-10"> {{row.exemplairesActifs }} </td>
+              <th *matHeaderCellDef mat-sort-header  class="mat-w-5"> {{ 'exemplairesActifs' | translate}} </th>
+              <td  *matCellDef="let row" class="mat-w-5" [title]="row.exemplairesActifs"> {{row.exemplairesActifs }} </td>
             </ng-container>
 
             <!-- statut Column -->
             <ng-container matColumnDef="statut">
-              <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'statut' | translate}} </th>
-              <td  *matCellDef="let row" class="mat-w-10"> {{row.statut }} </td>
+              <th *matHeaderCellDef mat-sort-header  class="mat-w-5"> {{ 'statut' | translate}} </th>
+              <td  *matCellDef="let row" class="mat-w-5" [title]="row.statut"> {{row.statut }} </td>
             </ng-container>
 
             <!-- note Column -->
             <ng-container matColumnDef="note">
               <th *matHeaderCellDef mat-sort-header  class="mat-w-10"> {{ 'note' | translate}} </th>
-              <td  *matCellDef="let row" class="mat-w-10"> {{row.note }} </td>
+              <td  *matCellDef="let row" class="mat-w-10" [title]="row.note"> {{row.note }} </td>
             </ng-container>
 
             <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>

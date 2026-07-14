@@ -42,7 +42,7 @@ proxy.start();
 
 //*********************************************//
 
-app.use(bodyParser.json());
+app.use(bodyParser.json({ limit: '20mb' }));
 
 
 app.use((req, res, next) => {
@@ -63,7 +63,7 @@ app.use(session({
   }
 }));
 
-app.use(bodyParser.urlencoded({ extended : true }));
+app.use(bodyParser.urlencoded({ extended : true, limit: '20mb' }));
 app.use(auth.passport.initialize());
 app.use(auth.passport.session());
 

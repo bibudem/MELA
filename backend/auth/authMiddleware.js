@@ -1,9 +1,9 @@
 
 module.exports = (req, res, next) => {
-  const token = req.session.token;
-  const user = req.session.passport.user[token];
+  const token = req.session?.token;
+  const user = token && req.session?.passport?.user?.[token];
 
-  if (user.length === 0 || !token) {
+  if (!token || !user || user.length === 0) {
     return res.status(401).json({ message: 'Non autorisé. Veuillez vous connecter.' });
   }
   next();

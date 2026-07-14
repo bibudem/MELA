@@ -17,8 +17,8 @@ const ALLOWED_SORT_COLUMNS = {
 
 exports.getAll = async (req, res, next) => {
   try {
-    const page = parseInt(req.query.page) || 1;
-    const pageSize = parseInt(req.query.pageSize) || 50;
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const pageSize = Math.max(1, parseInt(req.query.pageSize) || 50);
     const search = req.query.search ? req.query.search.trim() : '';
     
     // Valider sortBy (whitelist) - par défaut 'id'
