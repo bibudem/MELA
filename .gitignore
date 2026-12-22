@@ -27,5 +27,7 @@ node_modules/
 
 # ---- Éditeurs / OS ----
 .idea/
+.vscode/
+.editorconfig
 .DS_Store
 Thumbs.db
