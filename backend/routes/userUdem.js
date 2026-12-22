@@ -1,9 +1,15 @@
 const express = require("express");
 const userUdem = require("../controllers/userUdem");
 const auth = require("../auth/auth");
+const localAuth = require("../auth/localAuth");
 const router = express.Router();
 
 router.get('', userUdem.getUserUdem);
+
+//1.login simulé en développement local (AUTH_MODE=local) : Azure AD n'est pas utilisé
+if (localAuth.isLocalAuth()) {
+  router.get('/login', localAuth.login);
+} else {
 
 //1.login
 router.use('/login', (req, res, next) => {
@@ -42,6 +48,8 @@ router.get('/callback.js', (req, res, next) => {
     });
   })(req, res, next);
 });
+
+} // fin des routes Azure AD
 
 
 // Exemple de fonction pour générer un nouveau token

@@ -48,11 +48,12 @@ module.exports = class Monographies {
           OR m.editeur LIKE ?
           OR m.fournisseur LIKE ?
           OR m.ISBN LIKE ?
+          OR m.EISBN LIKE ?
           OR DATE_FORMAT(m.dateA, '%d/%m/%Y') LIKE ?
           OR DATE_FORMAT(m.dateM, '%d/%m/%Y') LIKE ?
           OR DATE_FORMAT(m.dateA, '%Y-%m-%d') LIKE ?
           OR DATE_FORMAT(m.dateM, '%Y-%m-%d') LIKE ?`);
-      params.push(searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern);
+      params.push(searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern);
     }
 
     if (inclFilm) {
@@ -125,11 +126,12 @@ module.exports = class Monographies {
           OR m.editeur LIKE ?
           OR m.fournisseur LIKE ?
           OR m.ISBN LIKE ?
+          OR m.EISBN LIKE ?
           OR DATE_FORMAT(m.dateA, '%d/%m/%Y') LIKE ?
           OR DATE_FORMAT(m.dateM, '%d/%m/%Y') LIKE ?
           OR DATE_FORMAT(m.dateA, '%Y-%m-%d') LIKE ?
           OR DATE_FORMAT(m.dateM, '%Y-%m-%d') LIKE ?`);
-      params.push(searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern);
+      params.push(searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern, searchPattern);
     }
 
     if (inclFilm) {

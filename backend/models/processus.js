@@ -188,7 +188,7 @@ module.exports = class Processus {
     tabValue.push(date);
 
     try {
-      tabValue['id']=await this.matchIdRevue(tabValue['ISBN'],tabValue['EISBN'],'',tabValue['titre'],'monographie');
+      tabValue['id']=await this.matchIdRevue(tabValue['ISBN'],tabValue['EISBN'],'',tabValue['titre'],'monographie',normalizedValues[13]);
       //si non match ajouter une nouvelle fiche
       if(tabValue['id']=='-1'){
         tabValue.push('monographie');
@@ -285,7 +285,7 @@ module.exports = class Processus {
     tabValue.push(date);
 
     try {
-      tabValue['id']=await this.matchIdRevue('','',tabValue['kanopyID'],'','film');
+      tabValue['id']=await this.matchIdRevue('','',tabValue['kanopyID'],tabValue['titre'],'film');
       //si non match ajouter une nouvelle fiche
       if(tabValue['id']=='-1'){
         tabValue.push('film');
@@ -324,6 +324,7 @@ module.exports = class Processus {
       return [];
     }
     tabValue['titre'] = normalizedValues[1];
+    tabValue['ISBN'] = normalizedValues[4];
 
     if(normalizedValues[0]!='-'){
       let modeAchat = await this.selectIdModeAchat(normalizedValues[0]);
@@ -403,7 +404,7 @@ module.exports = class Processus {
     tabValue.push(date);
 
     try {
-      tabValue['id']=await this.matchIdRevue('','','',tabValue['titre'],'pret');
+      tabValue['id']=await this.matchIdRevue(tabValue['ISBN'],'','',tabValue['titre'],'pret');
       //si non match ajouter une nouvelle fiche
       if(tabValue['id']=='-1'){
         tabValue.push('pret');
@@ -470,7 +471,7 @@ static async ajoutProcessusDetails(id, titre, forme) {
 
 
 
-  static async matchIdRevue(isbn, eisbn, kanopyID, titre, forme) {
+  static async matchIdRevue(isbn, eisbn, kanopyID, titre, forme, doi = '-') {
     let valIdMatch = [];
     let sqlMatch = '';
     let table = '';
@@ -498,12 +499,18 @@ static async ajoutProcessusDetails(id, titre, forme) {
         if (kanopyID !== '-') {
           sqlMatch = 'kanopyID = ?';
           valIdMatch.push(kanopyID);
+        } else if (titre !== '-') {
+          sqlMatch = 'titre LIKE ?';
+          valIdMatch.push(`%${titre}%`);
         }
         break;
 
       case 'pret':
         table = 'tbl_prets';
-        if (titre !== '-') {
+        if (isbn !== '-') {
+          sqlMatch = 'ISBN = ?';
+          valIdMatch.push(isbn);
+        } else if (titre !== '-') {
           sqlMatch = 'titre LIKE ?';
           valIdMatch.push(`%${titre}%`);
         }
@@ -515,9 +522,18 @@ static async ajoutProcessusDetails(id, titre, forme) {
     }
     // Exécution de la requête si la table et sqlMatch sont définis
     if (table && sqlMatch) {
-      const idSQL = await db.execute(`SELECT id${formeId} as id, titre FROM ${table} WHERE ${sqlMatch} LIMIT 1`, valIdMatch);
+      const colsSQL = forme === 'monographie' ? `id${formeId} as id, titre, DOI` : `id${formeId} as id, titre`;
+      const idSQL = await db.execute(`SELECT ${colsSQL} FROM ${table} WHERE ${sqlMatch} LIMIT 1`, valIdMatch);
       if (idSQL && idSQL[0].length > 0) {
-        id = idSQL[0][0].id;
+        const candidat = idSQL[0][0];
+        // Si l'ISBN/EISBN correspondent mais que le DOI diffère, il s'agit d'une notice
+        // distincte (ex. deux numéros d'une revue partageant le même ISBN/EISBN) : ne pas
+        // fusionner, pour éviter d'écraser la fiche existante lors du prochain INSERT/UPDATE.
+        const doiDiffere = forme === 'monographie'
+          && doi !== '-' && candidat.DOI && candidat.DOI !== '-' && candidat.DOI !== doi;
+        if (!doiDiffere) {
+          id = candidat.id;
+        }
       }
     }
 

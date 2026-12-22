@@ -38,7 +38,7 @@ export class MonographieListeComponent implements OnInit, AfterViewInit, OnDestr
   typeRessource   = '';
   currentPage     = 1;
   pageSize        = 30;
-  sortBy  = 'dateMod';
+  sortBy  = 'dateDerniereModif';
   sortDir: 'asc' | 'desc' | '' = 'desc';
 
   readonly pageSizes = [30, 50, 100, 200, 500];
@@ -251,7 +251,7 @@ export class MonographieListeComponent implements OnInit, AfterViewInit, OnDestr
       this.typeRessource  = s.typeRessource  ?? '';
       this.currentPage    = s.currentPage    ?? 1;
       this.pageSize       = s.pageSize       ?? 30;
-      this.sortBy         = s.sortBy         ?? 'dateMod';
+      this.sortBy         = s.sortBy         ?? 'dateDerniereModif';
       this.sortDir        = s.sortDir        ?? 'desc';
     } catch { /* données corrompues */ }
   }

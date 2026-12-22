@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "start": "nodemon index.js"
+    "start": "nodemon server.js",
+    "start:local": "nodemon --exec \"node --env-file=.env.local\" server.js"
   },
   "keywords": [],
   "author": "",

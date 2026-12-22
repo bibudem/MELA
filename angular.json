@@ -65,6 +65,10 @@
             },
             "development": {
               "browserTarget": "projet-mela:build:development"
+            },
+            "local": {
+              "browserTarget": "projet-mela:build:development",
+              "proxyConfig": "src/proxy.conf.local.json"
             }
           },
           "defaultConfiguration": "development"

@@ -31,7 +31,13 @@ cd backend
 npm install
 ```
 
-Copier ou modifier `backend/config/config.json` avec les informations de connexion à la base de données :
+Les fichiers de configuration contenant des secrets ne sont pas versionnés (voir `.gitignore`). Les créer à partir des modèles :
+
+- `backend/config/config.example.js` → `backend/config/config.js` (identifiants Azure AD, secret JWT, proxy) ;
+- `backend/config/config.example.json` → `backend/config/config.json` (base de données) ;
+- `backend/.env.example` → `backend/.env.local` (développement local uniquement).
+
+Renseigner `backend/config/config.json` avec les informations de connexion à la base de données :
 
 ```json
 {
@@ -60,6 +66,32 @@ ng serve
 ```
 
 L'application est ensuite accessible à `http://localhost:4200`.
+
+## Développement local (base `mela-local`, authentification simulée)
+
+Ce mode n'utilise ni Azure AD ni le proxy UdeM. La configuration est dans `backend/.env.local` :
+base `mela-local` sur `localhost:3306`, utilisateur `root` sans mot de passe, `AUTH_MODE=local`.
+
+1. Copier `backend/.env.example` en `backend/.env.local` (à ajuster au besoin).
+   Créer la table des prêts si elle manque : exécuter `backend/sql/local-tbl_prets.sql` dans `mela-local`.
+2. Installer les dépendances :
+   ```bash
+   npm install
+   cd backend && npm install --ignore-scripts
+   ```
+   `--ignore-scripts` évite la compilation de `sqlite3` (tiré par `node-browser-history`, inutilisé), qui échoue avec Node 24.
+3. Lancer les deux serveurs dans des terminaux séparés :
+   ```bash
+   cd backend && npm start             # API sur le port 9211 (charge .env.local automatiquement)
+   npm run start:local                 # Angular sur http://localhost:4200, /api redirigé vers le port 9211
+   ```
+4. Ouvrir http://localhost:4200, cliquer sur **Connexion**, puis choisir un profil :
+   - **Admin** (groupe `bib-aut-mela-gestionnaires`) : accès complet (ajout, modification, importations, journaux, outils) ;
+   - **Lecteur** (groupe `bib-aut-mela-lecteurs`) : consultation seulement ;
+   - **Non autorisé** (aucun groupe MELA) : redirigé vers la page `/not-user`.
+
+   Accès direct : http://localhost:4200/api/auth/login?role=admin, `?role=lecteur` ou `?role=notuser`.
+   Pour changer de profil, se déconnecter depuis le menu utilisateur.
 
 ## Fonctionnalités principales
 

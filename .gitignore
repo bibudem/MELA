@@ -1,0 +1,31 @@
+# ---- Secrets et configuration locale ----
+# Identifiants Azure AD, secret JWT, mot de passe de la base
+backend/config/config.js
+backend/config/config.json
+# Variables d'environnement (modèle : backend/.env.example)
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+*.pem
+*.key
+
+# ---- Scripts SQL locaux ----
+backend/sql/
+
+# ---- Journaux (peuvent contenir des données de session/utilisateur) ----
+backend/logs/
+*.log
+
+# ---- Dépendances et builds ----
+node_modules/
+/dist/
+/.angular/
+/coverage/
+
+# ---- Éditeurs / OS ----
+.idea/
+.DS_Store
+Thumbs.db

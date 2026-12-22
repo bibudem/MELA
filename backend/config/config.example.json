@@ -1,0 +1,6 @@
+{
+  "host": "localhost",
+  "user": "nom_utilisateur",
+  "database": "mela",
+  "password": "mot_de_passe"
+}

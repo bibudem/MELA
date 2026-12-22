@@ -1,3 +1,11 @@
+// Développement local : charge backend/.env.local s'il existe (fichier ignoré par git,
+// absent en production). Doit précéder tout require qui lit process.env (ex. util/database).
+const envLocal = require('path').join(__dirname, '.env.local');
+if (require('fs').existsSync(envLocal)) {
+  require('dotenv').config({ path: envLocal });
+  console.warn('*** Configuration locale chargée : ' + envLocal + ' ***');
+}
+
 const express = require('express');
 
 const bodyParser = require('body-parser');
@@ -20,11 +28,13 @@ const homeRoutes= require('./routes/home');
 
 const processusRoutes= require('./routes/processus');
 
-const config = require('./config/config');
+// config.js est facultatif en développement local (tout vient de .env.local)
+const configPath = require('path').join(__dirname, 'config', 'config.js');
+const config = require('fs').existsSync(configPath) ? require(configPath) : {};
 
 const app = express();
 
-const ports = process.env.PORT || config.serverPort;
+const ports = process.env.PORT || config.serverPort || 9211;
 
 const auth = require("./auth/auth")
 
@@ -36,9 +46,14 @@ const proxy = require("node-global-proxy").default;
 
 const MemoryStore = require('memorystore')(session);
 
-proxy.setConfig(config.proxy);
+if (process.env.DISABLE_PROXY !== 'true') {
+  proxy.setConfig(config.proxy);
+  proxy.start();
+}
 
-proxy.start();
+if (process.env.AUTH_MODE === 'local') {
+  console.warn('*** AUTH_MODE=local : authentification Azure AD remplacée par une connexion simulée ***');
+}
 
 //*********************************************//
 

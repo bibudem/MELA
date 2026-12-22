@@ -13,7 +13,8 @@ import { MatListModule } from "@angular/material/list";
 import { MatToolbarModule } from "@angular/material/toolbar";
 // import pour multiselect
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import {HttpClient, HttpClientModule} from '@angular/common/http';
+import {HttpClient, HttpClientModule, HTTP_INTERCEPTORS} from '@angular/common/http';
+import { SessionExpiredInterceptor } from './interceptors/session-expired.interceptor';
 //import pour traduction
 import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
@@ -140,7 +141,12 @@ import {ConfirmDialogComponent} from "./components/shared/confirm-dialog.compone
         NgbModule
 
     ],
-  providers: [AuthGuard,AdminGuard,{ provide: LOCALE_ID, useValue: "fr-FR" }],
+  providers: [
+    AuthGuard,
+    AdminGuard,
+    { provide: LOCALE_ID, useValue: "fr-FR" },
+    { provide: HTTP_INTERCEPTORS, useClass: SessionExpiredInterceptor, multi: true }
+  ],
   bootstrap: [AppComponent]
 })
 export class AppModule { }
