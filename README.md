@@ -1,142 +1,87 @@
 # MELA — Gestion des acquisitions
 
-Application web de gestion des ressources documentaires : monographies, films Kanopy et prêts numériques. Elle permet de consulter, ajouter et modifier des fiches, d'importer des lots depuis des fichiers Excel et de suivre l'historique des processus d'importation.
+Application web de gestion des ressources documentaires : monographies, films Kanopy et prêts numériques. Elle permet de consulter, ajouter et modifier des fiches, d'importer des lots depuis des fichiers Excel et de suivre l'historique des importations.
 
-## Structure du projet
+## Structure
 
 ```
-projet-mela/
-├── src/          Interface Angular (frontend)
-└── backend/      API REST Express.js (backend)
+MELA/
+├── src/        Frontend Angular
+└── backend/    API REST Express.js
 ```
 
 ## Prérequis
 
 - Node.js 18 ou plus récent
-- Angular CLI 15
-- MySQL — base de données `mela`
+- MySQL
 
 ## Installation
 
-**Frontend**
-
 ```bash
 npm install
-```
-
-**Backend**
-
-```bash
 cd backend
-npm install
+npm install --ignore-scripts
 ```
 
-Les fichiers de configuration contenant des secrets ne sont pas versionnés (voir `.gitignore`). Les créer à partir des modèles :
+Les fichiers de configuration ne sont pas versionnés. Les créer à partir des modèles :
 
-- `backend/config/config.example.js` → `backend/config/config.js` (identifiants Azure AD, secret JWT, proxy) ;
-- `backend/config/config.example.json` → `backend/config/config.json` (base de données) ;
-- `backend/.env.example` → `backend/.env.local` (développement local uniquement).
-
-Renseigner `backend/config/config.json` avec les informations de connexion à la base de données :
-
-```json
-{
-  "host": "localhost",
-  "user": "nom_utilisateur",
-  "database": "mela",
-  "password": "mot_de_passe"
-}
-```
+| Modèle | Fichier | Contenu |
+|--------|---------|---------|
+| `backend/config/config.example.js` | `backend/config/config.js` | Azure AD, secret JWT, proxy |
+| `backend/config/config.example.json` | `backend/config/config.json` | Base de données |
+| `backend/.env.example` | `backend/.env.local` | Développement local |
 
 ## Démarrage
-
-Lancer les deux serveurs dans des terminaux séparés.
-
-**Backend** (port 3000 par défaut)
 
 ```bash
 cd backend
 npm start
 ```
 
-**Frontend** (port 4200)
-
 ```bash
-ng serve
+npm start
 ```
 
-L'application est ensuite accessible à `http://localhost:4200`.
+L'API écoute sur le port 9211 et l'interface sur `http://localhost:4200`.
 
-## Développement local (base `mela-local`, authentification simulée)
+## Développement local
 
-Ce mode n'utilise ni Azure AD ni le proxy UdeM. La configuration est dans `backend/.env.local` :
-base `mela-local` sur `localhost:3306`, utilisateur `root` sans mot de passe, `AUTH_MODE=local`.
+Lorsque `backend/.env.local` existe, il est chargé automatiquement. Il permet d'utiliser une base locale (`mela-local`, utilisateur `root`) et de remplacer Azure AD par une connexion simulée (`AUTH_MODE=local`) ; `config.js` et `config.json` ne sont alors pas nécessaires.
 
-1. Copier `backend/.env.example` en `backend/.env.local` (à ajuster au besoin).
-   Créer la table des prêts si elle manque : exécuter `backend/sql/local-tbl_prets.sql` dans `mela-local`.
-2. Installer les dépendances :
-   ```bash
-   npm install
-   cd backend && npm install --ignore-scripts
-   ```
-   `--ignore-scripts` évite la compilation de `sqlite3` (tiré par `node-browser-history`, inutilisé), qui échoue avec Node 24.
-3. Lancer les deux serveurs dans des terminaux séparés :
-   ```bash
-   cd backend && npm start             # API sur le port 9211 (charge .env.local automatiquement)
-   npm run start:local                 # Angular sur http://localhost:4200, /api redirigé vers le port 9211
-   ```
-4. Ouvrir http://localhost:4200, cliquer sur **Connexion**, puis choisir un profil :
-   - **Admin** (groupe `bib-aut-mela-gestionnaires`) : accès complet (ajout, modification, importations, journaux, outils) ;
-   - **Lecteur** (groupe `bib-aut-mela-lecteurs`) : consultation seulement ;
-   - **Non autorisé** (aucun groupe MELA) : redirigé vers la page `/not-user`.
+```bash
+cd backend
+npm start
+```
 
-   Accès direct : http://localhost:4200/api/auth/login?role=admin, `?role=lecteur` ou `?role=notuser`.
-   Pour changer de profil, se déconnecter depuis le menu utilisateur.
+```bash
+npm run start:local
+```
 
-## Fonctionnalités principales
+Sur `http://localhost:4200`, le bouton **Connexion** propose trois profils :
 
-**Catalogue**
-- Consultation, ajout et modification de monographies, films Kanopy et prêts numériques
-- Recherche par mot-clé avec pagination côté serveur
-- Filtrage par type de ressource et tri sur toutes les colonnes
+- **Admin** : accès complet (ajout, modification, importations, journaux, configuration)
+- **Lecteur** : consultation seulement
+- **Non autorisé** : redirigé vers la page d'accès refusé
 
-**Importation en masse**
-- Chargement de fichiers Excel pour mettre à jour des lots de monographies, films ou prêts
-- Aperçu des données avant confirmation
-- Enregistrement des erreurs ligne par ligne dans les logs
+## Fonctionnalités
 
-**Processus**
-- Historique de chaque importation : date, responsable, statut, fichier source
-- Détail des enregistrements traités par processus
-
-**Configuration**
-- Gestion des modes d'achat et des fonds documentaires
-
-**Tableau de bord**
-- Compteurs globaux par type de ressource
-- Date de la dernière mise à jour du catalogue
+- **Catalogue** : consultation, ajout et modification des monographies, films et prêts ; recherche, filtres, tri et pagination
+- **Importation** : mise à jour par lots depuis des fichiers Excel, avec aperçu avant confirmation
+- **Processus** : historique et détail de chaque importation
+- **Journaux** : erreurs d'importation et d'exécution
+- **Configuration** : modes d'achat et fonds documentaires
+- **Tableau de bord** : compteurs par type de ressource et date de dernière mise à jour
 
 ## Technologies
 
-| Couche | Technologie |
-|--------|-------------|
-| Frontend | Angular 15, Angular Material, Bootstrap |
-| Backend | Express.js, Node.js |
-| Base de données | MySQL |
-| Authentification | Passport (SAML / OAuth2) |
-| Traitement Excel | SheetJS (xlsx) |
-| Internationalisation | ngx-translate |
+Angular 15, Angular Material, Bootstrap, Express.js, MySQL, Passport (Azure AD), SheetJS, ngx-translate.
 
-## Commandes Angular utiles
+## Auteure
 
-```bash
-ng serve                  # Serveur de développement
-ng build                  # Compilation de production (dist/)
-ng generate component X   # Générer un nouveau composant
-ng test                   # Tests unitaires (Karma)
-```
+Natalia Jabinschi — développement et responsable du projet, DRIN, Bibliothèques de l'Université de Montréal
 
----
+## Licence
 
-Conçu et développé par **Natalia Jabinschi**  
-Direction des bibliothèques — Université de Montréal
+Distribué sous licence MIT. Voir le fichier [LICENSE](LICENSE).
+
+© [Bibliothèques de l'Université de Montréal](https://github.com/bibudem)
